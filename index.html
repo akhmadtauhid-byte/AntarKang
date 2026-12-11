@@ -42,7 +42,7 @@ input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap
 .steps{display:flex;gap:2px;margin:8px 0 2px}.steps div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.steps div:before{content:"";display:block;height:5px;border-radius:3px;background:var(--ln);margin-bottom:3px}.steps .on:before{background:var(--pr)}.steps .on{color:var(--tx);font-weight:600}
 #msg{position:fixed;left:12px;right:12px;bottom:130px;max-width:536px;margin:auto;background:var(--ac);color:#222;border-radius:10px;padding:10px 14px;display:none;z-index:30}
 #sheet{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}#sheet.on{display:flex}
-.pw{position:relative;flex:1}#peta{position:absolute;inset:0}.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:36px;pointer-events:none;z-index:500}
+.pw{position:relative;flex:1;min-height:260px}#peta{position:absolute;inset:0}.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:36px;pointer-events:none;z-index:500}
 #vw{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:25;color:#fff;padding:16px}#vw.on{display:flex}#vw img{max-width:100%;max-height:70vh;border-radius:12px}
 .fm{display:flex;gap:8px;align-items:center}.fm .th{position:relative;width:64px;height:64px}.fm .x{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:12px}
 .fm label.th{border:2px dashed var(--ln);color:var(--mu);cursor:pointer}
@@ -54,9 +54,9 @@ input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
 <div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b>Geser peta ke titik antar</b></div>
-<div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:150px;overflow:auto"></div></div>
+<div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:92px;overflow:auto"></div></div>
 <div class="pw"><div id="peta"></div><div class="pin">📍</div></div>
-<div class="pad f"><button class="p" data-a="lokasiku">Gunakan lokasi saya (GPS)</button><button class="p" data-a="petaPakai">Pakai titik ini</button></div></div>
+<div class="pad g2"><button class="p" data-a="lokasiku">Lokasi saya (GPS)</button><button class="p" data-a="petaPakai">Pakai titik ini</button></div></div>
 <div id="vw" data-a="vTutup"></div>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbxsoa_qh-9rjEDi0z6w_23_34EHQSrNLYiBLtJ1OBs3OrTAtjQF-3SIlrCnfqB_AVo/exec";
@@ -246,7 +246,8 @@ async function cariAlamat(){const q=$("alm").value.trim().replace(/\s+/g," ");if
   for(;n<coba.length;n++){if(n)await new Promise(r=>setTimeout(r,1100));
    const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&viewbox=108.7,-7.0,109.3,-7.5&q="+encodeURIComponent(coba[n]));
    hasilCari=await r.json();if(hasilCari.length)break}
-  $("hasil").innerHTML=hasilCari.length?(n?`<small>Alamat lengkap tidak ada di peta. Menampilkan hasil untuk "${esc(coba[n])}". Setelah dipilih, geser pin ke rumah Anda.</small>`:"")+hasilCari.map((h,i)=>`<button data-a="pilihHasil" data-i="${i}" style="width:100%;text-align:left;margin-top:4px">${esc(h.display_name)}</button>`).join(""):"<small>Alamat tidak ditemukan di peta. Tulis nama desa atau kecamatan saja, atau geser peta langsung ke rumah Anda (perbesar dengan tombol +).</small>"}
+  if(peta&&hasilCari.length){peta.invalidateSize();peta.setView([+hasilCari[0].lat,+hasilCari[0].lon],16)}
+  $("hasil").innerHTML=hasilCari.length?`<small>Peta sudah pindah ke hasil pertama. Pilih hasil lain bila salah, lalu geser pin ke rumah Anda.</small>`+(n?`<small>Alamat lengkap tidak ada di peta. Menampilkan hasil untuk "${esc(coba[n])}". Setelah dipilih, geser pin ke rumah Anda.</small>`:"")+hasilCari.map((h,i)=>`<button data-a="pilihHasil" data-i="${i}" style="width:100%;text-align:left;margin-top:4px">${esc(h.display_name)}</button>`).join(""):"<small>Alamat tidak ditemukan di peta. Tulis nama desa atau kecamatan saja, atau geser peta langsung ke rumah Anda (perbesar dengan tombol +).</small>"}
  catch(e){$("hasil").innerHTML="<small>Pencarian gagal. Geser peta langsung ke titik antar.</small>"}}
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
 
