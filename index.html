@@ -70,7 +70,8 @@ const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
 const jam=t=>new Date(t).toLocaleTimeString("id-ID");
 const tgl=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",timeZone:"Asia/Jakarta"});
 const koma=n=>String(n).replace(".",",");
-let tab=ambil("ak-tab","Beranda"),layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},
+let tab=ambil("ak-tab","Beranda");if(!NAV.some(n=>n[0]==tab))tab="Beranda";
+let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},
  sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:""}),titik=ambil("ak-titik",null),filter="semua",kata="",
  cek=null,cekNo=0,peta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
 function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(tm);tm=setTimeout(()=>$("msg").style.display="none",4000)}
