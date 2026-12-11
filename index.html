@@ -101,7 +101,7 @@ async function muat(aksi,tambahan){
  if(tab=="Pesanan"){data.pesan=saya.length?await api("pesananku",{daftar:saya}):[];return}
  if(tab=="Beranda")return;
  const s=sesi[p];if(!s)return;
- const hasil=await api(aksi||"lihat",{peran:p,id:s.id,pin:s.pin,...(p=="kurir"?posisiKirim():{}),...tambahan});
+ let hasil;try{hasil=await api(aksi||"lihat",{peran:p,id:s.id,pin:s.pin,...(p=="kurir"?posisiKirim():{}),...tambahan})}catch(e){if(/PIN salah/.test(e.message)){delete sesi[p];delete data[p];taruh("ak-sesi",sesi);say("PIN tersimpan sudah tidak berlaku. Silakan masuk lagi.");draw();return}throw e}
  if(hasil&&hasil.salah){say("Kode terima salah.");return muat()}
  data[p]=hasil;
  if(p=="kurir"){s.siap=hasil.siap;taruh("ak-sesi",sesi);hasil.siap?mulaiGPS():stopGPS()}
@@ -345,7 +345,7 @@ function denyut(){const r=alarmOn?perluAlarm():[],key=r.map(x=>x.k).join(",");
  bunyi()}
 async function pantauAlarm(){if(pantauA||!alarmOn)return;pantauA=true;
  try{for(const p of["warung","kurir","admin"]){const s=sesi[p];if(!s)continue;
-   const hasil=await api("lihat",{peran:p,id:s.id,pin:s.pin,...(p=="kurir"?posisiKirim():{})});if(hasil&&!hasil.salah){data[p]=hasil;if(p=="kurir"){s.siap=hasil.siap}}}
+   let hasil;try{hasil=await api("lihat",{peran:p,id:s.id,pin:s.pin,...(p=="kurir"?posisiKirim():{})})}catch(e){if(/PIN salah/.test(e.message)){delete sesi[p];delete data[p];taruh("ak-sesi",sesi)}continue}if(hasil&&!hasil.salah){data[p]=hasil;if(p=="kurir"){s.siap=hasil.siap}}}
   if(((tab=="Warung"&&sesi.warung)||(tab=="Kurir"&&sesi.kurir)||(tab=="Admin"&&sesi.admin))&&!/INPUT|SELECT/.test(document.activeElement.tagName))draw(true)}catch(e){}
  pantauA=false}
 setInterval(()=>{if(alarmOn&&(sesi.warung||sesi.kurir||sesi.admin)){pantauAlarm();if(sesi.warung||(sesi.kurir&&sesi.kurir.siap))jagaLayar()}},10000);
