@@ -213,10 +213,12 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
- const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Tarif","Promosi"])}`;
+ const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Warung","Tarif","Promosi"])}`;
  if(s=="Ringkas")return head+`<div class="c">Order selesai hari ini: <b>${d.order}</b><br>Nilai belanja: <b>${rp(d.nilai)}</b><br>Diterima kurir: <b>${rp(d.upah)}</b><br>Bagian AntarKang (kotor): <b>${rp(d.bagian)}</b><br>Pembayaran promosi tercatat: <b>${rp(d.pendapatanPromosi)}</b></div>${keluar()}`;
  if(s=="Pesanan")return head+list(d.berjalan,o=>kartu(o,(o.status=="cari"?`<div class="w">${d.kurir.filter(k=>k.siap).map(k=>`<button data-a="tunjuk" data-i="${esc(o.id)}" data-k="${esc(k.id)}">Tunjuk ${esc(k.nama)}</button>`).join("")}</div>`:"")+btn("batalAdmin",o.id,"Batalkan")),"Tidak ada pesanan berjalan.");
  if(s=="Kurir")return head+`<div class="c">${d.kurir.map(k=>`<div class="r"><span>${esc(k.nama)}<br><small>${k.gps?"GPS "+jam(k.gps)+` · <a href="https://www.google.com/maps?q=${Number(k.lat)},${Number(k.lng)}" target="_blank" rel="noopener">lihat peta</a>`:"tanpa lokasi"}</small></span><span class="tag ${k.siap?"":"gray"}">${!k.siap?"Libur":k.tugas?"Sibuk "+k.tugas:"Siap"}</span></div>`).join("")}</div>`;
+ if(s=="Warung")return head+`<div class="c">${d.warung.map(w=>`<div class="r"><span>${esc(w.nama)}<br><small>PIN: <b>${esc(w.pin)}</b> · ${w.buka?"Buka":"Tutup"}</small></span><span class="w"><input id="np_${esc(w.id)}" inputmode="numeric" maxlength="8" placeholder="PIN baru" aria-label="PIN baru" style="width:92px">${btn("aturPinWarung",w.id,"Ganti")}</span></div>`).join("")}<small>Kosongkan kolom PIN baru lalu ketuk Ganti untuk membuat PIN acak.</small></div>
+ <div class="c f"><b>Tambah warung</b><input id="wn" maxlength="40" placeholder="Nama warung" aria-label="Nama warung"><div class="g2"><input id="wp" inputmode="numeric" maxlength="8" placeholder="PIN (kosong = acak)" aria-label="PIN"><input id="wk" inputmode="numeric" placeholder="Parkir (Rp)" aria-label="Parkir"></div>${btn("tambahWarung","","Tambah warung",1)}<small>PIN 4 sampai 8 angka. Berikan PIN ke pemilik warung.</small></div>`;
  if(s=="Tarif")return head+`<div class="c f">${[["TARIF_DASAR","Tarif dasar (Rp)"],["KM_DASAR","Berlaku sampai (km)"],["TARIF_PER_KM","Tambahan per km berikutnya (Rp)"],["MAKS_KM","Jarak layanan maksimal (km)"],["FAKTOR_JALAN","Pengali jarak jalan (1 sampai 3)"]].map(([k,l])=>`<label><small>${l}</small><input data-tarif="${k}" id="t_${k}" inputmode="decimal" value="${d.tarif[k]}"></label>`).join("")}${btn("aturTarif","","Simpan tarif",1)}<small>Berlaku untuk pesanan baru.</small></div>`;
  return head+list(d.promosi,p=>`<div class="c"><div class="r"><b>${esc(p.nama)}</b><span class="tag">s.d. ${tgl(p.sampai)}</span></div><div>${esc(p.teks)}</div><small>Bayar ${rp(p.bayar)} · order selesai ${p.order}</small><div class="w" style="margin-top:6px">${btn("stopPromosi",p.w,"Hentikan")}${btn("hapusFoto",p.w,"Hapus foto sampul")}</div></div>`,"Tidak ada promosi berjalan.")+
  `<div class="c f"><b>Pasang promosi (maks. 3)</b><select id="pw" aria-label="Warung">${d.warung.map(w=>`<option value="${esc(w.id)}">${esc(w.nama)}</option>`).join("")}</select><input id="pt" maxlength="80" placeholder="Teks banner" aria-label="Teks banner"><div class="g2"><input id="ph" inputmode="numeric" value="7" aria-label="Lama (hari)"><input id="pb" inputmode="numeric" placeholder="Dibayar (Rp), 0 = percobaan" aria-label="Dibayar"></div>${btn("pasangPromosi","","Pasang",1)}<small>Lama dalam hari. Pembayaran dicatat manual.</small></div>`}
@@ -298,7 +300,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="hitungUlang")return cekOngkir();
  if(a=="keluar"){if(peran()=="kurir"){if(data.kurir&&data.kurir.siap)return say("Ketuk Saya libur dulu.");stopGPS()}delete sesi[peran()];delete data[peran()];taruh("ak-sesi",sesi);return draw()}
  if(a=="tambahToggle"){tambah=!tambah;return draw()}
- if((a=="batalAdmin"||a=="hapusMenu")&&yakin!=a+i){yakin=a+i;return say("Ketuk sekali lagi untuk memastikan.")}
+ if((a=="batalAdmin"||a=="hapusMenu"||a=="aturPinWarung")&&yakin!=a+i){yakin=a+i;return say("Ketuk sekali lagi untuk memastikan.")}
  b.disabled=true;
  try{
   if(a=="masuk"){const p=peran(),s={id:p=="admin"?"admin":$("lid").value,pin:$("lpin").value.trim()};
@@ -320,6 +322,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
    await muat("lokasi",{lat:p.coords.latitude,lng:p.coords.longitude});say("Lokasi disimpan.")}
   else if(a=="aturTarif"){const tarif={};document.querySelectorAll("[data-tarif]").forEach(x=>tarif[x.dataset.tarif]=x.value.trim().replace(",","."));await muat(a,{tarif});say("Tarif disimpan.");katT=0}
   else if(a=="pasangPromosi"){await muat(a,{warung:$("pw").value,teks:$("pt").value,hari:$("ph").value.trim(),bayar:$("pb").value.trim()});katT=0;say("Promosi dipasang.")}
+  else if(a=="tambahWarung"){await muat(a,{nama:$("wn").value,pinBaru:$("wp").value.trim(),parkir:$("wk").value.replace(/\D/g,"")});katT=0;say("Warung ditambahkan.")}
+  else if(a=="aturPinWarung"){await muat(a,{order:i,pinBaru:$("np_"+i).value.trim()});say("PIN diganti.")}
   else if(a=="stopPromosi"){await muat(a,{order:i});katT=0}
   else if(a=="hapusFoto"){await muat(a,{order:i});katT=0;say("Foto sampul dihapus.")}
   else await muat(a,{order:i,kurir:b.dataset.k});
