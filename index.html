@@ -54,6 +54,7 @@ input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
 <div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b>Geser peta ke titik antar</b></div>
+<div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:150px;overflow:auto"></div></div>
 <div class="pw"><div id="peta"></div><div class="pin">📍</div></div>
 <div class="pad f"><button class="p" data-a="lokasiku">Gunakan lokasi saya (GPS)</button><button class="p" data-a="petaPakai">Pakai titik ini</button></div></div>
 <div id="vw" data-a="vTutup"></div>
@@ -236,6 +237,16 @@ document.addEventListener("change",async e=>{const t=e.target,s=sesi.warung;if(!
   else return;
   await muat();draw();say("Foto tersimpan.")}catch(err){say(err.message)}});
 
+/* ---------- cari alamat ---------- */
+let hasilCari=[];
+async function cariAlamat(){const q=$("alm").value.trim();if(q.length<3)return say("Ketik minimal 3 huruf.");
+ $("hasil").innerHTML="<small>Mencari...</small>";
+ try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&viewbox=108.7,-7.0,109.3,-7.5&q="+encodeURIComponent(q));
+  hasilCari=await r.json();
+  $("hasil").innerHTML=hasilCari.length?hasilCari.map((h,i)=>`<button data-a="pilihHasil" data-i="${i}" style="width:100%;text-align:left;margin-top:4px">${esc(h.display_name)}</button>`).join(""):"<small>Alamat tidak ditemukan. Coba nama desa atau kecamatan, atau geser peta langsung.</small>"}
+ catch(e){$("hasil").innerHTML="<small>Pencarian gagal. Geser peta langsung ke titik antar.</small>"}}
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
+
 /* ---------- peta ---------- */
 function bukaPeta(){const el=$("sheet");el.classList.add("on");
  if(!window.L){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}
@@ -267,6 +278,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="vNext"){if(viewer&&viewer.fs.length>1){viewer.i=1-viewer.i;renderViewer()}e.stopPropagation();return}
  if(a=="petaTutup"){$("sheet").classList.remove("on");return}
  if(a=="petaBuka")return bukaPeta();
+ if(a=="cariAlamat")return cariAlamat();
+ if(a=="pilihHasil"){const h=hasilCari[+i];if(!h||!peta)return;peta.setView([+h.lat,+h.lon],17);$("hasil").innerHTML="";say("Periksa pin di peta, geser bila perlu, lalu ketuk Pakai titik ini.");return}
  if(a=="petaPakai"){const c=peta?peta.getCenter():null;if(!c)return say("Peta belum siap. Pakai tombol lokasi saya.");setTitik(c.lat,c.lng);$("sheet").classList.remove("on");draw();return cekOngkir()}
  if(a=="lokasiku"){if(!navigator.geolocation)return say("HP ini tidak mendukung GPS.");say("Mencari lokasi...");
   return navigator.geolocation.getCurrentPosition(p=>{setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta)peta.setView([p.coords.latitude,p.coords.longitude],17);say("Geser peta bila perlu, lalu ketuk Pakai titik ini.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
