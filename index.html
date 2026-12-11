@@ -239,11 +239,14 @@ document.addEventListener("change",async e=>{const t=e.target,s=sesi.warung;if(!
 
 /* ---------- cari alamat ---------- */
 let hasilCari=[];
-async function cariAlamat(){const q=$("alm").value.trim();if(q.length<3)return say("Ketik minimal 3 huruf.");
+async function cariAlamat(){const q=$("alm").value.trim().replace(/\s+/g," ");if(q.length<3)return say("Ketik minimal 3 huruf.");
  $("hasil").innerHTML="<small>Mencari...</small>";
- try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&viewbox=108.7,-7.0,109.3,-7.5&q="+encodeURIComponent(q));
-  hasilCari=await r.json();
-  $("hasil").innerHTML=hasilCari.length?hasilCari.map((h,i)=>`<button data-a="pilihHasil" data-i="${i}" style="width:100%;text-align:left;margin-top:4px">${esc(h.display_name)}</button>`).join(""):"<small>Alamat tidak ditemukan. Coba nama desa atau kecamatan, atau geser peta langsung.</small>"}
+ const k=q.split(" "),coba=[];for(let i=0;i<k.length&&coba.length<4;i++){const t=k.slice(i).join(" ");if(t.length>=4)coba.push(t)}
+ try{let n=0;hasilCari=[];
+  for(;n<coba.length;n++){if(n)await new Promise(r=>setTimeout(r,1100));
+   const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&viewbox=108.7,-7.0,109.3,-7.5&q="+encodeURIComponent(coba[n]));
+   hasilCari=await r.json();if(hasilCari.length)break}
+  $("hasil").innerHTML=hasilCari.length?(n?`<small>Alamat lengkap tidak ada di peta. Menampilkan hasil untuk "${esc(coba[n])}". Setelah dipilih, geser pin ke rumah Anda.</small>`:"")+hasilCari.map((h,i)=>`<button data-a="pilihHasil" data-i="${i}" style="width:100%;text-align:left;margin-top:4px">${esc(h.display_name)}</button>`).join(""):"<small>Alamat tidak ditemukan di peta. Tulis nama desa atau kecamatan saja, atau geser peta langsung ke rumah Anda (perbesar dengan tombol +).</small>"}
  catch(e){$("hasil").innerHTML="<small>Pencarian gagal. Geser peta langsung ke titik antar.</small>"}}
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
 
