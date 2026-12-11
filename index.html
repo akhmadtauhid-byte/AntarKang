@@ -53,7 +53,7 @@ input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap
 <div id="app">Memuat...</div>
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
-<div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b>Geser peta ke titik antar</b></div>
+<div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b id="jdl">Geser peta ke titik antar</b></div>
 <div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:92px;overflow:auto"></div></div>
 <div class="pw"><div id="peta"></div><div class="pin">📍</div></div>
 <div class="pad g2"><button class="p" data-a="lokasiku">Lokasi saya (GPS)</button><button class="p" data-a="petaPakai">Pakai titik ini</button></div></div>
@@ -73,7 +73,7 @@ const tgl=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short"
 const koma=n=>String(n).replace(".",",");
 let tab=ambil("ak-tab","Beranda");if(!NAV.some(n=>n[0]==tab))tab="Beranda";
 let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},
- sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:""}),titik=ambil("ak-titik",null),filter="semua",kata="",
+ sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:""}),titik=ambil("ak-titik",null),petaMode="antar",filter="semua",kata="",
  cek=null,cekNo=0,peta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
 function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(tm);tm=setTimeout(()=>$("msg").style.display="none",4000)}
 async function api(aksi,isi){
@@ -209,7 +209,7 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
  return head+`<div class="c f"><div class="r"><span>Status warung</span>${btn("bukaToggle","",d.buka?"Tutup warung":"Buka warung",!d.buka)}</div><small>Warung tutup tidak bisa menerima pesanan baru.</small></div>
  <div class="c f"><b>Foto warung (sampul)</b>${d.foto?`<img src="${esc(d.foto)}" alt="Foto warung" style="width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px">${btn("hapusSampulku","","Hapus foto")}`:"<small>Belum ada foto.</small>"}
  <label><small>${d.foto?"Ganti":"Unggah"} foto warung (mendatar)</small><input type="file" accept="image/*" id="fw"></label></div>
- <div class="c f"><b>Lokasi warung</b><small>${d.adaLokasi?"Lokasi sudah tersimpan.":"Belum ada. Berdiri di warung lalu simpan."}</small>${btn("lokasi","","Simpan lokasi saya sekarang")}</div>${keluar()}`}
+ <div class="c f"><b>Lokasi warung</b><small>${d.adaLokasi?"Lokasi sudah tersimpan.":"Belum ada. Cari alamat atau geser peta ke warung."}</small><button class="p" data-a="petaBukaW">Pilih di peta / cari alamat</button>${btn("lokasi","","Pakai GPS HP (di warung)")}</div>${keluar()}`}
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
@@ -254,9 +254,9 @@ async function cariAlamat(){const q=$("alm").value.trim().replace(/\s+/g," ");if
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
 
 /* ---------- peta ---------- */
-function bukaPeta(){const el=$("sheet");el.classList.add("on");
+function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
  if(!window.L){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}
- const t=titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
+ const dw=data.warung;const t=petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
  if(!peta){peta=L.map("peta").setView(t,16);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(peta)}else peta.setView(t,Math.max(peta.getZoom(),16));
  setTimeout(()=>peta.invalidateSize(),50)}
 function setTitik(lat,lng,akurasi){titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null}
@@ -283,12 +283,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="vTutup"){viewer=null;return renderViewer()}
  if(a=="vNext"){if(viewer&&viewer.fs.length>1){viewer.i=1-viewer.i;renderViewer()}e.stopPropagation();return}
  if(a=="petaTutup"){$("sheet").classList.remove("on");return}
- if(a=="petaBuka")return bukaPeta();
+ if(a=="petaBuka")return bukaPeta("antar");
+ if(a=="petaBukaW")return bukaPeta("warung");
  if(a=="cariAlamat")return cariAlamat();
  if(a=="pilihHasil"){const h=hasilCari[+i];if(!h||!peta)return;peta.setView([+h.lat,+h.lon],17);$("hasil").innerHTML="";say("Periksa pin di peta, geser bila perlu, lalu ketuk Pakai titik ini.");return}
- if(a=="petaPakai"){const c=peta?peta.getCenter():null;if(!c)return say("Peta belum siap. Pakai tombol lokasi saya.");setTitik(c.lat,c.lng);$("sheet").classList.remove("on");draw();return cekOngkir()}
+ if(a=="petaPakai"){const c=peta?peta.getCenter():null;if(!c)return say("Peta belum siap. Pakai tombol lokasi saya.");
+  if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}setTitik(c.lat,c.lng);$("sheet").classList.remove("on");draw();return cekOngkir()}
  if(a=="lokasiku"){if(!navigator.geolocation)return say("HP ini tidak mendukung GPS.");say("Mencari lokasi...");
-  return navigator.geolocation.getCurrentPosition(p=>{setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta)peta.setView([p.coords.latitude,p.coords.longitude],17);say("Geser peta bila perlu, lalu ketuk Pakai titik ini.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
+  return navigator.geolocation.getCurrentPosition(p=>{if(petaMode!="warung")setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta)peta.setView([p.coords.latitude,p.coords.longitude],17);say("Geser peta bila perlu, lalu ketuk Pakai titik ini.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
  if(a=="filter"){filter=i;return draw()}
  if(a=="sub"){sub[tab]=i;tambah=false;draw();return segar()}
  if(a=="buka"){const w=kat.warung.find(x=>x.id==i);if(!w)return;if(cartW!=w.id){cart={};cartW=w.id}cur=w;layar="warung";cek=null;draw();window.scrollTo(0,0);if(!menuC[w.id])await muatMenu(w.id);draw();return}
