@@ -184,6 +184,16 @@ button.p,.bar,.seg button.on{background:var(--pr);box-shadow:none;border:0}
 .steps.t{margin:4px 0}.steps.t div{font-size:0}.steps.t div:before{height:4px;margin-bottom:0}
 details.po summary{cursor:pointer;list-style:none}details.po summary::-webkit-details-marker{display:none}
 .tag{font-size:11.5px;padding:1px 8px}
+/* header biru gradasi, ringkas; bintang kuning */
+.brand,.hd{background:var(--grad);color:#fff;box-shadow:0 3px 12px #08153d44}
+.brand{padding:8px 14px;border-radius:0 0 14px 14px}.brand b{font-size:16px;font-weight:700;letter-spacing:.2px}
+.hd{padding:7px 12px;border-radius:0 0 14px 14px}.hd b{font-size:16px}.hd button{background:#ffffff2a;color:#fff;width:34px;height:34px}
+.top.brand{padding:8px 12px 10px;border-radius:0 0 16px 16px;background:var(--grad);color:#fff}
+.top.brand .lk{color:#fff}.top.brand .lk small{color:#ffffffcc}.top.brand .lk b{color:#fff;font-size:15px}
+.top.brand .cari{background:#fff;color:#0e1a38}
+.bt{color:#f5b301}
+.nl{display:block;margin:2px 0 0;font-size:12.5px;color:var(--mu)}
+.po .f,.po .r{margin:0}
 </style>
 </head>
 <body>
@@ -259,13 +269,13 @@ async function segar(){if(sibuk||!kat&&tab!="Beranda")return;sibuk=true;
 
 /* ---------- Titip Beli ---------- */
 let pjGambar="",pjBukti="",nl={},fotoAntar={};
-const bintang=(r,n)=>r?`<span class="tag" title="${n} penilaian">★ ${koma(r)} (${n})</span>`:"";
+const bintang=(r,n)=>r?`<span title="${n} penilaian"><span class="bt">★</span> <b>${koma(r)}</b> (${n})</span>`:"";
 const jamT=v=>String(v).padStart(2,"0")+".00";
 const jamTeks=j=>j&&!(j[0]==0&&j[1]==24)?`${jamT(j[0])} sampai ${jamT(j[1])} WIB`:"";
 const jamPilih=(id,v,a,b)=>`<select id="${id}" aria-label="Jam">${Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h==v?"selected":""}>${jamT(h)}</option>`).join("")}</select>`;
 function nilaiHTML(o){if(o.status!="selesai"||(!o.nilaiW&&!o.nilaiK))return "";
- if(o.dinilai)return `<div class="c" style="margin:6px 0"><small>Terima kasih atas penilaian Anda. ${o.nilaiW?"Warung "+"★".repeat(o.rateW)+" ":""}${o.nilaiK?"Kang "+"★".repeat(o.rateK):""}</small></div>`;
- const st=nl[o.id]||(nl[o.id]={W:0,K:0,c:""}),baris=(k,l)=>`<div class="r"><span>${l}</span><span>${[1,2,3,4,5].map(n=>`<button style="width:36px;padding:4px;font-size:20px;background:none;border:0" data-a="bintang" data-i="${esc(o.id)}" data-j="${k}" data-n="${n}" aria-label="${n} bintang">${n<=st[k]?"★":"☆"}</button>`).join("")}</span></div>`;
+ if(o.dinilai)return `<small class="nl">Penilaian Anda: ${o.nilaiW?"Warung <span class=\"bt\">"+"★".repeat(o.rateW)+"</span> ":""}${o.nilaiK?"Kang <span class=\"bt\">"+"★".repeat(o.rateK)+"</span>":""}</small>`;
+ const st=nl[o.id]||(nl[o.id]={W:0,K:0,c:""}),baris=(k,l)=>`<div class="r"><span>${l}</span><span>${[1,2,3,4,5].map(n=>`<button style="width:36px;padding:4px;font-size:20px;background:none;border:0" data-a="bintang" data-i="${esc(o.id)}" data-j="${k}" data-n="${n}" aria-label="${n} bintang"><span class="bt">${n<=st[k]?"★":"☆"}</span></button>`).join("")}</span></div>`;
  return `<div class="c f" style="margin:6px 0"><b>Bagaimana pesanan ini?</b>${o.nilaiW?baris("W","Warung"):""}${o.nilaiK?baris("K","Kang"):""}<input id="kom${esc(o.id)}" maxlength="120" placeholder="Komentar (opsional)" aria-label="Komentar" value="${esc(st.c)}">${btn("kirimNilai",o.id,"Kirim penilaian",1)}</div>`}
 document.addEventListener("input",e=>{if(e.target.id=="pjh"&&$("pjb")&&data.warung){const h=Math.max(0,Math.min(31,parseInt(e.target.value)||0));$("pjb").textContent="Biaya "+rp(h*data.warung.tarifPromo)}});
 let tb=ambil("ak-titip",{barang:"",est:"",toko:"",beli:null}),cekT=null,cekTNo=0;
@@ -388,7 +398,7 @@ function kartuW(w){const t=taksir(w),ik=IKAT[(w.kategori||[])[0]]||"🍽️";
  const e=etaW(t);
  return `<button class="wc kw ${w.buka?"":"tutup"}" data-a="buka" data-i="${esc(w.id)}"><span class="ph">${w.foto?`<img loading="lazy" src="${esc(w.foto)}" alt="">`:ik}${lb&&w.buka?`<span class="lb">${esc(lb)}</span>`:""}${w.buka?"":'<span class="tt">TUTUP</span>'}</span>
  <span class="bd"><b>${esc(w.nama)}</b>
- <span class="ln">${w.rating?`<b>★ ${koma(w.rating)}</b> · `:""}${esc(katTeks(w.kategori)||w.jumlah+" menu")}</span>${cocokMenu(w)?`<span class="ln">${cocokMenu(w).replace(/<br>/g,"")}</span>`:""}
+ <span class="ln">${w.rating?`<b><span class="bt">★</span> ${koma(w.rating)}</b> · `:""}${esc(katTeks(w.kategori)||w.jumlah+" menu")}</span>${cocokMenu(w)?`<span class="ln">${cocokMenu(w).replace(/<br>/g,"")}</span>`:""}
  <span class="ln">${t?(t.jauh?"Di luar jangkauan":`Ongkir <b>${rp(t.ongkir)}</b> · ${koma(t.km)} km${e?" · "+e:""}`):"Ongkir mulai "+rp(kat.tarif.dasar)}</span></span></button>`}
 function daftarHTML(){const q=kata.trim().toLowerCase();
  let L=kat.warung.filter(w=>{const t=taksir(w);return(filter=="semua"||(filter=="buka"&&w.buka)||(filter=="promo"&&w.promosi)||(filter=="rating"&&w.rating>=4)||(filter=="hemat"&&t&&!t.jauh&&t.ongkir<=7000)||(filter=="dekat"))&&(!kf||(w.kategori||[]).includes(kf))&&(!q||w.nama.toLowerCase().includes(q)||(w.menu||[]).some(m=>m.toLowerCase().includes(q))||katTeks(w.kategori).toLowerCase().includes(q))});
@@ -402,7 +412,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
  ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
  ${promo.length?`<div class="slide">${promo.map(w=>w.bannerMenu?bannerMenu(w):`<button class="ban ${w.bannerFoto||w.foto?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${w.bannerFoto||w.foto?`<img src="${esc(w.bannerFoto||w.foto)}" alt="">`:""}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(w.banner)}</b></div></button>`).join("")}</div>`:""}
  <button class="c tb" data-a="titipBuka" style="border:0;text-align:left"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Kang belikan apa saja, bayar sesuai nota</small></span><span>›</span></button>
- <div class="chips">${[["semua","Semua"],["buka","Buka"],["promo","Promo"],["rating","★ 4+"],["hemat","Ongkir hemat"],["dekat","Terdekat"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
+ <div class="chips">${[["semua","Semua"],["buka","Buka"],["promo","Promo"],["rating","<span class=\"bt\">★</span> 4+"],["hemat","Ongkir hemat"],["dekat","Terdekat"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
  <div class="sj">${filter=="dekat"?"Terdekat":filter=="buka"?"Buka sekarang":"Warung"} <small>${kat.warung.length}</small></div>
  <div id="daftar">${daftarHTML()}</div>${barKeranjang()}`}
 
