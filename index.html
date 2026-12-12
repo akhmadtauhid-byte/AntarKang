@@ -417,7 +417,7 @@ const danaKartu=d=>{const x=d.dana||{};return `<div class="c f"><b>Nomor Dana sa
  <small>Pastikan uang sudah masuk ke Dana Anda sebelum menyerahkan pesanan. Kosongkan nomor lalu simpan untuk menghapus.</small></div>`};
 const alarmKartu=()=>`<div class="c f"><b>🔔 Alarm pesanan</b><small>${alarmOn?"Aktif: bunyi dan getar saat ada pesanan atau tawaran baru, selama halaman ini terbuka.":"Mati."}</small><div class="w">${btn("alarmToggle","",alarmOn?"Matikan alarm":"Nyalakan alarm",!alarmOn)}${btn("alarmTes","","Tes bunyi")}</div><small>Letakkan HP di tempat yang terdengar, volume dinaikkan, dan jangan tutup halaman ini.</small></div>`;
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[data-t]");if(!b)return;
- if(b.dataset.t){tab=b.dataset.t;taruh("ak-tab",tab);if(tab!="Beranda"&&layar!="home"&&false)layar="home";draw();segar();return}
+ if(b.dataset.t){if(sub.Admin=="Akun")sub.Admin="Ringkas";tab=b.dataset.t;taruh("ak-tab",tab);if(tab!="Beranda"&&layar!="home"&&false)layar="home";draw();segar();return}
  const a=b.dataset.a,i=b.dataset.i;
  if(a=="vTutup"){viewer=null;return renderViewer()}
  if(a=="vNext"){if(viewer&&viewer.fs.length>1){viewer.i=1-viewer.i;renderViewer()}e.stopPropagation();return}
@@ -487,7 +487,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   else if(a=="tambahKurir"){await muat(a,{nama:$("kn").value,pinBaru:$("kp").value.trim()});katT=0;say("Kurir ditambahkan.")}
   else if(a=="aturPinKurir"){await muat(a,{order:i,pinBaru:$("nk_"+i).value.trim()});say("PIN diganti.")}
   else if(a=="rapikanData"){await muat(a);katT=0;menuC={};say(data.admin.dirapikan?data.admin.dirapikan+" nama dirapikan.":"Semua nama sudah seragam.")}
-  else if(a=="aturPinAdmin"){const p1=$("pa1").value.trim(),p2=$("pa2").value.trim();if(!/^[0-9]{4,8}$/.test(p1)){b.disabled=false;return say("PIN harus 4 sampai 8 angka.")}if(p1!==p2){b.disabled=false;return say("Kedua PIN tidak sama.")}await muat(a,{pinBaru:p1});sesi.admin.pin=p1;taruh("ak-sesi",sesi);say("PIN admin diganti. Gunakan PIN baru saat masuk berikutnya.");draw()}
+  else if(a=="aturPinAdmin"){const p1=$("pa1").value.trim(),p2=$("pa2").value.trim();if(!/^[0-9]{4,8}$/.test(p1)){b.disabled=false;return say("PIN harus 4 sampai 8 angka.")}if(p1!==p2){b.disabled=false;return say("Kedua PIN tidak sama.")}await muat(a,{pinBaru:p1});sesi.admin.pin=p1;taruh("ak-sesi",sesi);sub.Admin="Ringkas";say("PIN admin diganti. Gunakan PIN baru saat masuk berikutnya.");draw()}
   else if(a=="salin"){const o=(data.pesan||[]).find(x=>x.id==i);if(!o)return;const t="Kode terima AntarKang "+o.id+": "+o.otp;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(e2){}}say(ok?"Kode disalin. Tempel ke chat Kang.":"Gagal menyalin. Kode: "+o.otp)}
   else if(a=="aturBayar"){await muat(a,{danaNo:$("bdn").value,danaNama:$("bdm").value,bank:$("bbk").value,rek:$("brk").value,atas:$("bat").value});katT=0;say("Data pembayaran disimpan.")}
   else if(a=="lunas"){await muat(a,{order:i});say("Pembayaran dikonfirmasi. Pesanan diteruskan ke warung.")}
