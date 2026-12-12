@@ -194,6 +194,10 @@ details.po summary{cursor:pointer;list-style:none}details.po summary::-webkit-de
 .bt{color:#f5b301}
 .nl{display:block;margin:2px 0 0;font-size:12.5px;color:var(--mu)}
 .po .f,.po .r{margin:0}
+/* tombol keranjang di atas menu bawah */
+.bar{left:12px;right:12px;width:auto;transform:none;margin:0 auto;max-width:536px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#msg{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -402,7 +406,8 @@ function kartuW(w){const t=taksir(w),ik=IKAT[(w.kategori||[])[0]]||"🍽️";
  <span class="ln">${t?(t.jauh?"Di luar jangkauan":`Ongkir <b>${rp(t.ongkir)}</b> · ${koma(t.km)} km${e?" · "+e:""}`):"Ongkir mulai "+rp(kat.tarif.dasar)}</span></span></button>`}
 function daftarHTML(){const q=kata.trim().toLowerCase();
  let L=kat.warung.filter(w=>{const t=taksir(w);return(filter=="semua"||(filter=="buka"&&w.buka)||(filter=="promo"&&w.promosi)||(filter=="rating"&&w.rating>=4)||(filter=="hemat"&&t&&!t.jauh&&t.ongkir<=7000)||(filter=="dekat"))&&(!kf||(w.kategori||[]).includes(kf))&&(!q||w.nama.toLowerCase().includes(q)||(w.menu||[]).some(m=>m.toLowerCase().includes(q))||katTeks(w.kategori).toLowerCase().includes(q))});
- if(filter=="dekat"&&titik)L=L.slice().sort((x,y)=>((taksir(x)||{km:99}).km)-((taksir(y)||{km:99}).km));
+ const km=w=>(taksir(w)||{km:99}).km,rt=w=>w.nRating>=3?w.rating:0;
+ L=L.slice().sort((x,y)=>(y.buka?1:0)-(x.buka?1:0)||(filter=="dekat"&&titik?km(x)-km(y):0)||(y.promosi?1:0)-(x.promosi?1:0)||rt(y)-rt(x)||km(x)-km(y));
  return L.length?L.map(kartuW).join(""):`<div class="c mu">Tidak ada warung yang cocok.</div>`}
 
 function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">AntarKang</b></div><div class="c mu">Memuat warung...</div>`;
