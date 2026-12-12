@@ -198,7 +198,7 @@ function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${lis
  <div>${o.items.map(esc).join(", ")}</div>
  <div class="r"><small>${o.kurir?"Kang: "+esc(o.kurir)+" · ":""}${o.potongan?"Potongan ongkir "+rp(o.potongan)+" · ":""}Ongkir ${rp(o.ongkir)}</small><b>${rp(o.total)}</b></div>
 ${o.status=="bayar"?bayarKotak(o):""}${o.kurirDana?danaKurirKotak(o):""}
- ${akhir?"":`<div class="r"><span>Kode terima: <b style="font-size:20px;letter-spacing:2px">${o.otp}</b></span>${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div><small>Berikan kode ini ke Kang saat pesanan sampai.</small>`}</div>`},"Belum ada pesanan. Pesan dari Beranda.")}`}
+ ${akhir?"":`<div class="r"><span>Kode terima: <b style="font-size:20px;letter-spacing:2px">${o.otp}</b></span>${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div><div class="r">${btn("salin",o.id,"Salin kode")}</div><small>Berikan kode ini ke Kang saat pesanan sampai.</small>`}</div>`},"Belum ada pesanan. Pesan dari Beranda.")}`}
 
 /* ---------- Kurir ---------- */
 function kurirHTML(){if(!akun())return login();const d=data.kurir;if(!d)return `<div class="c mu">Memuat...</div>`;
@@ -227,7 +227,7 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
- const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Rekap","Warung","Tarif","Bayar","Promosi"])}`;
+ const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Rekap","Warung","Tarif","Bayar","Promosi","Akun"])}`;
  if(s=="Rekap")return head+rekapHTML("admin");
  if(s=="Ringkas")return head+`<div class="c">Order selesai hari ini: <b>${d.order}</b><br>Nilai belanja: <b>${rp(d.nilai)}</b><br>Diterima kurir: <b>${rp(d.upah)}</b><br>Bagian AntarKang (kotor): <b>${rp(d.bagian)}</b><br>Pembayaran promosi tercatat: <b>${rp(d.pendapatanPromosi)}</b></div>${alarmKartu()}${keluar()}`;
  if(s=="Pesanan")return head+list(d.berjalan,o=>kartu(o,(o.status=="bayar"?`<div>${o.klaim?`<b>Pelanggan sudah klaim bayar</b>${o.pengirim?" · pengirim: "+esc(o.pengirim):""}`:"Belum ada klaim pembayaran"}</div>${btn("lunas",o.id,"Konfirmasi lunas",1)}`:"")+(o.status=="cari"?`<div class="w">${d.kurir.filter(k=>k.siap).map(k=>`<button data-a="tunjuk" data-i="${esc(o.id)}" data-k="${esc(k.id)}">Tunjuk ${esc(k.nama)}</button>`).join("")}</div>`:"")+btn("batalAdmin",o.id,"Batalkan")),"Tidak ada pesanan berjalan.");
@@ -236,6 +236,7 @@ function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `
  if(s=="Warung")return head+`<div class="c">${d.warung.map(w=>`<div class="r"><span>${esc(w.nama)}<br><small>PIN: <b>${esc(w.pin)}</b> · ${w.buka?"Buka":"Tutup"}</small></span><span class="w"><input id="np_${esc(w.id)}" inputmode="numeric" maxlength="8" placeholder="PIN baru" aria-label="PIN baru" style="width:92px">${btn("aturPinWarung",w.id,"Ganti")}</span></div>`).join("")}<small>Kosongkan kolom PIN baru lalu ketuk Ganti untuk membuat PIN acak.</small></div>
  <div class="c f"><b>Tambah warung</b><input id="wn" maxlength="40" placeholder="Nama warung" aria-label="Nama warung" autocapitalize="words"><div class="g2"><input id="wp" inputmode="numeric" maxlength="8" placeholder="PIN (kosong = acak)" aria-label="PIN"><input id="wk" inputmode="numeric" placeholder="Parkir, contoh: 2.000" aria-label="Parkir"></div>${btn("tambahWarung","","Tambah warung",1)}<small>PIN 4 sampai 8 angka. Berikan PIN ke pemilik warung.</small></div>
  <div class="c f"><b>Rapikan data lama</b><small>Menyeragamkan huruf nama warung, kurir, dan menu yang sudah ada (misal "nasi RAMES" jadi "Nasi Rames"). Foto menu tetap aman.</small>${btn("rapikanData","","Rapikan sekarang")}</div>`;
+ if(s=="Akun")return head+`<div class="c f"><b>Ganti PIN Admin</b><small>PIN 4 sampai 8 angka. Setelah diganti, PIN lama tidak berlaku lagi.</small><input id="pa1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN baru" aria-label="PIN baru"><input id="pa2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ulangi PIN baru" aria-label="Ulangi PIN baru">${btn("aturPinAdmin","","Simpan PIN",1)}</div>${keluar()}`;
  if(s=="Bayar"){const b=d.bayar||{};return head+`<div class="c f"><b>Rekening penerima pembayaran</b><small>Pelanggan membayar ke sini. Kosongkan untuk menonaktifkan cara bayar itu. COD selalu tersedia.</small>
  <b>Dana</b><input id="bdn" inputmode="numeric" placeholder="Nomor Dana" value="${esc(b.danaNo||"")}" aria-label="Nomor Dana"><input id="bdm" maxlength="40" placeholder="Nama pemilik Dana" value="${esc(b.danaNama||"")}" aria-label="Nama pemilik Dana">
  <b>Transfer bank</b><input id="bbk" maxlength="20" placeholder="Nama bank (BRI, BCA, ...)" value="${esc(b.bank||"")}" aria-label="Nama bank"><input id="brk" inputmode="numeric" placeholder="Nomor rekening" value="${esc(b.rek||"")}" aria-label="Nomor rekening"><input id="bat" maxlength="40" placeholder="Atas nama" value="${esc(b.atas||"")}" aria-label="Atas nama">
@@ -415,6 +416,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   else if(a=="tambahKurir"){await muat(a,{nama:$("kn").value,pinBaru:$("kp").value.trim()});katT=0;say("Kurir ditambahkan.")}
   else if(a=="aturPinKurir"){await muat(a,{order:i,pinBaru:$("nk_"+i).value.trim()});say("PIN diganti.")}
   else if(a=="rapikanData"){await muat(a);katT=0;menuC={};say(data.admin.dirapikan?data.admin.dirapikan+" nama dirapikan.":"Semua nama sudah seragam.")}
+  else if(a=="aturPinAdmin"){const p1=$("pa1").value.trim(),p2=$("pa2").value.trim();if(!/^[0-9]{4,8}$/.test(p1)){b.disabled=false;return say("PIN harus 4 sampai 8 angka.")}if(p1!==p2){b.disabled=false;return say("Kedua PIN tidak sama.")}await muat(a,{pinBaru:p1});sesi.admin.pin=p1;taruh("ak-sesi",sesi);say("PIN admin diganti. Gunakan PIN baru saat masuk berikutnya.");draw()}
+  else if(a=="salin"){const o=(data.pesan||[]).find(x=>x.id==i);if(!o)return;const t="Kode terima AntarKang "+o.id+": "+o.otp;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();ok=document.execCommand("copy");x.remove()}catch(e2){}}say(ok?"Kode disalin. Tempel ke chat Kang.":"Gagal menyalin. Kode: "+o.otp)}
   else if(a=="aturBayar"){await muat(a,{danaNo:$("bdn").value,danaNama:$("bdm").value,bank:$("bbk").value,rek:$("brk").value,atas:$("bat").value});katT=0;say("Data pembayaran disimpan.")}
   else if(a=="lunas"){await muat(a,{order:i});say("Pembayaran dikonfirmasi. Pesanan diteruskan ke warung.")}
   else if(a=="aturDana"){await muat(a,{danaNo:$("kdn").value,danaNama:$("kdm").value});say("Nomor Dana disimpan.")}
