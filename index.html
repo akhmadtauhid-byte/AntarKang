@@ -122,6 +122,54 @@ input:focus,textarea:focus,select:focus{outline:2px solid #2358c9aa;outline-offs
 .tb{align-items:center;background:linear-gradient(135deg,#fff,#eaf0ff)}@media (prefers-color-scheme:dark){.tb{background:linear-gradient(135deg,#0e1a3a,#14275a)}}
 .tb.kw{margin:10px 12px}.tb .th{width:56px;height:56px;font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* tampilan sederhana: inti besar, pendukung kecil */
+:root{--bg:#f4f5f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020}}
+body{background:var(--bg)!important;letter-spacing:0}
+.brand,.hd{background:var(--card);color:var(--tx);box-shadow:0 1px 0 var(--ln);border:0;border-radius:0}
+.hd button{background:var(--bg);color:var(--tx)}.hd b{font-size:18px}
+.brand:after{display:none}
+.top{position:sticky;top:0;z-index:6;background:var(--card);padding:10px 14px 10px;box-shadow:0 1px 0 var(--ln)}
+.top .lk{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 0 8px;width:100%;text-align:left;cursor:pointer}
+.top .lk small{display:block;font-size:12px}.top .lk b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .lk span:first-child{font-size:22px}.top .lk div{flex:1;min-width:0}
+.top .cari{margin:0;width:100%;background:var(--bg);border:0;border-radius:12px;padding:12px 14px;font-size:16px}
+.c{border-radius:14px;box-shadow:none;border:0;margin:8px 12px}
+button.p,.bar,.seg button.on{background:var(--pr);box-shadow:none;border:0}
+.bar{border-radius:14px;padding:16px;font-size:16px;box-shadow:0 6px 18px #0003}
+.bar b{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.sj{font-size:20px;margin:18px 14px 2px}.sj small{font-size:13px}
+.chips{padding:4px 14px 8px}.chip{padding:5px 12px;font-size:13px;border:1px solid var(--ln);background:var(--card)}.chip.on{background:var(--pr);color:#fff;box-shadow:none}
+.kg{padding:10px 14px 8px;gap:14px 4px;grid-auto-columns:84px}.kt{font-size:13px;font-weight:600}.kt i{width:72px;height:72px;font-size:36px;box-shadow:none;background:var(--card)}.kt.on i{background:#e6edff;box-shadow:0 0 0 2px var(--pr)}
+.ban,.ban.mn{flex-basis:90%;height:150px;border-radius:16px}
+.tb{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);padding:10px 12px;margin:6px 12px;background:var(--card)}.tb .th{width:40px;height:40px;font-size:22px;border-radius:10px}.tb .km small{display:block;font-size:12px}
+.wc{display:block;width:calc(100% - 24px);margin:0 12px 14px;padding:0;text-align:left;background:var(--card);border:0;border-radius:16px;overflow:hidden}
+.wc.tutup{opacity:.6}
+.wc .ph{position:relative;height:150px;background:#dfe6f7;display:grid;place-items:center;font-size:54px;overflow:hidden}.wc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wc .bd{padding:10px 12px 12px;display:block}.wc .bd>b{display:block;font-size:17px;line-height:1.25}.wc .bd .ln{display:block;margin-top:3px;font-size:14px;color:var(--mu)}.wc .bd .ln b{display:inline;font-size:14px;color:var(--tx)}
+.wc .lb{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#e5342c;color:#fff}
+.wc .tt{position:absolute;inset:0;background:#000a;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:2px}
+.cover{height:190px;position:relative}.mrow{padding:14px;gap:12px;border-bottom:1px solid var(--ln)}.mrow .th{width:84px;height:84px;font-size:34px}.mrow .km b{font-size:16px}.mrow .km small{font-size:15px;color:var(--tx)}
+.mrow .q button{width:40px;height:40px}.mrow button.p{padding:9px 18px}
+.wh{background:var(--card);padding:14px}.wh h2{margin:0 0 4px;font-size:22px}.wh small{font-size:14px}
+#nav button{font-size:12px}#nav button span{font-size:22px}
+/* padat: kurangi scroll */
+.top{padding:8px 12px 8px}.top .lk{padding:0 0 6px}.top .lk b{font-size:15px}.top .lk span:first-child{font-size:18px}.top .cari{padding:9px 12px;font-size:15px}
+.kg{padding:6px 12px 4px;gap:8px 2px;grid-auto-columns:64px}.kt{font-size:11.5px;gap:3px}.kt i{width:48px;height:48px;font-size:24px}
+.ban,.ban.mn{height:104px;flex-basis:86%}.ban.mn b{font-size:15px}.slide{padding-bottom:2px}
+.tb{padding:7px 10px;margin:4px 12px}.tb .th{width:32px;height:32px;font-size:18px}.tb .km b{font-size:14px}
+.chips{padding:2px 12px 4px}.chip{padding:4px 10px;font-size:12.5px}
+.sj{font-size:17px;margin:10px 12px 2px}
+.wc{display:flex;gap:10px;align-items:center;padding:8px;margin:0 12px 8px;border-radius:14px}
+.wc .ph{flex:none;width:84px;height:84px;border-radius:12px;font-size:34px}
+.wc .bd{flex:1;min-width:0;padding:0}.wc .bd>b{font-size:15px}.wc .bd .ln,.wc .bd .ln b{font-size:12.5px;margin-top:1px}
+.wc .lb{left:4px;top:4px;font-size:10px;padding:1px 6px}.wc .tt{font-size:11px;letter-spacing:1px}
+.cover{height:110px}.wh{padding:10px 14px}.wh h2{font-size:18px;margin:0}.wh small{font-size:12.5px}
+.mrow{padding:8px 12px;gap:10px}.mrow .th{width:60px;height:60px;font-size:26px}.mrow .km b{font-size:14.5px}.mrow .km small{font-size:13.5px}
+.mrow .q button{width:34px;height:34px}.mrow button.p{padding:6px 14px;font-size:13px}
+.c{padding:10px;margin:6px 12px}
+.bar{padding:12px 14px;font-size:15px;bottom:62px}
+#nav button{padding:5px 0;font-size:11px}#nav button span{font-size:19px}
+#app{padding-bottom:130px}
 </style>
 </head>
 <body>
@@ -229,7 +277,7 @@ function titipHTML(){const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}"
  <input data-kt="toko" maxlength="100" placeholder="Beli di mana? (nama toko atau pasar, boleh kosong)" aria-label="Tempat beli" value="${esc(tb.toko)}">
  <button data-a="petaBukaB" style="text-align:left">🛒 ${tb.beli?"<b>Lokasi beli sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih lokasi beli di peta</b>"}</button>
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
- <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}${form.alamatOto?"<small>Alamat terisi otomatis dari lokasi baru. Tambahkan nomor rumah atau patokan.</small>":""}
+ <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}
  <div class="c" style="margin:0" id="hitungT">${ringkasanT()}</div><small>Bayar tunai ke Kang saat barang sampai. Kang tidak boleh meminta tambahan di luar total.</small></div>
  <button class="bar" data-a="pesanTitip"><span>Pesan sekarang</span><b id="tbT">${totalT()}</b></button>`}
 
@@ -321,59 +369,50 @@ const thumb=(src,emoji,a,i)=>`<button class="th" ${a?`data-a="${a}" data-i="${i}
 function cocokMenu(w){const q=kata.trim().toLowerCase();if(!q||w.nama.toLowerCase().includes(q))return "";const m=(w.menu||[]).filter(x=>x.toLowerCase().includes(q)).slice(0,3);return m.length?`<small>Ada: ${esc(m.join(", "))}</small><br>`:""}
 const IKAT={nasi:"🍛",mie:"🍜",jajan:"🥟",minum:"🧋",kue:"🍰",lain:"🍽️"};
 const etaW=t=>{if(!t||t.jauh)return "";const lo=PREP+5+Math.round(t.km*3);return lo+"-"+(lo+10)+" mnt"};
-function kartuW(w){const t=taksir(w),ik=IKAT[(w.kategori||[])[0]]||"🍽️",tg=[];
- if(w.promosi&&w.promoJenis=="gratis")tg.push('<span class="pl em">Gratis ongkir</span>');
- else if(w.promosi&&w.promoJenis=="diskon")tg.push(`<span class="pl em">Diskon ${rp(w.promoNilai||0)}</span>`);
- else if(w.promosi)tg.push('<span class="pl em">Promo</span>');
- if(t&&!t.jauh&&t.ongkir<=7000)tg.push('<span class="pl hj">Ongkir hemat</span>');
- if(w.rating>=4.5&&w.nRating>=3)tg.push('<span class="pl">Favorit</span>');
- if(jamTeks(w.promoJam))tg.push(`<span class="pl">Promo ${jamTeks(w.promoJam)}</span>`);
- if(w.diskonMenu>0)tg.push(`<span class="pl em">Diskon s.d. ${w.diskonMenu}%</span>`);
- if(w.parkir)tg.push(`<span class="pl">Parkir ${rp(w.parkir)}</span>`);
+function kartuW(w){const t=taksir(w),ik=IKAT[(w.kategori||[])[0]]||"🍽️";
+ let lb="";if(w.promosi&&w.promoJenis=="gratis")lb="Gratis ongkir";else if(w.promosi&&w.promoJenis=="diskon")lb="Diskon "+rp(w.promoNilai||0);else if(w.diskonMenu>0)lb="Diskon s.d. "+w.diskonMenu+"%";else if(w.promosi)lb="Promo";
  const e=etaW(t);
- return `<button class="kw c wk ${w.buka?"":"tutup"}" data-a="buka" data-i="${esc(w.id)}"><span class="th">${w.foto?`<img loading="lazy" src="${esc(w.foto)}" alt="">`:ik}${w.buka?"":'<span class="tt">TUTUP</span>'}</span>
- <span class="km"><b>${esc(w.nama)}</b>
- <span class="ln">${w.rating?`<b>★ ${koma(w.rating)}</b> (${w.nRating}) · `:'<b style="color:var(--pr)">Baru</b> · '}${esc(katTeks(w.kategori)||w.jumlah+" menu")}</span>${cocokMenu(w)?`<span class="ln">${cocokMenu(w).replace(/<br>/g,"")}</span>`:""}
- <span class="ln">${t?(t.jauh?"Di luar jangkauan":`Ongkir <b>${rp(t.ongkir)}</b> · ${koma(t.km)} km${e?" · ⏱ "+e:""}`):"Ongkir mulai "+rp(kat.tarif.dasar)}${w.minHarga?" · mulai "+rp(w.minHarga):""}</span>
- <span class="tags">${tg.join("")}</span></span></button>`}
+ return `<button class="wc kw ${w.buka?"":"tutup"}" data-a="buka" data-i="${esc(w.id)}"><span class="ph">${w.foto?`<img loading="lazy" src="${esc(w.foto)}" alt="">`:ik}${lb&&w.buka?`<span class="lb">${esc(lb)}</span>`:""}${w.buka?"":'<span class="tt">TUTUP</span>'}</span>
+ <span class="bd"><b>${esc(w.nama)}</b>
+ <span class="ln">${w.rating?`<b>★ ${koma(w.rating)}</b> · `:""}${esc(katTeks(w.kategori)||w.jumlah+" menu")}</span>${cocokMenu(w)?`<span class="ln">${cocokMenu(w).replace(/<br>/g,"")}</span>`:""}
+ <span class="ln">${t?(t.jauh?"Di luar jangkauan":`Ongkir <b>${rp(t.ongkir)}</b> · ${koma(t.km)} km${e?" · "+e:""}`):"Ongkir mulai "+rp(kat.tarif.dasar)}</span></span></button>`}
 function daftarHTML(){const q=kata.trim().toLowerCase();
  let L=kat.warung.filter(w=>{const t=taksir(w);return(filter=="semua"||(filter=="buka"&&w.buka)||(filter=="promo"&&w.promosi)||(filter=="rating"&&w.rating>=4)||(filter=="hemat"&&t&&!t.jauh&&t.ongkir<=7000)||(filter=="dekat"))&&(!kf||(w.kategori||[]).includes(kf))&&(!q||w.nama.toLowerCase().includes(q)||(w.menu||[]).some(m=>m.toLowerCase().includes(q))||katTeks(w.kategori).toLowerCase().includes(q))});
  if(filter=="dekat"&&titik)L=L.slice().sort((x,y)=>((taksir(x)||{km:99}).km)-((taksir(y)||{km:99}).km));
  return L.length?L.map(kartuW).join(""):`<div class="c mu">Tidak ada warung yang cocok.</div>`}
 
-function homeHTML(){if(!kat)return `<div class="brand"><b>Antar<span>Kang</span></b></div><div class="c mu">Memuat warung...</div>`;
+function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">AntarKang</b></div><div class="c mu">Memuat warung...</div>`;
  const promo=kat.warung.filter(w=>w.promosi&&w.buka);
- return `<div class="brand"><b>Antar<span>Kang</span></b> <small style="color:#fffc">Butuh apa-apa, panggil Kang</small></div>
- <div class="lok" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></div>
- <input id="cari" class="cari" placeholder="Cari warung atau menu" value="${esc(kata)}" aria-label="Cari warung atau menu">
+ return `<div class="top brand"><button class="lk" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></button>
+ <input id="cari" class="cari" placeholder="Cari makanan atau warung" value="${esc(kata)}" aria-label="Cari makanan atau warung"></div>
+ ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
+ ${promo.length?`<div class="slide">${promo.map(w=>w.bannerMenu?bannerMenu(w):`<button class="ban ${w.bannerFoto||w.foto?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${w.bannerFoto||w.foto?`<img src="${esc(w.bannerFoto||w.foto)}" alt="">`:""}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(w.banner)}</b></div></button>`).join("")}</div>`:""}
+ <button class="c tb" data-a="titipBuka" style="border:0;text-align:left"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Kang belikan apa saja, bayar sesuai nota</small></span><span>›</span></button>
  <div class="chips">${[["semua","Semua"],["buka","Buka"],["promo","Promo"],["rating","★ 4+"],["hemat","Ongkir hemat"],["dekat","Terdekat"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
- ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="sj">Mau makan apa?</div><div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
- <button class="kw c tb" data-a="titipBuka"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Barang tidak ada di daftar? Kang belikan, bayar sesuai nota.</small></span><span class="tag">Baru</span></button>
- ${promo.length?`<div class="sj">Promo untuk Anda</div>`:""}${promo.length?`<div class="slide">${promo.map(w=>w.bannerMenu?bannerMenu(w):`<button class="ban ${w.bannerFoto||w.foto?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${w.bannerFoto||w.foto?`<img src="${esc(w.bannerFoto||w.foto)}" alt="">`:""}<div><small style="opacity:.85">Promosi · ${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(w.banner)}</b></div></button>`).join("")}</div>`:""}
- <div class="sj">${filter=="dekat"?"Warung terdekat":filter=="buka"?"Warung buka sekarang":"Semua warung"} <small>${kat.warung.length} warung</small></div>
+ <div class="sj">${filter=="dekat"?"Terdekat":filter=="buka"?"Buka sekarang":"Warung"} <small>${kat.warung.length}</small></div>
  <div id="daftar">${daftarHTML()}</div>${barKeranjang()}`}
 
 /* ---------- layar warung ---------- */
 function warungHTML(){const w=cur,m=menuC[w.id],n=jumlahItem();
  return `<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>${esc(w.nama)}</b></div>
- <div class="pad">${bintang(w.rating,w.nRating)}</div><div class="cover">${w.foto?`<img src="${esc(w.foto)}" alt="">`:"🍽️"}</div>
- <div class="pad"><span class="tag ${w.buka?"":"gray"}">${w.buka?"Buka":"Tutup"}</span> ${w.promosi?'<span class="tag">Promosi</span>':""} <small>${w.parkir?"Ada biaya parkir "+rp(w.parkir):""}</small>${w.buka?"<br><small>Mau pesan dari beberapa warung? Tekan ← lalu pilih warung lain. Keranjang tetap tersimpan.</small>":"<br><small>Warung sedang tutup, pesanan belum bisa dibuat.</small>"}</div>
+ <div class="cover">${w.foto?`<img src="${esc(w.foto)}" alt="">`:"🍽️"}</div>
+ <div class="wh"><h2>${esc(w.nama)}</h2><div>${bintang(w.rating,w.nRating)}</div><small>${w.buka?"Buka":"<b>Tutup</b>, pesanan belum bisa dibuat"}${w.parkir?" · Parkir "+rp(w.parkir):""}</small></div>
  ${!m?`<div class="c mu">Memuat menu...</div>`:m.length?m.map((x,i)=>`<div class="mrow ${x.ada?"":"habis"}">${thumb(x.f1,"🍽️",x.f1?"foto":"",i)}<div class="km"><b>${esc(x.nama)}</b><small>${x.diskon?`<b style="color:var(--pr)">${rp(x.hargaAkhir)}</b> <s>${rp(x.harga)}</s> <span class="pl em">-${x.diskon}%</span>`:rp(x.harga)}${x.n2?" · 2 foto":""}</small></div>
   ${!x.ada?'<span class="tag gray">Habis</span>':!w.buka?"":cart[x.nama]?`<div class="q">${btn("min",i,"−")}<b>${cart[x.nama]}</b>${btn("plus",i,"+",1)}</div>`:btn("plus",i,"+ Tambah",1)}</div>`).join(""):`<div class="c mu">Belum ada menu.</div>`}
  ${barKeranjang()}`}
 function bayarPilih(){const b=kat&&kat.bayar||{};const op=[["COD","Tunai (COD)",1],["DANA","Dana",!!b.dana],["TRANSFER","Transfer bank",!!b.bank]];
  if(!op.some(x=>x[0]==form.bayar&&x[2]))form.bayar="COD";
  const kosong=op.filter(x=>!x[2]).map(x=>x[1]);
- return `<div><small>Cara bayar</small><div class="chips" style="padding:4px 0">${op.map(([k,l,ada])=>`<button class="chip ${form.bayar==k?"on":""}" ${ada?"":"disabled style=\"opacity:.45\""} data-a="bayarCara" data-i="${k}">${l}</button>`).join("")}</div>${kosong.length?`<small>${kosong.join(" dan ")} belum tersedia.</small>`:""}${form.bayar=="COD"?"<small>Bayar tunai ke Kang saat pesanan sampai.</small>":"<small>Setelah memesan, bayar sesuai petunjuk di tab Pesanan. Pesanan diteruskan ke warung setelah pembayaran dikonfirmasi admin.</small>"}</div>`}
+ return `<div><small>Cara bayar</small><div class="chips" style="padding:4px 0">${op.map(([k,l,ada])=>`<button class="chip ${form.bayar==k?"on":""}" ${ada?"":"disabled style=\"opacity:.45\""} data-a="bayarCara" data-i="${k}">${l}</button>`).join("")}</div>${kosong.length?`<small>${kosong.join(" dan ")} belum tersedia.</small>`:""}</div>`}
 function keranjangHTML(){const b=bagian();
  const hd=`<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>Keranjang saya</b></div>`;
- if(!b.length)return hd+`<div class="c mu">Keranjang kosong. Pilih warung di Beranda, lalu tekan + Tambah pada menu.</div>`;
- return hd+`<div class="pad"><small>Periksa pesanan Anda. Anda bisa menambah menu, atau menambah warung lain. Satu Kang akan mengambil dari semua warung.</small></div>`+
+ if(!b.length)return hd+`<div class="c mu">Keranjang kosong.</div>`;
+ return hd+``+
  b.map(id=>{const w=wObj(id),m=menuC[id]||[];return `<div class="c"><div class="r"><b>${esc(w.nama||id)}</b><span class="tag ${w.buka?"":"gray"}">${w.buka?"Buka":"Tutup"}</span></div>
  ${Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,n])=>{const ix=m.findIndex(x=>x.nama==nama),mm=m[ix]||{harga:0},h=mm.hargaAkhir??mm.harga;return `<div class="mrow"><div class="km"><b>${esc(nama)}</b><small>${rp(h)}${mm.diskon?` <s>${rp(mm.harga)}</s> <span class="pl em">-${mm.diskon}%</span>`:""} x ${n} = ${rp(h*n)}</small></div><div class="q">${btn("kmin",id+"|"+ix,"−")}<b>${n}</b>${btn("kplus",id+"|"+ix,"+",1)}</div></div>`}).join("")}
  ${w.buka?"":"<small><b>Warung sedang tutup. Hapus dari keranjang agar bisa memesan.</b></small>"}
  <div class="r"><b>Subtotal</b><b>${rp(subWid(id))}</b></div><div class="w">${btn("buka",id,"+ Tambah menu")}${btn("kosong",id,"Hapus warung ini")}</div></div>`}).join("")+
- `<div class="c"><div class="r"><b>Makanan (${b.length} warung)</b><b>${rp(subSemua())}</b></div><small>Ongkir, biaya mampir, dan parkir dihitung di langkah berikutnya setelah titik antar dipilih.</small><div class="w">${btn("kembali","","+ Tambah dari warung lain")}</div></div>
+ `<div class="c"><div class="r"><b>Makanan (${b.length} warung)</b><b>${rp(subSemua())}</b></div><div class="w">${btn("kembali","","+ Tambah dari warung lain")}</div></div>
  <div style="height:90px"></div>
  <button class="bar" data-a="checkout"><span>Lanjut ke pemesanan</span><b>${rp(subSemua())}</b></button>`}
 function checkoutGabungHTML(){const inp=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
@@ -381,21 +420,21 @@ function checkoutGabungHTML(){const inp=(k,l,t)=>`<input data-k="${k}" type="${t
  <div class="pad f">
  ${bagian().map(id=>`<div class="c" style="margin:0"><b>${esc(wObj(id).nama||id)}</b><br><small>${Object.entries(carts[id]).filter(([,n])=>n>0).map(([n,q])=>q+"x "+esc(n)).join(", ")}</small></div>`).join("")}
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
- <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}${form.alamatOto?"<small>Alamat terisi otomatis dari lokasi baru. Tambahkan nomor rumah atau patokan.</small>":""}
- <div class="c" style="margin:0" id="hitung">${ringkasanG()}</div>${bayarPilih()}<small>Kang tidak boleh meminta tambahan di luar total ini.</small></div>
+ <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}
+ <div class="c" style="margin:0" id="hitung">${ringkasanG()}</div>${bayarPilih()}</div>
  <button class="bar" data-a="pesanGabung"><span>Pesan sekarang</span><b id="tb">${totalGHtml()}</b></button>`}
 function checkoutHTML(){const w=cur,inp=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="kembaliW" aria-label="Kembali">←</button><b>Pesanan dari ${esc(w.nama)}</b></div>
  <div class="pad f">
  <div class="c" style="margin:0"><small>${items().map(([n,q])=>q+"x "+esc(n)).join(", ")}</small></div>
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
- <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}${form.alamatOto?"<small>Alamat terisi otomatis dari lokasi baru. Tambahkan nomor rumah atau patokan.</small>":""}
- <div class="c" style="margin:0" id="hitung">${ringkasan()}</div>${bayarPilih()}<small>Kang tidak boleh meminta tambahan di luar total ini.</small></div>
+ <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}
+ <div class="c" style="margin:0" id="hitung">${ringkasan()}</div>${bayarPilih()}</div>
  <button class="bar" data-a="pesan"><span>Pesan sekarang</span><b id="tb">${totalHtml()}</b></button>`}
 
 /* ---------- Pesanan pelanggan ---------- */
 function bayarKotak(o){if(o.grup&&!o.utama)return `<small>Dibayar bersama pesanan ${esc(o.grupId)}.</small>`;const jml=o.grup?o.grupTotal:o.total,b=kat&&kat.bayar||{};const tuj=o.bayar=="DANA"?(b.dana?`DANA <b>${esc(b.dana.no)}</b><br>a.n. ${esc(b.dana.nama)}`:""):(b.bank?`${esc(b.bank.bank)} <b>${esc(b.bank.rek)}</b><br>a.n. ${esc(b.bank.atas)}`:"");
- return `<div class="c" style="margin:6px 0;border-color:var(--ac);border-width:2px"><b>Bayar ${rp(jml)}</b>${o.grup?` (gabungan ${o.grupN} warung)`:""} lewat ${CARA[o.bayar]}<div>${tuj||"<small>Data rekening belum tersedia. Hubungi admin.</small>"}</div><small>Transfer sesuai nominal. Pesanan dibatalkan otomatis jika belum dibayar dalam 30 menit.</small>
+ return `<div class="c" style="margin:6px 0;border-color:var(--ac);border-width:2px"><b>Bayar ${rp(jml)}</b>${o.grup?` (gabungan ${o.grupN} warung)`:""} lewat ${CARA[o.bayar]}<div>${tuj||"<small>Data rekening belum tersedia. Hubungi admin.</small>"}</div><small>Batal otomatis jika belum dibayar 30 menit.</small>
  ${o.klaim?`<div class="tag">Menunggu konfirmasi admin</div>${o.pengirim?`<small>Pengirim: ${esc(o.pengirim)}</small>`:""}`:`<input id="pg${esc(o.id)}" maxlength="40" placeholder="Nama pengirim / 4 digit akhir rekening" aria-label="Nama pengirim" style="margin-top:6px">${btn("klaimBayar",o.id,"Saya sudah bayar",1)}`}</div>`}
 function danaKurirKotak(o){const x=o.kurirDana;return `<div class="c" style="margin:6px 0"><b>Tidak punya uang tunai?</b><div>Bayar ${rp(o.total)} via Dana ke Kang ${esc(x.nama.replace(/^kang\s+/i,""))}: <b>${esc(x.no)}</b> a.n. ${esc(x.atas)}</div><small>Tunjukkan bukti transfer ke Kang.</small></div>`}
 const PREP=12,MNT=60000;
