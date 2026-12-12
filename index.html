@@ -12,9 +12,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
 #app{max-width:560px;margin:auto;padding-bottom:150px;min-height:100vh}
-button,input,select{font:inherit;color:var(--tx);border-radius:12px;border:1px solid var(--ln);padding:10px 12px;background:var(--card)}
+button,input,select,textarea{font:inherit;color:var(--tx);border-radius:12px;border:1px solid var(--ln);padding:10px 12px;background:var(--card)}
 button{cursor:pointer}button.p,.bar{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
-input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,textarea{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:8px 12px}
 .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.w{display:flex;gap:6px;flex-wrap:wrap}
 #alarm{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:70;background:var(--rd);color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px #0006;gap:8px;flex-direction:column}#alarm.on{display:flex;animation:kedip 1s infinite}#alarm button{background:#fff;color:#222;border:0;border-radius:10px;padding:8px 14px}#alarm .p{background:var(--ac)}@keyframes kedip{50%{background:#8e1b1b}}
@@ -64,6 +64,7 @@ input{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display:grid;gap
 const API_URL="https://fdiseezsodpzcirmbogu.supabase.co/functions/v1/api";
 const ST={bayar:"Menunggu pembayaran",baru:"Menunggu warung",cari:"Mencari Kang",masak:"Dimasak",diambil:"Diambil Kang",diantar:"Diantar",selesai:"Selesai",batal:"Dibatalkan"};
 const LANGKAH=[["baru","Warung"],["cari","Cari Kang"],["masak","Masak"],["diantar","Antar"],["selesai","Selesai"]],IDX={bayar:-1,baru:0,cari:1,masak:2,diambil:3,diantar:3,selesai:4};
+const langkahO=o=>{const L=o.titip?[["cari","Cari Kang"],["masak","Beli"],["diantar","Antar"],["selesai","Selesai"]]:o.antar=="WARUNG"?[["baru","Warung"],["masak","Masak"],["diantar","Antar"],["selesai","Selesai"]]:LANGKAH,st=o.status=="diambil"?"diantar":o.status;return[L,L.findIndex(x=>x[0]==st)]};
 const NAV=[["Beranda","🏠"],["Pesanan","🧾"],["Kurir","🛵"],["Warung","🏪"],["Admin","⚙️"]];
 const $=id=>document.getElementById(id);
 const ambil=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -109,8 +110,36 @@ async function muat(aksi,tambahan){
 async function segar(){if(sibuk||!kat&&tab!="Beranda")return;sibuk=true;
  try{if(tab=="Beranda"){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}}else await muat();
   if(tab!="Kurir"&&sesi.kurir&&sesi.kurir.siap&&pos)await api("lihat",{peran:"kurir",id:sesi.kurir.id,pin:sesi.kurir.pin,...posisiKirim()});
-  if(!/INPUT|SELECT/.test(document.activeElement.tagName))draw(true)}
+  if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
  catch(e){say(e.message)}sibuk=false}
+
+/* ---------- Titip Beli ---------- */
+let tb=ambil("ak-titip",{barang:"",est:"",toko:"",beli:null}),cekT=null,cekTNo=0;
+const estN=()=>Number(String(tb.est).replace(/\D/g,""))||0;
+function totalT(){return cekT&&cekT.ongkir!==undefined&&estN()?rp(estN()+cekT.ongkir+kat.fee):"-"}
+function ringkasanT(){const row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
+ if(!tb.beli)return "<small>Pilih lokasi beli di peta untuk melihat ongkir.</small>";
+ if(!titik)return "<small>Pilih titik antar di peta untuk melihat ongkir.</small>";
+ if(!cekT||cekT.memuat)return "<small>Menghitung ongkir...</small>";
+ if(cekT.galat)return `<b>${esc(cekT.galat)}</b><br><button data-a="hitungUlangT">Hitung ulang</button>`;
+ return row("Perkiraan barang",estN()?rp(estN()):"-")+row(`Ongkir (${koma(cekT.km)} km)`,rp(cekT.ongkir))+row("Biaya layanan",rp(kat.fee))+
+ `<div class="r"><b>Perkiraan total</b><b>${totalT()}</b></div><small>Harga barang final sesuai nota belanja Kang, maksimal perkiraan +30%. Jarak dihitung dari lokasi beli ke titik antar.</small>`}
+function tampilT(){if($("hitungT"))$("hitungT").innerHTML=ringkasanT();if($("tbT"))$("tbT").textContent=totalT()}
+async function cekOngkirT(){const no=++cekTNo;if(!tb.beli||!titik){cekT=null;tampilT();return}
+ cekT={memuat:true};tampilT();
+ try{const h=await api("ongkir",{w:"TB",beliLat:tb.beli.lat,beliLng:tb.beli.lng,lat:titik.lat,lng:titik.lng});if(no==cekTNo)cekT=h}catch(e){if(no==cekTNo)cekT={galat:e.message}}
+ if(no==cekTNo)tampilT()}
+function titipHTML(){const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
+ return `<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>Titip Beli</b></div>
+ <div class="pad f"><small>Butuh barang yang tidak ada di daftar warung? Tulis di sini, Kang yang belikan. Bayar tunai (COD) sesuai nota belanja.</small>
+ <textarea data-kt="barang" rows="4" maxlength="300" placeholder="Barang yang dibeli, satu baris satu barang. Contoh: Gula 1 kg" aria-label="Barang yang dibeli">${esc(tb.barang)}</textarea>
+ <input id="tbe" data-kt="est" inputmode="numeric" placeholder="Perkiraan total harga barang, contoh: 25.000" aria-label="Perkiraan harga" value="${esc(tb.est)}">
+ <input data-kt="toko" maxlength="100" placeholder="Beli di mana? (nama toko atau pasar, boleh kosong)" aria-label="Tempat beli" value="${esc(tb.toko)}">
+ <button data-a="petaBukaB" style="text-align:left">🛒 ${tb.beli?"<b>Lokasi beli sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih lokasi beli di peta</b>"}</button>
+ <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
+ <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}
+ <div class="c" style="margin:0" id="hitungT">${ringkasanT()}</div><small>Bayar tunai ke Kang saat barang sampai. Kang tidak boleh meminta tambahan di luar total.</small></div>
+ <button class="bar" data-a="pesanTitip"><span>Pesan sekarang</span><b id="tbT">${totalT()}</b></button>`}
 
 /* ---------- ongkir ---------- */
 const rad=x=>x*Math.PI/180;
@@ -144,9 +173,9 @@ const CARA={COD:"Tunai (COD)",DANA:"Dana",TRANSFER:"Transfer bank"};
 const caraTag=o=>o.bayar&&o.bayar!="COD"?`<span class="tag ${o.lunas?"":"gray"}">${CARA[o.bayar]} · ${o.lunas?"Lunas":"Belum lunas"}</span>`:`<span class="tag gray">${CARA.COD}</span>`;
 const tagih=o=>o.bayar&&o.bayar!="COD"?`<div><b>LUNAS (${CARA[o.bayar]}). Jangan tagih ke pelanggan.</b></div>`:`<div><b>Tagih tunai ${rp(o.total)}</b> ke pelanggan.</div>${data.kurir&&data.kurir.dana?`<small>Pelanggan boleh bayar via Dana Anda (${esc(data.kurir.dana.no)}). Pastikan uang sudah masuk sebelum menyerahkan pesanan.</small>`:`<small>Isi nomor Dana di tab Status agar pelanggan bisa bayar non-tunai.</small>`}`;
 const kartu=(o,x)=>`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><span class="tag">${ST[o.status]}</span></div>
-<div>${o.items.map(esc).join(", ")}</div><div>${caraTag(o)}</div>${o.nama?`<small>${esc(o.nama)} · ${esc(o.wa)} · ${esc(o.alamat)}</small>`:""}
-${o.lat!==undefined?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}" target="_blank" rel="noopener">Rute ke tujuan</a></div>`:""}
-<div class="r"><small>${["Ongkir "+rp(o.ongkir)+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.kurir?"Kang: "+esc(o.kurir):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Potongan ongkir "+rp(o.potongan):""].filter(Boolean).join(" · ")}</small><b>${rp(o.total)}</b></div>${x||""}</div>`;
+<div>${o.items.map(esc).join(", ")}</div>${o.titip?`<small>Beli di: ${esc(o.toko||"(lihat titik di peta)")} · perkiraan ${rp(o.est)}${o.nota?" · nota "+rp(o.nota):""}</small>`:""}<div>${caraTag(o)}</div>${o.nama?`<small>${esc(o.nama)} · ${esc(o.wa)} · ${esc(o.alamat)}</small>`:""}
+${o.beli?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.beli.lat)},${Number(o.beli.lng)}" target="_blank" rel="noopener">Rute ke tempat beli</a></div>`:""}${o.lat!==undefined?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}" target="_blank" rel="noopener">Rute ke tujuan</a></div>`:""}
+<div class="r"><small>${["Ongkir "+rp(o.ongkir)+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.antar=="WARUNG"?"Diantar warung":o.kurir?"Kang: "+esc(o.kurir):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Potongan ongkir "+rp(o.potongan):""].filter(Boolean).join(" · ")}</small><b>${rp(o.total)}</b></div>${x||""}</div>`;
 const thumb=(src,emoji,a,i)=>`<button class="th" ${a?`data-a="${a}" data-i="${i}"`:"disabled"} aria-label="Foto">${src?`<img loading="lazy" src="${esc(src)}" alt="">`:emoji}</button>`;
 
 /* ---------- Beranda ---------- */
@@ -163,6 +192,7 @@ function homeHTML(){if(!kat)return `<div class="brand"><b>Antar<span>Kang</span>
  <div class="lok" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></div>
  <input id="cari" class="cari" placeholder="Cari warung" value="${esc(kata)}" aria-label="Cari warung">
  <div class="chips">${[["semua","Semua"],["buka","Buka"],["promo","Promosi"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
+ <button class="kw c" style="margin:8px 12px;width:calc(100% - 24px)" data-a="titipBuka"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Barang tidak ada di daftar? Kang belikan, bayar sesuai nota.</small></span></button>
  ${promo.length?`<div class="slide">${promo.map(w=>`<button class="ban ${w.foto?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${w.foto?`<img src="${esc(w.foto)}" alt="">`:""}<div><small style="opacity:.85">Promosi · ${esc(w.nama)}</small><b>${esc(w.banner)}</b></div></button>`).join("")}</div>`:""}
  <div id="daftar">${daftarHTML()}</div>`}
 
@@ -192,11 +222,11 @@ function bayarKotak(o){const b=kat&&kat.bayar||{};const tuj=o.bayar=="DANA"?(b.d
  return `<div class="c" style="margin:6px 0;border-color:var(--ac);border-width:2px"><b>Bayar ${rp(o.total)}</b> lewat ${CARA[o.bayar]}<div>${tuj||"<small>Data rekening belum tersedia. Hubungi admin.</small>"}</div><small>Transfer sesuai nominal. Pesanan dibatalkan otomatis jika belum dibayar dalam 30 menit.</small>
  ${o.klaim?`<div class="tag">Menunggu konfirmasi admin</div>${o.pengirim?`<small>Pengirim: ${esc(o.pengirim)}</small>`:""}`:`<input id="pg${esc(o.id)}" maxlength="40" placeholder="Nama pengirim / 4 digit akhir rekening" aria-label="Nama pengirim" style="margin-top:6px">${btn("klaimBayar",o.id,"Saya sudah bayar",1)}`}</div>`}
 function danaKurirKotak(o){const x=o.kurirDana;return `<div class="c" style="margin:6px 0"><b>Tidak punya uang tunai?</b><div>Bisa bayar ${rp(o.total)} via Dana ke Kang ${esc(x.nama.replace(/^kang\s+/i,""))}:<br>DANA <b>${esc(x.no)}</b> a.n. ${esc(x.atas)}</div><small>Hanya transfer ke nomor ini, dan hanya untuk pesanan ini. Tunjukkan bukti transfer ke Kang saat pesanan sampai.</small></div>`}
-function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${list(data.pesan,o=>{const i=IDX[o.status],akhir=["selesai","batal"].includes(o.status);
+function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${list(data.pesan,o=>{const [LK,i]=langkahO(o),akhir=["selesai","batal"].includes(o.status);
  return `<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><span class="tag ${o.status=="batal"?"gray":""}">${ST[o.status]}</span></div>
- ${o.status=="batal"?"":`<div class="steps">${LANGKAH.map(([k,l],n)=>`<div class="${n<=i?"on":""}">${l}</div>`).join("")}</div>`}
- <div>${o.items.map(esc).join(", ")}</div>
- <div class="r"><small>${o.kurir?"Kang: "+esc(o.kurir)+" · ":""}${o.potongan?"Potongan ongkir "+rp(o.potongan)+" · ":""}Ongkir ${rp(o.ongkir)}</small><b>${rp(o.total)}</b></div>
+ ${o.status=="batal"?"":`<div class="steps">${LK.map(([k,l],n)=>`<div class="${n<=i?"on":""}">${l}</div>`).join("")}</div>`}
+ <div>${o.items.map(esc).join(", ")}</div>${o.titip?`<small>Perkiraan barang ${rp(o.est)}${o.nota?", harga nota "+rp(o.nota)+" (total sudah disesuaikan)":". Harga akhir sesuai nota belanja Kang."}</small>`:""}
+ <div class="r"><small>${o.antar=="WARUNG"?"Diantar oleh warung · ":o.kurir?"Kang: "+esc(o.kurir)+" · ":""}${o.potongan?"Potongan ongkir "+rp(o.potongan)+" · ":""}Ongkir ${rp(o.ongkir)}</small><b>${rp(o.total)}</b></div>
 ${o.status=="bayar"?bayarKotak(o):""}${o.kurirDana?danaKurirKotak(o):""}
  ${akhir?"":`<div class="r"><span>Kode terima: <b style="font-size:20px;letter-spacing:2px">${o.otp}</b></span>${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div><div class="r">${btn("salin",o.id,"Salin kode")}</div><small>Berikan kode ini ke Kang saat pesanan sampai.</small>`}</div>`},"Belum ada pesanan. Pesan dari Beranda.")}`}
 
@@ -205,15 +235,16 @@ function kurirHTML(){if(!akun())return login();const d=data.kurir;if(!d)return `
  const s=sub.Kurir;
  return `<div class="brand"><b>Kang ${esc((kat&&kat.kurir.find(k=>k.id==akun().id)?.nama||"").replace(/^kang\s+/i,""))}</b></div>${seg("Kurir",["Tugas","Status","Rekap"])}`+
  (s=="Rekap"?rekapHTML("kurir"):s=="Tugas"?`${d.tawaran.length?list(d.tawaran,o=>`<div class="c" style="border-color:var(--ac);border-width:2px"><span class="tag">Tawaran baru</span> <b>${esc(o.id)} · ${esc(o.warung)}</b><div>${o.items.map(esc).join(", ")}</div><div>Jarak ${koma(o.jarak.toFixed(1))} km · upah ${rp(o.upah)}<br><small>jawab sebelum ${jam(o.sampai)}</small></div><div class="w">${btn("ambilTugas",o.id,"Terima",1)}${btn("tolakTugas",o.id,"Tolak")}</div></div>`,""):""}
-  ${list(d.tugas,o=>kartu(o,`<div>Upah: <b>${rp(o.upah)}</b></div>`+tagih(o)+(o.status=="diantar"?`<div class="w"><input id="otp${esc(o.id)}" inputmode="numeric" maxlength="4" placeholder="Kode terima" aria-label="Kode terima" style="width:140px">${btn("lanjut",o.id,"Selesai",1)}</div>`:btn("lanjut",o.id,o.status=="masak"?"Sudah ambil dan bayar warung "+rp(o.sub):"Mulai antar",1))),d.tawaran.length?"":"Belum ada tugas. Pastikan status Siap.")}`:
+  ${list(d.tugas,o=>kartu(o,`<div>Upah: <b>${rp(o.upah)}</b></div>`+tagih(o)+(o.status=="diantar"?`<div class="w"><input id="otp${esc(o.id)}" inputmode="numeric" maxlength="4" placeholder="Kode terima" aria-label="Kode terima" style="width:140px">${btn("lanjut",o.id,"Selesai",1)}</div>`:o.status=="masak"&&o.titip?`<div class="w"><input id="nota${esc(o.id)}" inputmode="numeric" placeholder="Harga sesuai nota" aria-label="Harga nota" style="width:160px">${btn("lanjut",o.id,"Sudah dibeli",1)}</div><small>Isi total belanja sesuai nota. Anda menalangi dulu, lalu menagih total ke pelanggan.</small>`:btn("lanjut",o.id,o.status=="masak"?"Sudah ambil dan bayar warung "+rp(o.sub):"Mulai antar",1))),d.tawaran.length?"":"Belum ada tugas. Pastikan status Siap.")}`:
  `<div class="c f"><div class="r"><span>Status: <b>${d.siap?"Siap":"Libur"}</b></span>${btn("siap","",d.siap?"Saya libur":"Saya siap",!d.siap)}</div>
   <small>${d.siap?(pos?"GPS aktif, terakhir "+jam(pos.t):"Menunggu GPS..."):"GPS mati. Lokasi tidak dikirim."}<br>${d.siap?"Biarkan halaman terbuka dan layar menyala.":"Saat Siap, lokasi Anda dikirim ke AntarKang untuk membagi order."}</small></div>${danaKartu(d)}${alarmKartu()}${keluar()}`)}
 
 /* ---------- Warung (mitra) ---------- */
+const antarW=o=>`<div><b>Antar sendiri.</b> ${o.bayar&&o.bayar!="COD"?`LUNAS (${CARA[o.bayar]}). Jangan tagih. AntarKang mengganti ${rp(o.gantiAK)} ke warung.`:`Tagih tunai <b>${rp(o.tagihW)}</b> ke pelanggan, setor biaya layanan <b>${rp(o.setorAK)}</b> ke AntarKang.`}</div><small>${esc(o.nama||"")} · ${esc(o.wa||"")} · ${esc(o.alamat||"")}</small>${o.lat!==undefined?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}" target="_blank" rel="noopener">Rute ke tujuan</a></div>`:""}${o.status=="diantar"?`<div class="w"><input id="otpw${esc(o.id)}" inputmode="numeric" maxlength="4" placeholder="Kode terima" aria-label="Kode terima" style="width:140px">${btn("lanjutAntar",o.id,"Selesai",1)}</div>`:btn("lanjutAntar",o.id,"Mulai antar",1)}`;
 function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Warung;
  const head=`<div class="brand"><b>Panel warung</b> <span class="tag ${d.buka?"":"gray"}">${d.buka?"Buka":"Tutup"}</span></div>${seg("Warung",["Pesanan","Menu","Profil"])}`;
  if(s=="Pesanan")return head+`<div class="c">Hari ini: <b>${d.orderHariIni}</b> order · <b>${rp(d.jualHariIni)}</b> · potongan AntarKang <b>Rp0</b>${d.promosi?`<br><span class="tag">Promosi</span> sampai ${tgl(d.promosi.sampai)}, ${d.promosi.order} order selesai`:""}</div>
- ${list(d.pesanan,o=>kartu(o,o.status=="baru"?`<div class="w">${btn("terima",o.id,"Terima",1)}${btn("tolakWarung",o.id,"Tidak bisa")}</div>`:o.status=="cari"?"<b>Jangan dimasak dulu, sedang mencari Kang.</b>":"<b>Kang sudah ada, silakan masak.</b>"),"Belum ada pesanan.")}`;
+ ${list(d.pesanan,o=>kartu(o,o.status=="baru"?`<div class="w">${btn("terima",o.id,"Terima (cari Kang)",1)}${btn("terimaAntar",o.id,"Terima, antar sendiri")}${btn("tolakWarung",o.id,"Tidak bisa")}</div><small>Antar sendiri: ongkir seluruhnya untuk warung, AntarKang hanya biaya layanan.</small>`:o.antar=="WARUNG"?antarW(o):o.status=="cari"?"<b>Jangan dimasak dulu, sedang mencari Kang.</b>":"<b>Kang sudah ada, silakan masak.</b>"),"Belum ada pesanan.")}`;
  if(s=="Menu")return head+`<div class="pad f"><small>${d.menu.length}/20 menu · maksimal 2 foto per menu</small>${btn("tambahToggle","",tambah?"Tutup":"+ Tambah menu",1)}
  ${tambah?`<div class="c f" style="margin:0"><input id="nmb" maxlength="60" placeholder="Nama menu, contoh: Nasi Goreng Ayam" aria-label="Nama menu" autocapitalize="words"><input id="hgb" inputmode="numeric" placeholder="Harga, contoh: 12.000" aria-label="Harga">${btn("tambahMenu","","Simpan menu",1)}</div>`:""}</div>`+
  list(d.menu,(m,i)=>`<div class="c"><div class="r"><b>${esc(m.nama)}</b><span class="tag ${m.ada?"":"gray"}">${m.ada?"Tersedia":"Habis"}</span></div><div class="r"><small>${rp(m.harga)}</small></div>
@@ -279,13 +310,13 @@ function rapi(v){let s=String(v||"").replace(/[<>]/g,"").replace(/\s+/g," ").tri
  return s.split(" ").map((w,i)=>{if(SINGKATAN.includes(w.toUpperCase()))return w.toUpperCase();const l=w.toLowerCase();if(i>0&&KECIL[l])return l;return l.replace(/(^|[-\/(.])([a-z\u00e0-\u00ff])/g,(m,p,c)=>p+c.toUpperCase())}).join(" ")}
 const ribuan=v=>String(v).replace(/\D/g,"").replace(/^0+(?=\d)/,"").replace(/\B(?=(\d{3})+(?!\d))/g,".");
 document.addEventListener("focusout",e=>{const t=e.target;if(t&&["wn","kn","nmb","bdm","bat","kdm"].includes(t.id))t.value=rapi(t.value)});
-document.addEventListener("input",e=>{const t=e.target;if(t&&["hgb","wk"].includes(t.id))t.value=ribuan(t.value)});
+document.addEventListener("input",e=>{const t=e.target;if(t&&["hgb","wk","tbe"].includes(t.id))t.value=ribuan(t.value)});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
 
 /* ---------- peta ---------- */
-function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
+function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
  if(!window.L){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}
- const dw=data.warung;const t=petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
+ const dw=data.warung;const t=petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
  if(!peta){peta=L.map("peta").setView(t,16);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(peta)}else peta.setView(t,Math.max(peta.getZoom(),16));
  setTimeout(()=>peta.invalidateSize(),50)}
 function setTitik(lat,lng,akurasi){titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null}
@@ -294,7 +325,7 @@ function setTitik(lat,lng,akurasi){titik={lat,lng,akurasi:akurasi||0};taruh("ak-
 function draw(otomatis){
  $("nav").innerHTML=NAV.map(([t,i])=>`<button class="${t==tab?"on":""}" data-t="${t}"><span>${i}</span>${t}${t=="Kurir"&&data.kurir&&data.kurir.tawaran&&data.kurir.tawaran.length?"<i></i>":""}</button>`).join("");
  let h;
- if(tab=="Beranda")h=layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?checkoutHTML():homeHTML();
+ if(tab=="Beranda")h=layar=="titip"?titipHTML():layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?checkoutHTML():homeHTML();
  else if(tab=="Pesanan")h=pesananHTML();else if(tab=="Kurir")h=kurirHTML();else if(tab=="Warung")h=warungMitraHTML();else h=adminHTML();
  if(otomatis&&h===htmlLama)return;htmlLama=h;$("app").innerHTML=h}
 function renderViewer(){const v=viewer,el=$("vw");if(!v){el.classList.remove("on");return}
@@ -305,7 +336,8 @@ async function lihatFoto(x){viewer={nama:x.nama,fs:[x.f1],i:0,n2:x.n2};renderVie
 /* ---------- aksi ---------- */
 document.addEventListener("input",e=>{const t=e.target;
  if(t.id=="cari"){kata=t.value;$("daftar").innerHTML=daftarHTML();return}
- const k=t.dataset.k;if(k){form[k]=t.value;taruh("ak-form",form)}});
+ const k=t.dataset.k;if(k){form[k]=t.value;taruh("ak-form",form)}
+ const kt=t.dataset.kt;if(kt){tb[kt]=t.value;taruh("ak-titip",tb);if(kt=="est")tampilT()}});
 
 
 /* ---------- rekap kurir ---------- */
@@ -347,7 +379,7 @@ function denyut(){const r=alarmOn?perluAlarm():[],key=r.map(x=>x.k).join(",");
 async function pantauAlarm(){if(pantauA||!alarmOn)return;pantauA=true;
  try{for(const p of["warung","kurir","admin"]){const s=sesi[p];if(!s)continue;
    let hasil;try{hasil=await api("lihat",{peran:p,id:s.id,pin:s.pin,...(p=="kurir"?posisiKirim():{})})}catch(e){if(/PIN salah/.test(e.message)){delete sesi[p];delete data[p];taruh("ak-sesi",sesi)}continue}if(hasil&&!hasil.salah){data[p]=hasil;if(p=="kurir"){s.siap=hasil.siap}}}
-  if(((tab=="Warung"&&sesi.warung)||(tab=="Kurir"&&sesi.kurir)||(tab=="Admin"&&sesi.admin))&&!/INPUT|SELECT/.test(document.activeElement.tagName))draw(true)}catch(e){}
+  if(((tab=="Warung"&&sesi.warung)||(tab=="Kurir"&&sesi.kurir)||(tab=="Admin"&&sesi.admin))&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}catch(e){}
  pantauA=false}
 setInterval(()=>{if(alarmOn&&(sesi.warung||sesi.kurir||sesi.admin)){pantauAlarm();if(sesi.warung||(sesi.kurir&&sesi.kurir.siap))jagaLayar()}},10000);
 setInterval(denyut,3000);
@@ -368,12 +400,17 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="alarmBuka"){const el=$("alarm"),t=el.dataset.tab;if(el.dataset.oke){sudahOke=[...sudahOke,el.dataset.oke].slice(-60);taruh("ak-oke",sudahOke)}tab=t;sub[t]=el.dataset.sub;taruh("ak-tab",tab);diam="";denyut();draw();return muat()}
  if(a=="petaBuka")return bukaPeta("antar");
  if(a=="petaBukaW")return bukaPeta("warung");
+ if(a=="petaBukaB")return bukaPeta("beli");
+ if(a=="titipBuka"){layar="titip";draw();window.scrollTo(0,0);return cekOngkirT()}
+ if(a=="hitungUlangT")return cekOngkirT();
  if(a=="cariAlamat")return cariAlamat();
  if(a=="pilihHasil"){const h=hasilCari[+i];if(!h||!peta)return;peta.setView([+h.lat,+h.lon],17);$("hasil").innerHTML="";say("Periksa pin di peta, geser bila perlu, lalu ketuk Pakai titik ini.");return}
  if(a=="petaPakai"){const c=peta?peta.getCenter():null;if(!c)return say("Peta belum siap. Pakai tombol lokasi saya.");
-  if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}setTitik(c.lat,c.lng);$("sheet").classList.remove("on");draw();return cekOngkir()}
+  if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}
+  if(petaMode=="beli"){tb.beli={lat:c.lat,lng:c.lng};taruh("ak-titip",tb);$("sheet").classList.remove("on");petaMode="antar";draw();return cekOngkirT()}
+  setTitik(c.lat,c.lng);$("sheet").classList.remove("on");draw();return layar=="titip"?cekOngkirT():cekOngkir()}
  if(a=="lokasiku"){if(!navigator.geolocation)return say("HP ini tidak mendukung GPS.");say("Mencari lokasi...");
-  return navigator.geolocation.getCurrentPosition(p=>{if(petaMode!="warung")setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta)peta.setView([p.coords.latitude,p.coords.longitude],17);say("Geser peta bila perlu, lalu ketuk Pakai titik ini.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
+  return navigator.geolocation.getCurrentPosition(p=>{if(petaMode=="antar")setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta)peta.setView([p.coords.latitude,p.coords.longitude],17);say("Geser peta bila perlu, lalu ketuk Pakai titik ini.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
  if(a=="filter"){filter=i;return draw()}
  if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}draw();return i=="Rekap"?undefined:segar()}
  if(a=="rekapHari"){rekH=+i;rek[peran()]=null;draw();return muatRekap()}
@@ -397,10 +434,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
    if(!titik)throw new Error("Pilih titik antar di peta dulu.");if(!cek||cek.ongkir===undefined)throw new Error("Tunggu ongkir tampil.");
    const r=await api("pesan",{w:cur.id,items:items().map(([nama,jumlah])=>({nama,jumlah})),...form,bayar:form.bayar||"COD",lat:titik.lat,lng:titik.lng,ongkirLihat:cek.ongkir});
    saya=[...saya,r].slice(-10);taruh("ak-pesanan",saya);cart={};layar="home";tab="Pesanan";taruh("ak-tab",tab);await muat();say(form.bayar!="COD"?"Pesanan dibuat. Selesaikan pembayaran di tab Pesanan.":"Pesanan terkirim. Tunggu Kang ditemukan.")}
+  else if(a=="pesanTitip"){
+   if(!tb.beli)throw new Error("Pilih lokasi beli di peta dulu.");if(!titik)throw new Error("Pilih titik antar di peta dulu.");if(!cekT||cekT.ongkir===undefined)throw new Error("Tunggu ongkir tampil.");
+   const r=await api("pesanTitip",{barang:tb.barang,est:estN(),toko:tb.toko,beliLat:tb.beli.lat,beliLng:tb.beli.lng,nama:form.nama,wa:form.wa,alamat:form.alamat,lat:titik.lat,lng:titik.lng,ongkirLihat:cekT.ongkir});
+   saya=[...saya,r].slice(-10);taruh("ak-pesanan",saya);tb={barang:"",est:"",toko:"",beli:null};taruh("ak-titip",tb);cekT=null;layar="home";tab="Pesanan";taruh("ak-tab",tab);await muat();say("Titip Beli terkirim. Tunggu Kang ditemukan.")}
   else if(a=="klaimBayar"){const o=saya.find(x=>x.id==i);await api("klaimBayar",{...o,pengirim:$("pg"+i)?$("pg"+i).value.trim():""});await muat();say("Terima kasih. Admin akan memeriksa pembayaran Anda.")}
   else if(a=="batalku"){await api("batalku",saya.find(x=>x.id==i));await muat()}
   else if(a=="siap"){const siap=!data.kurir.siap;if(siap)mulaiGPS();else stopGPS();await muat("siap",{siap})}
-  else if(a=="lanjut"){const o=data.kurir.tugas.find(x=>x.id==i);await muat("lanjut",{order:i,dari:o.status,otp:$("otp"+i)?$("otp"+i).value.trim():""})}
+  else if(a=="lanjut"){const o=data.kurir.tugas.find(x=>x.id==i);await muat("lanjut",{order:i,dari:o.status,otp:$("otp"+i)?$("otp"+i).value.trim():"",nota:$("nota"+i)?$("nota"+i).value.replace(/\D/g,""):""})}
+  else if(a=="lanjutAntar"){const o=data.warung.pesanan.find(x=>x.id==i);await muat("lanjutAntar",{order:i,dari:o.status,otp:$("otpw"+i)?$("otpw"+i).value.trim():""})}
   else if(a=="stok")await muat("stok",{menu:data.warung.menu[+i].nama});
   else if(a=="bukaToggle")await muat("buka");
   else if(a=="tambahMenu"){await muat("tambahMenu",{nama:$("nmb").value,harga:$("hgb").value.replace(/\D/g,"")});tambah=false;say("Menu ditambahkan.")}
