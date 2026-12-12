@@ -78,6 +78,7 @@ let tab=ambil("ak-tab","Beranda");if(!NAV.some(n=>n[0]==tab))tab="Beranda";
 let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},
  sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:"",bayar:"COD"}),titik=ambil("ak-titik",null),petaMode="antar",filter="semua",kata="",
  cek=null,cekNo=0,peta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
+let dw={m:"",nama:"",pemilik:"",wa:"",alamat:"",catatan:"",lat:null,lng:null,tiket:ambil("ak-daftar",null),stat:null};
 function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(tm);tm=setTimeout(()=>$("msg").style.display="none",4000)}
 async function api(aksi,isi){
  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({aksi,...isi})});
@@ -108,7 +109,7 @@ async function muat(aksi,tambahan){
  if(p=="kurir"){s.siap=hasil.siap;taruh("ak-sesi",sesi);hasil.siap?mulaiGPS():stopGPS()}
 }
 async function segar(){if(sibuk||!kat&&tab!="Beranda")return;sibuk=true;
- try{if(tab=="Beranda"){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}}else await muat();
+ try{if(tab=="Beranda"){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}}else{if((tab=="Warung"||tab=="Kurir")&&!sesi[peran()]&&Date.now()-katT>60000)await muatKat();await muat()}
   if(tab!="Kurir"&&sesi.kurir&&sesi.kurir.siap&&pos)await api("lihat",{peran:"kurir",id:sesi.kurir.id,pin:sesi.kurir.pin,...posisiKirim()});
   if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
  catch(e){say(e.message)}sibuk=false}
@@ -147,7 +148,7 @@ function titipHTML(){const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}"
  <input data-kt="toko" maxlength="100" placeholder="Beli di mana? (nama toko atau pasar, boleh kosong)" aria-label="Tempat beli" value="${esc(tb.toko)}">
  <button data-a="petaBukaB" style="text-align:left">🛒 ${tb.beli?"<b>Lokasi beli sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih lokasi beli di peta</b>"}</button>
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
- <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}
+ <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}${form.alamatOto?"<small>Alamat terisi otomatis dari lokasi baru. Tambahkan nomor rumah atau patokan.</small>":""}
  <div class="c" style="margin:0" id="hitungT">${ringkasanT()}</div><small>Bayar tunai ke Kang saat barang sampai. Kang tidak boleh meminta tambahan di luar total.</small></div>
  <button class="bar" data-a="pesanTitip"><span>Pesan sekarang</span><b id="tbT">${totalT()}</b></button>`}
 
@@ -177,10 +178,33 @@ function ringkasan(){const s=subtotal(),row=(a,b)=>`<div class="r"><span>${a}</s
 const btn=(a,id,t,p)=>`<button class="${p?"p":""}" data-a="${a}" data-i="${esc(id)}">${t}</button>`;
 const list=(a,f,k)=>a&&a.length?a.map(f).join(""):`<div class="c mu">${k}</div>`;
 const seg=(t,daftar)=>`<div class="seg">${daftar.map(d=>`<button class="${sub[t]==d?"on":""}" data-a="sub" data-i="${d}">${d}${lencana(t,d)}</button>`).join("")}</div>`;
-const lencana=(t,d)=>t=="Admin"&&d=="Promosi"&&data.admin&&data.admin.ajuan&&data.admin.ajuan.length?` (${data.admin.ajuan.length})`:"";
+const lencana=(t,d)=>{const a=data.admin;if(t!="Admin"||!a)return "";const n=d=="Promosi"?(a.ajuan||[]).length:d=="Pendaftaran"?(a.daftar||[]).length:0;return n?` (${n})`:""};
 const login=()=>{const p=peran(),d=p=="warung"?kat&&kat.warung:p=="kurir"?kat&&kat.kurir:null;
- return `<div class="brand"><b>${tab}</b></div><div class="c f"><b>Masuk ${tab}</b>${d?`<select id="lid">${d.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join("")}</select>`:""}<input id="lpin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN">${btn("masuk","","Masuk",1)}</div>`};
+ if(p=="warung"&&dw.m)return `<div class="brand"><b>${tab}</b></div>`+(dw.m=="form"?formDaftar():cekDaftarUI());
+ return `<div class="brand"><b>${tab}</b></div><div class="c f"><b>Masuk ${tab}</b>${d?`<select id="lid">${d.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join("")}</select>`:""}<input id="lpin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN">${btn("masuk","","Masuk",1)}</div>`+(p=="warung"?daftarKartu():"")};
 const keluar=()=>`<div class="pad">${btn("keluar","","Keluar akun")}</div>`;
+function daftarKartu(){return `<div class="c f"><b>Belum punya akses?</b><small>Warung baru bisa mengajukan pendaftaran. Admin akan memeriksa, lalu mengirim PIN lewat WhatsApp.</small>${btn("dwForm","","Daftarkan warung saya",1)}${dw.tiket?btn("dwCek","","Cek status pendaftaran"):""}</div>`}
+function formDaftar(){return `<div class="c f"><b>Daftarkan warung</b><small>Isi data warung Anda. Setelah disetujui Admin, PIN dikirim ke nomor WhatsApp di bawah.</small>
+ <input id="dn" maxlength="40" placeholder="Nama warung" value="${esc(dw.nama)}" autocapitalize="words" aria-label="Nama warung">
+ <input id="dp" maxlength="40" placeholder="Nama pemilik" value="${esc(dw.pemilik)}" autocapitalize="words" aria-label="Nama pemilik">
+ <input id="dwa" inputmode="tel" maxlength="16" placeholder="No. WhatsApp, contoh: 081234567890" value="${esc(dw.wa)}" aria-label="Nomor WhatsApp">
+ <input id="da" maxlength="200" placeholder="Alamat warung" value="${esc(dw.alamat)}" aria-label="Alamat warung">
+ <input id="dc" maxlength="150" placeholder="Jualan apa? (opsional)" value="${esc(dw.catatan)}" aria-label="Jenis jualan">
+ <small>${dw.lat!==null?"Lokasi HP tersimpan.":"Lokasi belum diisi (opsional)."} Jika sedang berada di warung, ketuk tombol di bawah agar lokasinya tercatat.</small>
+ <button data-a="dwGps">Pakai lokasi HP saya</button>${btn("dwKirim","","Kirim pendaftaran",1)}<button data-a="dwTutup">Kembali ke login</button></div>`}
+function cekDaftarUI(){const t=dw.tiket,s=dw.stat;
+ const TX={menunggu:"⏳ Menunggu pemeriksaan Admin. Cek lagi nanti.",disetujui:"✅ Disetujui. Admin akan mengirim PIN ke WhatsApp Anda. Setelah PIN diterima, kembali ke login, pilih nama warung, lalu masukkan PIN.",ditolak:"❌ Pendaftaran ditolak."+(s&&s.alasan?" Alasan: "+s.alasan:""),batal:"Pendaftaran dibatalkan."};
+ return `<div class="c f"><b>Status pendaftaran</b>${t?`<div>Kode pendaftaran: <b style="font-size:20px;letter-spacing:2px">${esc(t.kode)}</b><br><small>${esc(t.nama)} · WA ${esc(t.wa)}. Simpan kode ini untuk cek status.</small></div>`:`<input id="cw" inputmode="tel" maxlength="16" placeholder="No. WhatsApp yang didaftarkan" aria-label="Nomor WhatsApp"><input id="ck" maxlength="8" placeholder="Kode pendaftaran" autocapitalize="characters" aria-label="Kode pendaftaran">`}
+ ${s?`<div class="c" style="margin:0">${esc(s.nama)}<br>${esc(TX[s.status]||s.status)}</div>`:""}${btn("dwRefresh","","Cek status",1)}${s&&s.status=="menunggu"?btn("dwBatal","","Batalkan pendaftaran"):""}<button data-a="dwTutup">Kembali ke login</button></div>`}
+function pendaftaranHTML(d){const ps=d.daftar||[],rw=d.daftarRiwayat||[];
+ return (ps.length?`<div class="c"><b>Menunggu persetujuan (${ps.length})</b></div>`+ps.map(p=>`<div class="c f"><b>${esc(p.nama)}</b>
+  <small>Pemilik: ${esc(p.pemilik)} · <a href="https://wa.me/${esc(p.wa)}" target="_blank" rel="noopener">WA ${esc(p.wa)}</a><br>${esc(p.alamat)}${p.catatan?"<br>Jualan: "+esc(p.catatan):""}<br>${p.lat!=null?`<a href="https://www.google.com/maps?q=${Number(p.lat)},${Number(p.lng)}" target="_blank" rel="noopener">Lihat lokasi di peta</a> · `:"Tanpa lokasi · "}diajukan ${tgl(p.t)} ${jam(p.t)}</small>
+  <div class="g2"><input id="dpn_${p.id}" inputmode="numeric" maxlength="8" placeholder="PIN (kosong = acak)" aria-label="PIN"><input id="dpk_${p.id}" inputmode="numeric" placeholder="Parkir, contoh: 2.000" aria-label="Parkir"></div>
+  ${btn("setujuiDaftar",p.id,"Setujui dan buat akses",1)}
+  <input id="dpc_${p.id}" maxlength="100" placeholder="Alasan bila ditolak (opsional)" aria-label="Alasan penolakan">${btn("tolakDaftar",p.id,"Tolak")}</div>`).join(""):`<div class="c mu">Tidak ada pendaftaran yang menunggu.</div>`)
+ +(rw.length?`<div class="c"><b>Terakhir diproses</b>${rw.map(x=>`<div class="r"><span>${esc(x.nama)} <span class="tag ${x.status=="disetujui"?"":"gray"}">${x.status=="disetujui"?"Disetujui":"Ditolak"}</span><br><small>${esc(x.pemilik)} · ${tgl(x.t)}${x.alasan?" · "+esc(x.alasan):""}${x.status=="disetujui"?" · PIN: <b>"+esc(x.pin)+"</b>":""}</small></span>${x.status=="disetujui"&&x.pin?btn("kirimPin",x.id,"Kirim PIN via WA"):""}</div>`).join("")}<small>Warung baru dibuat dalam keadaan Tutup. Pemilik membuka sendiri setelah mengisi menu.</small></div>`:"")}
+function bacaDw(){const v=id=>$(id)?$(id).value:null;if(v("dn")!==null){dw.nama=v("dn");dw.pemilik=v("dp");dw.wa=v("dwa");dw.alamat=v("da");dw.catatan=v("dc")}}
+
 const CARA={COD:"Tunai (COD)",DANA:"Dana",TRANSFER:"Transfer bank"};
 const caraTag=o=>o.bayar&&o.bayar!="COD"?`<span class="tag ${o.lunas?"":"gray"}">${CARA[o.bayar]} · ${o.lunas?"Lunas":"Belum lunas"}</span>`:`<span class="tag gray">${CARA.COD}</span>`;
 const tagih=o=>o.bayar&&o.bayar!="COD"?`<div><b>LUNAS (${CARA[o.bayar]}). Jangan tagih ke pelanggan.</b></div>`:`<div><b>Tagih tunai ${rp(o.total)}</b> ke pelanggan.</div>${data.kurir&&data.kurir.dana?`<small>Pelanggan boleh bayar via Dana Anda (${esc(data.kurir.dana.no)}). Pastikan uang sudah masuk sebelum menyerahkan pesanan.</small>`:`<small>Isi nomor Dana di tab Status agar pelanggan bisa bayar non-tunai.</small>`}`;
@@ -225,7 +249,7 @@ function checkoutHTML(){const w=cur,inp=(k,l,t)=>`<input data-k="${k}" type="${t
  <div class="pad f">
  <div class="c" style="margin:0"><small>${items().map(([n,q])=>q+"x "+esc(n)).join(", ")}</small></div>
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
- <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}
+ <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}${form.alamatOto?"<small>Alamat terisi otomatis dari lokasi baru. Tambahkan nomor rumah atau patokan.</small>":""}
  <div class="c" style="margin:0" id="hitung">${ringkasan()}</div>${bayarPilih()}<small>Kang tidak boleh meminta tambahan di luar total ini.</small></div>
  <button class="bar" data-a="pesan"><span>Pesan sekarang</span><b id="tb">${totalHtml()}</b></button>`}
 
@@ -282,7 +306,7 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
- const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Rekap","Warung","Tarif","Bayar","Promosi","Akun"])}`;
+ const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Rekap","Warung","Pendaftaran","Tarif","Bayar","Promosi","Akun"])}`;
  if(s=="Rekap")return head+rekapHTML("admin");
  if(s=="Ringkas")return head+`<div class="c">Order selesai hari ini: <b>${d.order}</b><br>Nilai belanja: <b>${rp(d.nilai)}</b><br>Diterima kurir: <b>${rp(d.upah)}</b><br>Bagian AntarKang (kotor): <b>${rp(d.bagian)}</b><br>Pembayaran promosi tercatat: <b>${rp(d.pendapatanPromosi)}</b></div>${d.ulasan&&d.ulasan.length?`<div class="c"><b>Komentar pelanggan terbaru</b>${d.ulasan.map(u=>`<div style="margin-top:6px"><small>${esc(u.id)} · ${esc(u.warung)}${u.rateW?" ★"+u.rateW:""}${u.kurir?" · "+esc(u.kurir)+(u.rateK?" ★"+u.rateK:""):""}</small><div>${esc(u.komentar)}</div></div>`).join("")}</div>`:""}${tgKartu()}${alarmKartu()}${keluar()}`;
  if(s=="Pesanan")return head+list(d.berjalan,o=>kartu(o,(o.status=="bayar"?`<div>${o.klaim?`<b>Pelanggan sudah klaim bayar</b>${o.pengirim?" · pengirim: "+esc(o.pengirim):""}`:"Belum ada klaim pembayaran"}</div>${btn("lunas",o.id,"Konfirmasi lunas",1)}`:"")+(o.status=="cari"?`<div class="w">${d.kurir.filter(k=>k.siap).map(k=>`<button data-a="tunjuk" data-i="${esc(o.id)}" data-k="${esc(k.id)}">Tunjuk ${esc(k.nama)}</button>`).join("")}</div>`:"")+btn("batalAdmin",o.id,"Batalkan")),"Tidak ada pesanan berjalan.");
@@ -291,6 +315,7 @@ function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `
  if(s=="Warung")return head+`<div class="c">${d.warung.map(w=>`<div class="r"><span>${esc(w.nama)} ${bintang(w.rating,w.nRating)}<br><small>PIN: <b>${esc(w.pin)}</b> · ${w.buka?"Buka":"Tutup"}</small></span><span class="w"><input id="np_${esc(w.id)}" inputmode="numeric" maxlength="8" placeholder="PIN baru" aria-label="PIN baru" style="width:92px">${btn("aturPinWarung",w.id,"Ganti")}</span></div>`).join("")}<small>Kosongkan kolom PIN baru lalu ketuk Ganti untuk membuat PIN acak.</small></div>
  <div class="c f"><b>Tambah warung</b><input id="wn" maxlength="40" placeholder="Nama warung" aria-label="Nama warung" autocapitalize="words"><div class="g2"><input id="wp" inputmode="numeric" maxlength="8" placeholder="PIN (kosong = acak)" aria-label="PIN"><input id="wk" inputmode="numeric" placeholder="Parkir, contoh: 2.000" aria-label="Parkir"></div>${btn("tambahWarung","","Tambah warung",1)}<small>PIN 4 sampai 8 angka. Berikan PIN ke pemilik warung.</small></div>
  <div class="c f"><b>Rapikan data lama</b><small>Menyeragamkan huruf nama warung, kurir, dan menu yang sudah ada (misal "nasi RAMES" jadi "Nasi Rames"). Foto menu tetap aman.</small>${btn("rapikanData","","Rapikan sekarang")}</div>`;
+ if(s=="Pendaftaran")return head+pendaftaranHTML(d);
  if(s=="Akun")return head+`<div class="c f"><b>Ganti PIN Admin</b><small>PIN 4 sampai 8 angka. Setelah diganti, PIN lama tidak berlaku lagi.</small><input id="pa1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN baru" aria-label="PIN baru"><input id="pa2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ulangi PIN baru" aria-label="Ulangi PIN baru">${btn("aturPinAdmin","","Simpan PIN",1)}</div>${keluar()}`;
  if(s=="Bayar"){const b=d.bayar||{};return head+`<div class="c f"><b>Rekening penerima pembayaran</b><small>Pelanggan membayar ke sini. Kosongkan untuk menonaktifkan cara bayar itu. COD selalu tersedia.</small>
  <b>Dana</b><input id="bdn" inputmode="numeric" placeholder="Nomor Dana" value="${esc(b.danaNo||"")}" aria-label="Nomor Dana"><input id="bdm" maxlength="40" placeholder="Nama pemilik Dana" value="${esc(b.danaNama||"")}" aria-label="Nama pemilik Dana">
@@ -347,7 +372,11 @@ function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="w
  const dw=data.warung;const t=petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
  if(!peta){peta=L.map("peta").setView(t,16);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(peta)}else peta.setView(t,Math.max(peta.getZoom(),16));
  setTimeout(()=>peta.invalidateSize(),50)}
-function setTitik(lat,lng,akurasi){titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null}
+const jarakM=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+async function alamatDariTitik(lat,lng){try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=id&lat="+lat+"&lon="+lng),a=(await r.json()).address||{};
+ return [a.road,a.neighbourhood||a.hamlet||a.quarter,a.village||a.suburb,a.town||a.city_district||a.county].filter(Boolean).slice(0,3).join(", ")}catch(e){return ""}}
+function setTitik(lat,lng,akurasi){const jauh=titik&&jarakM(titik,{lat,lng})>150;titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null;
+ if(jauh){form.alamat="";form.alamatOto=false;taruh("ak-form",form);alamatDariTitik(lat,lng).then(t=>{if(!titik||titik.lat!==lat||titik.lng!==lng||form.alamat)return;form.alamat=t;form.alamatOto=!!t;taruh("ak-form",form);if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw()})}}
 
 /* ---------- gambar layar ---------- */
 function draw(otomatis){
@@ -364,7 +393,7 @@ async function lihatFoto(x){viewer={nama:x.nama,fs:[x.f1],i:0,n2:x.n2};renderVie
 /* ---------- aksi ---------- */
 document.addEventListener("input",e=>{const t=e.target;
  if(t.id=="cari"){kata=t.value;$("daftar").innerHTML=daftarHTML();return}
- const k=t.dataset.k;if(k){form[k]=t.value;taruh("ak-form",form)}
+ const k=t.dataset.k;if(k){form[k]=t.value;if(k=="alamat")form.alamatOto=false;taruh("ak-form",form)}
  const kt=t.dataset.kt;if(kt){tb[kt]=t.value;taruh("ak-titip",tb);if(kt=="est")tampilT()}});
 
 
@@ -395,6 +424,7 @@ function bunyi(){if(sua&&sua.state=="running"){const t=sua.currentTime;[[880,0],
 function perluAlarm(){const r=[];
  const w=data.warung;if(sesi.warung&&w&&w.pesanan)w.pesanan.forEach(o=>{if(o.status=="baru")r.push({k:"b"+o.id,t:"Pesanan baru "+o.id+" masuk. Segera terima.",tab:"Warung",sub:"Pesanan"});else if(o.status=="masak"&&!sudahOke.includes(o.id))r.push({k:"m"+o.id,t:"Kang sudah ambil "+o.id+". Silakan mulai masak.",tab:"Warung",sub:"Pesanan",oke:o.id})});
  const ad=data.admin;if(sesi.admin&&ad&&ad.berjalan)ad.berjalan.forEach(o=>{if(o.status=="bayar"&&o.klaim)r.push({k:"p"+o.id,t:"Pembayaran "+o.id+" menunggu konfirmasi.",tab:"Admin",sub:"Pesanan"})});
+ if(sesi.admin&&ad&&ad.daftar)ad.daftar.forEach(p=>r.push({k:"d"+p.id,t:"Pendaftaran warung "+p.nama+" menunggu persetujuan.",tab:"Admin",sub:"Pendaftaran"}));
  if(sesi.admin&&ad&&ad.ajuan)ad.ajuan.forEach(p=>r.push({k:"j"+p.id,t:"Ajuan promosi "+p.nama+" menunggu persetujuan.",tab:"Admin",sub:"Promosi"}));
  const k=data.kurir;if(sesi.kurir&&k&&k.siap&&k.tawaran)k.tawaran.forEach(o=>r.push({k:"t"+o.id,t:"Tawaran "+o.id+" dari "+o.warung+". Segera jawab.",tab:"Kurir",sub:"Tugas"}));
  return r}
@@ -457,6 +487,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="keluar"){if(peran()=="kurir"){if(data.kurir&&data.kurir.siap)return say("Ketuk Saya libur dulu.");stopGPS()}delete sesi[peran()];delete data[peran()];taruh("ak-sesi",sesi);return draw()}
  if(a=="tambahToggle"){tambah=!tambah;return draw()}
  if((a=="batalAdmin"||a=="hapusMenu"||a=="aturPinWarung"||a=="aturPinKurir"||a=="rapikanData")&&yakin!=a+i){yakin=a+i;return say("Ketuk sekali lagi untuk memastikan.")}
+
+ if(a=="dwForm"){dw.m="form";return draw()}
+ if(a=="dwCek"){dw.m="cek";dw.stat=null;draw()}
+ if(a=="dwTutup"){bacaDw();dw.m="";return draw()}
+ if(a=="dwGps"){bacaDw();try{const g=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error("Lokasi tidak bisa dibaca. Izinkan lokasi di browser.")),{enableHighAccuracy:true,timeout:20000}));dw.lat=g.coords.latitude;dw.lng=g.coords.longitude;say("Lokasi tersimpan.")}catch(err){say(err.message)}return draw()}
  b.disabled=true;
  try{
   if(a=="masuk"){const p=peran(),s={id:p=="admin"?"admin":$("lid").value,pin:$("lpin").value.trim()};
@@ -488,6 +523,14 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   else if(a=="aturPinWarung"){await muat(a,{order:i,pinBaru:$("np_"+i).value.trim()});say("PIN diganti.")}
   else if(a=="tambahKurir"){await muat(a,{nama:$("kn").value,wa:$("kw").value,pinBaru:$("kp").value.trim()});katT=0;say("Kurir ditambahkan.")}
   else if(a=="hubungTg"){const pr=peran(),ss=sesi[pr],r=await api("kodeTelegram",{peran:pr,id:ss.id,pin:ss.pin});tgUrl=r.url;b.disabled=false;try{window.open(r.url,"_blank","noopener")}catch(e){}draw();return say("Tekan Start di Telegram, lalu kembali ke sini.")}
+  else if(a=="dwKirim"){bacaDw();const r=await api("daftarWarung",{nama:dw.nama,pemilik:dw.pemilik,wa:dw.wa,alamat:dw.alamat,catatan:dw.catatan,lat:dw.lat,lng:dw.lng});
+   dw.tiket={kode:r.kode,wa:r.wa,nama:dw.nama};taruh("ak-daftar",dw.tiket);dw.stat={nama:dw.nama,status:"menunggu",alasan:""};dw.m="cek";dw.nama=dw.pemilik=dw.wa=dw.alamat=dw.catatan="";dw.lat=dw.lng=null;say("Pendaftaran terkirim. Simpan kode pendaftaran Anda.")}
+  else if(a=="dwRefresh"||a=="dwBatal"||a=="dwCek"){const t=dw.tiket||{wa:$("cw")?$("cw").value:"",kode:$("ck")?$("ck").value:""};
+   if(a=="dwBatal"){await api("batalDaftar",{wa:t.wa,kode:t.kode});say("Pendaftaran dibatalkan.")}
+   dw.stat=await api("cekDaftar",{wa:t.wa,kode:t.kode});if(!dw.tiket&&dw.stat){dw.tiket={kode:String(t.kode).trim().toUpperCase(),wa:t.wa,nama:dw.stat.nama};taruh("ak-daftar",dw.tiket)}}
+  else if(a=="setujuiDaftar"){await muat(a,{order:i,pinBaru:$("dpn_"+i).value.trim(),parkir:$("dpk_"+i).value.replace(/\D/g,"")});katT=0;say("Disetujui. Warung dibuat. Kirim PIN ke pemilik lewat tombol WA.")}
+  else if(a=="tolakDaftar"){await muat(a,{order:i,catatan:$("dpc_"+i)?$("dpc_"+i).value:""});say("Pendaftaran ditolak.")}
+  else if(a=="kirimPin"){const x=((data.admin||{}).daftarRiwayat||[]).find(v=>String(v.id)==i);if(!x)return;const t="Halo "+x.pemilik+", pendaftaran warung "+x.nama+" di AntarKang sudah disetujui. Cara masuk: buka "+location.origin+location.pathname+", ketuk tab Warung, pilih \""+x.nama+"\", lalu masukkan PIN: "+x.pin+". Warung Anda masih berstatus Tutup. Isi menu dan foto dulu, lalu ketuk Buka.";window.open("https://wa.me/"+x.wa+"?text="+encodeURIComponent(t),"_blank","noopener");b.disabled=false;return}
   else if(a=="tesTg"){await muat("tesTelegram");say("Pesan tes dikirim ke Telegram.")}
   else if(a=="aturWaKurir"){await muat(a,{order:i,wa:$("nw_"+i).value});say("Nomor WA kurir disimpan.")}
   else if(a=="aturPinKurir"){await muat(a,{order:i,pinBaru:$("nk_"+i).value.trim()});say("PIN diganti.")}
