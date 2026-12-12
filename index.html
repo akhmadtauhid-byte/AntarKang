@@ -236,6 +236,13 @@ button:disabled,.chip[disabled]{opacity:.4}
 .lagi{display:block;margin:0 12px 14px;width:calc(100% - 24px);padding:9px;font-size:13px}
 .cb{margin:0 12px 10px;background:var(--card);border-radius:14px;padding:8px 12px}.cb>b{font-size:13px;display:block;margin-bottom:4px}
 .cbr{display:flex;align-items:center;gap:8px;width:100%;background:none!important;color:var(--tx)!important;border:0!important;border-top:1px solid var(--ln)!important;border-radius:0!important;padding:8px 0!important;text-align:left;font-size:13px}.cbr span{flex:1;font-weight:700}.cbr small{color:var(--mu)}.cbr i{font-style:normal;color:var(--mu)}.cbr.tutup span{opacity:.55}
+.mtop{padding:6px 12px 2px}.mtop .r button{padding:5px 12px;font-size:12.5px;border-radius:99px}.mtop .tm{margin-top:6px;gap:6px;flex-wrap:nowrap}.mtop .tm input{padding:7px 10px;font-size:13px;min-width:0}.mtop .tm button{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.mp{padding:7px 10px;margin:0 12px 5px}.mp.habis .km{opacity:.6}.mp .mh{display:flex;align-items:center;gap:8px}.mp .mh .km{flex:1;min-width:0}.mp .mh b{font-size:14px}.mp .mh small{display:block;font-size:12px}.mp .mh small b{font-size:12px}
+.mp .ma{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px}.mp .ma input[id^=dk]{width:70px;height:28px;padding:3px 8px;font-size:12px;border-radius:8px}
+.mp .ma>button{padding:4px 11px;font-size:12px;border-radius:99px}.mp .fm{display:inline-flex;gap:4px;align-items:center}.mp .fm .th{width:28px;height:28px;border-radius:7px}.mp .fm .x{width:14px;height:14px;top:-3px;right:-3px;font-size:8px}
+.mp .fb{display:inline-block;padding:4px 11px;font-size:12px;border-radius:99px;border:1px dashed var(--ln);color:var(--mu);cursor:pointer}
+.mp .tag{font-size:11px;padding:2px 9px}.mp{padding:6px 10px;margin:0 12px 4px}.mp .ma{margin-top:4px}
+.mp .mh small b,.mp .mh small s{display:inline!important}
 </style>
 </head>
 <body>
@@ -567,13 +574,11 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
   <label><small>Foto banner (opsional, mendatar)</small><input type="file" accept="image/*" id="pfg"></label><div id="pfp"></div>
   ${btn("ajukanPromosi","","Ajukan promosi",1)}
   <small>Bayar ke ${bi.dana?"Dana "+esc(bi.dana.no)+" a.n. "+esc(bi.dana.nama):""}${bi.dana&&bi.bank?" atau ":""}${bi.bank?esc(bi.bank.bank)+" "+esc(bi.bank.rek)+" a.n. "+esc(bi.bank.atas):""}${!bi.dana&&!bi.bank?"rekening yang diberikan Admin":""}, lalu kirim bukti ke Admin. Untuk gratis ongkir dan diskon, potongan diambil dari uang yang Anda terima per pesanan.</small></div>`)+keluar()}
- if(s=="Menu")return head+`<div class="pad f"><small>${d.menu.length}/20 menu · maksimal 2 foto per menu</small>${btn("tambahToggle","",tambah?"Tutup":"+ Tambah menu",1)}
- ${tambah?`<div class="c f" style="margin:0"><input id="nmb" maxlength="60" placeholder="Nama menu, contoh: Nasi Goreng Ayam" aria-label="Nama menu" autocapitalize="words"><input id="hgb" inputmode="numeric" placeholder="Harga, contoh: 12.000" aria-label="Harga">${btn("tambahMenu","","Simpan menu",1)}</div>`:""}</div>`+
- list(d.menu,(m,i)=>`<div class="c"><div class="r"><b>${esc(m.nama)}</b><span class="tag ${m.ada?"":"gray"}">${m.ada?"Tersedia":"Habis"}</span></div><div class="r"><small>Harga ${rp(m.harga)}${m.diskon?` → tampil <b>${rp(m.hargaAkhir)}</b> (-${m.diskon}%)`:""}</small></div>
-  <div class="w"><input id="dk${i}" inputmode="numeric" maxlength="2" placeholder="Diskon %" value="${m.diskon||""}" aria-label="Diskon persen" style="width:110px">${btn("aturDiskonMenu",i,"Simpan diskon")}</div>
-  <div class="fm">${[m.f1,m.f2].map((f,k)=>f?`<span class="th"><img src="${esc(f)}" alt="Foto ${k+1}"><button class="x" data-a="fotoHapus" data-i="${i}" data-j="${k}" aria-label="Hapus foto">✕</button></span>`:"").join("")}
-  ${!m.f2?`<label class="th" aria-label="Tambah foto">${m.f1?"+ foto ke-2":"+ foto"}<input type="file" accept="image/*" hidden data-fm="${i}"></label>`:""}</div>
-  <div class="w" style="margin-top:8px">${btn("stok",i,m.ada?"Tandai habis":"Tandai tersedia")}${btn("hapusMenu",i,"Hapus menu")}</div></div>`,"Belum ada menu. Ketuk Tambah menu.");
+ if(s=="Menu")return head+`<div class="mtop"><div class="r"><small>${d.menu.length}/20 menu</small>${btn("tambahToggle","",tambah?"Tutup":"+ Tambah menu",1)}</div>
+ ${tambah?`<div class="w tm"><input id="nmb" maxlength="60" placeholder="Nama menu" aria-label="Nama menu" autocapitalize="words"><input id="hgb" inputmode="numeric" placeholder="Harga" aria-label="Harga" style="width:84px">${btn("tambahMenu","","Simpan",1)}</div>`:""}</div>`+
+ list(d.menu,(m,i)=>`<div class="c mp ${m.ada?"":"habis"}"><div class="mh"><div class="km"><b>${esc(m.nama)}</b><small>${m.diskon?`<s>${rp(m.harga)}</s> <b>${rp(m.hargaAkhir)}</b> (-${m.diskon}%)`:rp(m.harga)}</small></div><span class="tag ${m.ada?"":"gray"}">${m.ada?"Tersedia":"Habis"}</span></div>
+  <div class="ma"><input id="dk${i}" inputmode="numeric" maxlength="2" placeholder="Diskon %" value="${m.diskon||""}" aria-label="Diskon persen">${btn("aturDiskonMenu",i,"Simpan")}${btn("stok",i,m.ada?"Habis":"Ada")}${btn("hapusMenu",i,"Hapus")}
+  <span class="fm">${[m.f1,m.f2].map((f,k)=>f?`<span class="th"><img src="${esc(f)}" alt="Foto ${k+1}"><button class="x" data-a="fotoHapus" data-i="${i}" data-j="${k}" aria-label="Hapus foto">✕</button></span>`:"").join("")}${!m.f2?`<label class="fb" aria-label="Tambah foto">${m.f1?"+ Foto 2":"+ Foto"}<input type="file" accept="image/*" hidden data-fm="${i}"></label>`:""}</span></div></div>`,"Belum ada menu. Ketuk Tambah menu.");
  return head+`<div class="c f"><div class="r"><span>Status warung</span>${btn("bukaToggle","",d.buka?"Tutup warung":"Buka warung",!d.buka)}</div><small>Warung tutup tidak bisa menerima pesanan baru.</small></div>
  <div class="c f"><b>Foto warung (sampul)</b>${d.foto?`<img src="${esc(d.foto)}" alt="Foto warung" style="width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px">${btn("hapusSampulku","","Hapus foto")}`:"<small>Belum ada foto.</small>"}
  <label><small>${d.foto?"Ganti":"Unggah"} foto warung (mendatar)</small><input type="file" accept="image/*" id="fw"></label></div>
