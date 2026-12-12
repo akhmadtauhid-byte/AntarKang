@@ -221,6 +221,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .cat{background:#fff6d6;color:#5a4300;border-radius:8px;padding:4px 8px;margin:3px 0;font-size:12.5px}.cat.au{background:#ffe9e6;color:#8a1c12}.cat a{color:inherit;font-weight:700}
 @media (prefers-color-scheme:dark){.cat{background:#3a3010;color:#ffe9a8}.cat.au{background:#3d1a16;color:#ffc4bb}}
 .c [data-ct]{margin-top:6px;font-size:13px;padding:7px 10px}
+/* tombol: biru gradasi gelap, pembeda dari latar */
+:root{--bt1:#0a1d57;--bt2:#1f4fc0}
+.chip,.seg button,.c button:not(.th):not(.kt),.w button,.q button,.mrow .q button,.pad button,.f>button,details button,button.p,.sc button{background:linear-gradient(135deg,var(--bt1),var(--bt2));color:#fff;border:0;font-weight:600;box-shadow:none}
+.chip.on,.seg button.on{background:var(--emas);color:#3a2a05;box-shadow:none}
+button:disabled,.chip[disabled]{opacity:.4}
+.c .w button,.c .f>button,.c>button{font-size:12px;padding:5px 11px;border-radius:10px}
+.q button{width:30px;height:30px;padding:0;font-size:16px;border-radius:9px}
+.mrow .q button{width:30px;height:30px}
+.c [data-ct]{margin-top:5px;font-size:12px;padding:6px 9px;border-radius:9px}
+.c .r{font-size:12.5px}.c .mrow{padding:6px 0}.c .mrow .km small{font-size:12px}.c .mrow .km b{font-size:13.5px}
+.c .w{gap:5px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -463,6 +474,7 @@ function keranjangHTML(){const b=bagian();
  return hd+``+
  b.map(id=>{const w=wObj(id),m=menuC[id]||[];return `<div class="c"><div class="r"><b>${esc(w.nama||id)}</b><span class="tag ${w.buka?"":"gray"}">${w.buka?"Buka":"Tutup"}</span></div>
  ${Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,n])=>{const ix=m.findIndex(x=>x.nama==nama),mm=m[ix]||{harga:0},h=mm.hargaAkhir??mm.harga;return `<div class="mrow"><div class="km"><b>${esc(nama)}</b><small>${rp(h)}${mm.diskon?` <s>${rp(mm.harga)}</s> <span class="pl em">-${mm.diskon}%</span>`:""} x ${n} = ${rp(h*n)}</small></div><div class="q">${btn("kmin",id+"|"+ix,"−")}<b>${n}</b>${btn("kplus",id+"|"+ix,"+",1)}</div></div>`}).join("")}
+ <input data-ct="${id}" maxlength="140" placeholder="Catatan khusus (opsional), contoh: tidak pedas" aria-label="Catatan" value="${esc(cats[id]||"")}">
  ${w.buka?"":"<small><b>Warung sedang tutup. Hapus dari keranjang agar bisa memesan.</b></small>"}
  <div class="r"><b>Subtotal</b><b>${rp(subWid(id))}</b></div><div class="w">${btn("buka",id,"+ Tambah menu")}${btn("kosong",id,"Hapus warung ini")}</div></div>`}).join("")+
  `<div class="c"><div class="r"><b>Makanan (${b.length} warung)</b><b>${rp(subSemua())}</b></div><div class="w">${btn("kembali","","+ Tambah dari warung lain")}</div></div>
@@ -471,7 +483,7 @@ function keranjangHTML(){const b=bagian();
 function checkoutGabungHTML(){const inp=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="kembaliW" aria-label="Kembali">←</button><b>Pesanan gabungan (${bagian().length} warung)</b></div>
  <div class="pad f">
- ${bagian().map(id=>`<div class="c" style="margin:0"><b>${esc(wObj(id).nama||id)}</b><br><small>${Object.entries(carts[id]).filter(([,n])=>n>0).map(([n,q])=>q+"x "+esc(n)).join(", ")}</small><input data-ct="${id}" maxlength="140" placeholder="Catatan khusus (opsional), contoh: tidak pedas" aria-label="Catatan" value="${esc(cats[id]||"")}"></div>`).join("")}
+ ${bagian().map(id=>`<div class="c" style="margin:0"><b>${esc(wObj(id).nama||id)}</b><br><small>${Object.entries(carts[id]).filter(([,n])=>n>0).map(([n,q])=>q+"x "+esc(n)).join(", ")}</small></div>`).join("")}
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
  <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}
  <div class="c" style="margin:0" id="hitung">${ringkasanG()}</div>${bayarPilih()}</div>
@@ -479,7 +491,7 @@ function checkoutGabungHTML(){const inp=(k,l,t)=>`<input data-k="${k}" type="${t
 function checkoutHTML(){const w=cur,inp=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="kembaliW" aria-label="Kembali">←</button><b>Pesanan dari ${esc(w.nama)}</b></div>
  <div class="pad f">
- <div class="c" style="margin:0"><small>${items().map(([n,q])=>q+"x "+esc(n)).join(", ")}</small><input data-ct="${w.id}" maxlength="140" placeholder="Catatan khusus (opsional), contoh: tidak pedas" aria-label="Catatan" value="${esc(cats[w.id]||"")}"></div>
+ <div class="c" style="margin:0"><small>${items().map(([n,q])=>q+"x "+esc(n)).join(", ")}</small></div>
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
  <div class="g2">${inp("nama","Nama")}${inp("wa","Nomor WA","tel")}</div>${inp("alamat","Desa, RT/RW, patokan rumah")}
  <div class="c" style="margin:0" id="hitung">${ringkasan()}</div>${bayarPilih()}</div>
