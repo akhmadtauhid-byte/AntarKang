@@ -243,6 +243,7 @@ button:disabled,.chip[disabled]{opacity:.4}
 .mp .fb{display:inline-block;padding:4px 11px;font-size:12px;border-radius:99px;border:1px dashed var(--ln);color:var(--mu);cursor:pointer}
 .mp .tag{font-size:11px;padding:2px 9px}.mp{padding:6px 10px;margin:0 12px 4px}.mp .ma{margin-top:4px}
 .mp .mh small b,.mp .mh small s{display:inline!important}
+.mp .fb{padding:3px 9px;font-size:14px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -578,7 +579,7 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
  ${tambah?`<div class="w tm"><input id="nmb" maxlength="60" placeholder="Nama menu" aria-label="Nama menu" autocapitalize="words"><input id="hgb" inputmode="numeric" placeholder="Harga" aria-label="Harga" style="width:84px">${btn("tambahMenu","","Simpan",1)}</div>`:""}</div>`+
  list(d.menu,(m,i)=>`<div class="c mp ${m.ada?"":"habis"}"><div class="mh"><div class="km"><b>${esc(m.nama)}</b><small>${m.diskon?`<s>${rp(m.harga)}</s> <b>${rp(m.hargaAkhir)}</b> (-${m.diskon}%)`:rp(m.harga)}</small></div><span class="tag ${m.ada?"":"gray"}">${m.ada?"Tersedia":"Habis"}</span></div>
   <div class="ma"><input id="dk${i}" inputmode="numeric" maxlength="2" placeholder="Diskon %" value="${m.diskon||""}" aria-label="Diskon persen">${btn("aturDiskonMenu",i,"Simpan")}${btn("stok",i,m.ada?"Habis":"Ada")}${btn("hapusMenu",i,"Hapus")}
-  <span class="fm">${[m.f1,m.f2].map((f,k)=>f?`<span class="th"><img src="${esc(f)}" alt="Foto ${k+1}"><button class="x" data-a="fotoHapus" data-i="${i}" data-j="${k}" aria-label="Hapus foto">✕</button></span>`:"").join("")}${!m.f2?`<label class="fb" aria-label="Tambah foto">${m.f1?"+ Foto 2":"+ Foto"}<input type="file" accept="image/*" hidden data-fm="${i}"></label>`:""}</span></div></div>`,"Belum ada menu. Ketuk Tambah menu.");
+  <span class="fm">${[m.f1,m.f2].map((f,k)=>f?`<span class="th"><img src="${esc(f)}" alt="Foto ${k+1}"><button class="x" data-a="fotoHapus" data-i="${i}" data-j="${k}" aria-label="Hapus foto">✕</button></span>`:"").join("")}${!m.f2?`<label class="fb" title="Foto dari kamera" aria-label="Foto dari kamera">📷<input type="file" accept="image/*" capture="environment" hidden data-fm="${i}"></label><label class="fb" title="Pilih dari galeri" aria-label="Foto dari galeri">🖼️<input type="file" accept="image/*" hidden data-fm="${i}"></label>`:""}</span></div></div>`,"Belum ada menu. Ketuk Tambah menu.");
  return head+`<div class="c f"><div class="r"><span>Status warung</span>${btn("bukaToggle","",d.buka?"Tutup warung":"Buka warung",!d.buka)}</div><small>Warung tutup tidak bisa menerima pesanan baru.</small></div>
  <div class="c f"><b>Foto warung (sampul)</b>${d.foto?`<img src="${esc(d.foto)}" alt="Foto warung" style="width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px">${btn("hapusSampulku","","Hapus foto")}`:"<small>Belum ada foto.</small>"}
  <label><small>${d.foto?"Ganti":"Unggah"} foto warung (mendatar)</small><input type="file" accept="image/*" id="fw"></label></div>
