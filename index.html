@@ -456,7 +456,7 @@ function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="w
 const jarakM=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 async function alamatDariTitik(lat,lng){try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=id&lat="+lat+"&lon="+lng),a=(await r.json()).address||{};
  return [a.road,a.neighbourhood||a.hamlet||a.quarter,a.village||a.suburb,a.town||a.city_district||a.county].filter(Boolean).slice(0,3).join(", ")}catch(e){return ""}}
-function setTitik(lat,lng,akurasi){const jauh=titik&&jarakM(titik,{lat,lng})>150;titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null;
+function setTitik(lat,lng,akurasi){const jauh=titik&&jarakM(titik,{lat,lng})>25;titik={lat,lng,akurasi:akurasi||0};taruh("ak-titik",titik);cek=null;
  if(jauh){form.alamat="";form.alamatOto=false;taruh("ak-form",form);alamatDariTitik(lat,lng).then(t=>{if(!titik||titik.lat!==lat||titik.lng!==lng||form.alamat)return;form.alamat=t;form.alamatOto=!!t;taruh("ak-form",form);if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw()})}}
 
 /* ---------- gambar layar ---------- */
