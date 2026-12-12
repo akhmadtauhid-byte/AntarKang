@@ -169,7 +169,7 @@ const wObj=id=>(kat&&kat.warung.find(w=>w.id==id))||{};
 const subWid=id=>(menuC[id]||[]).reduce((t,m)=>t+(m.ada?m.harga*((carts[id]||{})[m.nama]||0):0),0);
 const jumlahSemua=()=>bagian().reduce((t,id)=>t+Object.values(carts[id]).reduce((a,n)=>a+n,0),0);
 const subSemua=()=>bagian().reduce((t,id)=>t+subWid(id),0);
-const barKeranjang=()=>{const b=bagian();return b.length?`<button class="bar" data-a="checkout"><span>🛒 ${jumlahSemua()} item${b.length>1?" · "+b.length+" warung":""}</span><b>${rp(subSemua())}</b><span>Lanjut ›</span></button>`:""};
+const barKeranjang=()=>{const b=bagian();return b.length?`<button class="bar" data-a="keranjang"><span>🛒 ${jumlahSemua()} item${b.length>1?" · "+b.length+" warung":""}</span><b>${rp(subSemua())}</b><span>Lihat keranjang ›</span></button>`:""};
 function potWG(id){if(!cekG||cekG.ongkir===undefined)return 0;const w=wObj(id),s=subWid(id),oc=id==cekG.utama?cekG.ongkirUtama:cekG.perTempat;return w.promoJenis=="gratis"?oc:w.promoJenis=="diskon"?Math.min(w.promoNilai||0,s):0}
 const parkirG=()=>bagian().reduce((t,id)=>t+(wObj(id).parkir||0),0);
 const potSemua=()=>bagian().reduce((t,id)=>t+potWG(id),0);
@@ -274,6 +274,17 @@ function bayarPilih(){const b=kat&&kat.bayar||{};const op=[["COD","Tunai (COD)",
  if(!op.some(x=>x[0]==form.bayar&&x[2]))form.bayar="COD";
  const kosong=op.filter(x=>!x[2]).map(x=>x[1]);
  return `<div><small>Cara bayar</small><div class="chips" style="padding:4px 0">${op.map(([k,l,ada])=>`<button class="chip ${form.bayar==k?"on":""}" ${ada?"":"disabled style=\"opacity:.45\""} data-a="bayarCara" data-i="${k}">${l}</button>`).join("")}</div>${kosong.length?`<small>${kosong.join(" dan ")} belum tersedia.</small>`:""}${form.bayar=="COD"?"<small>Bayar tunai ke Kang saat pesanan sampai.</small>":"<small>Setelah memesan, bayar sesuai petunjuk di tab Pesanan. Pesanan diteruskan ke warung setelah pembayaran dikonfirmasi admin.</small>"}</div>`}
+function keranjangHTML(){const b=bagian();
+ const hd=`<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>Keranjang saya</b></div>`;
+ if(!b.length)return hd+`<div class="c mu">Keranjang kosong. Pilih warung di Beranda, lalu tekan + Tambah pada menu.</div>`;
+ return hd+`<div class="pad"><small>Periksa pesanan Anda. Anda bisa menambah menu, atau menambah warung lain. Satu Kang akan mengambil dari semua warung.</small></div>`+
+ b.map(id=>{const w=wObj(id),m=menuC[id]||[];return `<div class="c"><div class="r"><b>${esc(w.nama||id)}</b><span class="tag ${w.buka?"":"gray"}">${w.buka?"Buka":"Tutup"}</span></div>
+ ${Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,n])=>{const ix=m.findIndex(x=>x.nama==nama),mm=m[ix]||{harga:0};return `<div class="mrow"><div class="km"><b>${esc(nama)}</b><small>${rp(mm.harga)} x ${n} = ${rp(mm.harga*n)}</small></div><div class="q">${btn("kmin",id+"|"+ix,"−")}<b>${n}</b>${btn("kplus",id+"|"+ix,"+",1)}</div></div>`}).join("")}
+ ${w.buka?"":"<small><b>Warung sedang tutup. Hapus dari keranjang agar bisa memesan.</b></small>"}
+ <div class="r"><b>Subtotal</b><b>${rp(subWid(id))}</b></div><div class="w">${btn("buka",id,"+ Tambah menu")}${btn("kosong",id,"Hapus warung ini")}</div></div>`}).join("")+
+ `<div class="c"><div class="r"><b>Makanan (${b.length} warung)</b><b>${rp(subSemua())}</b></div><small>Ongkir, biaya mampir, dan parkir dihitung di langkah berikutnya setelah titik antar dipilih.</small><div class="w">${btn("kembali","","+ Tambah dari warung lain")}</div></div>
+ <div style="height:90px"></div>
+ <button class="bar" data-a="checkout"><span>Lanjut ke pemesanan</span><b>${rp(subSemua())}</b></button>`}
 function checkoutGabungHTML(){const inp=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="kembaliW" aria-label="Kembali">←</button><b>Pesanan gabungan (${bagian().length} warung)</b></div>
  <div class="pad f">
@@ -423,7 +434,7 @@ function setTitik(lat,lng,akurasi){const jauh=titik&&jarakM(titik,{lat,lng})>150
 function draw(otomatis){
  $("nav").innerHTML=NAV.map(([t,i])=>`<button class="${t==tab?"on":""}" data-t="${t}"><span>${i}</span>${t}${t=="Kurir"&&data.kurir&&data.kurir.tawaran&&data.kurir.tawaran.length?"<i></i>":""}</button>`).join("");
  let h;
- if(tab=="Beranda")h=layar=="titip"?titipHTML():layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?(gab?checkoutGabungHTML():checkoutHTML()):homeHTML();
+ if(tab=="Beranda")h=layar=="keranjang"?keranjangHTML():layar=="titip"?titipHTML():layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?(gab?checkoutGabungHTML():checkoutHTML()):homeHTML();
  else if(tab=="Pesanan")h=pesananHTML();else if(tab=="Kurir")h=kurirHTML();else if(tab=="Warung")h=warungMitraHTML();else h=adminHTML();
  if(otomatis&&h===htmlLama)return;htmlLama=h;$("app").innerHTML=h}
 function renderViewer(){const v=viewer,el=$("vw");if(!v){el.classList.remove("on");return}
@@ -521,7 +532,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="rekapTutup"){rekK="";rek[peran()]=null;draw();return muatRekap()}
  if(a=="buka"){const w=kat.warung.find(x=>x.id==i);if(!w)return;cartW=w.id;cart=carts[w.id]=carts[w.id]||{};cur=w;layar="warung";cek=null;draw();window.scrollTo(0,0);if(!menuC[w.id])await muatMenu(w.id);draw();return}
  if(a=="kembali"){layar="home";draw();return}
- if(a=="kembaliW"){layar=cur?"warung":"home";draw();return}
+ if(a=="keranjang"){if(!bagian().length)return;layar="keranjang";draw();window.scrollTo(0,0);return}
+ if(a=="kplus"||a=="kmin"){const [wid,ix]=String(i).split("|"),m=(menuC[wid]||[])[+ix];if(!m)return;const c=carts[wid]=carts[wid]||{};c[m.nama]=Math.max(0,(c[m.nama]||0)+(a=="kplus"?1:-1));if(!c[m.nama])delete c[m.nama];if(!bagian().length)layar="home";return draw()}
+ if(a=="kosong"){delete carts[i];if(cur&&cur.id==i)cart=carts[i]={};if(!bagian().length)layar="home";return draw()}
+ if(a=="kembaliW"){layar=bagian().length?"keranjang":(cur?"warung":"home");draw();return}
  if(a=="plus"||a=="min"){if(a=="plus"&&!adaIsi(cart)&&bagian().filter(id=>id!=cur.id).length>=((kat.tarif&&kat.tarif.maksTempat)||4)){say("Maksimal "+((kat.tarif&&kat.tarif.maksTempat)||4)+" warung dalam satu pesanan.");return}const n=menuC[cur.id][+i].nama;cart[n]=Math.max(0,(cart[n]||0)+(a=="plus"?1:-1));if(!cart[n])delete cart[n];return draw()}
  if(a=="foto")return lihatFoto(menuC[cur.id][+i]);
  if(a=="checkout"){const b=bagian();if(!b.length)return;gab=b.length>1;if(!cur||!b.includes(cur.id)){cur=wObj(b[0]);cartW=cur.id;cart=carts[cur.id]}layar="checkout";cek=null;cekG=null;draw();window.scrollTo(0,0);return cekOngkir()}
