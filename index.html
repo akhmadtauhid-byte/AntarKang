@@ -303,6 +303,11 @@ let tab=ambil("ak-tab","Beranda");if(!NAV.some(n=>n[0]==tab))tab="Beranda";
 let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},carts={},gab=false,cekG=null,
  sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:"",bayar:"COD"}),titik=ambil("ak-titik",null),petaMode="antar",filter="semua",kata="",
  cek=null,cekNo=0,peta=null,lapPeta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
+const PUB=["Beranda","Pesanan"];let staf=ambil("ak-staf",[]);
+const tmpl=t=>PUB.includes(t)||staf.includes(t)||!!sesi[t.toLowerCase()];
+const bukaStaf=()=>{const m={kurir:"Kurir",warung:"Warung",admin:"Admin"}[(location.hash||"").replace("#","").toLowerCase()];if(!m)return false;if(!staf.includes(m)){staf=[...staf,m];taruh("ak-staf",staf)}tab=m;taruh("ak-tab",tab);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return true};
+bukaStaf();if(!tmpl(tab))tab="Beranda";
+addEventListener("hashchange",()=>{if(bukaStaf()){draw();segar()}});
 const KAT={nasi:"Nasi & lauk",mie:"Mie & bakso",jajan:"Jajanan & camilan",minum:"Minuman",kue:"Kue & roti",lain:"Lainnya"};
 const katOpt=(v,kosong)=>`<option value="">${kosong}</option>`+Object.keys(KAT).map(k=>`<option value="${k}" ${k==v?"selected":""}>${esc(KAT[k])}</option>`).join("");
 const katPilih=(id,arr)=>{arr=arr||[];return `<div class="g2"><select id="k1_${id}" aria-label="Kategori utama">${katOpt(arr[0]||"","Kategori utama")}</select><select id="k2_${id}" aria-label="Kategori tambahan">${katOpt(arr[1]||"","Tambahan (opsional)")}</select></div>`};
@@ -729,7 +734,7 @@ function setTitik(lat,lng,akurasi){const jauh=titik&&jarakM(titik,{lat,lng})>25;
 
 /* ---------- gambar layar ---------- */
 function draw(otomatis){
- $("nav").innerHTML=NAV.map(([t,i])=>`<button class="${t==tab?"on":""}" data-t="${t}"><span>${i}</span>${t}${t=="Kurir"&&data.kurir&&data.kurir.tawaran&&data.kurir.tawaran.length?"<i></i>":""}</button>`).join("");
+ $("nav").innerHTML=NAV.filter(([t])=>tmpl(t)).map(([t,i])=>`<button class="${t==tab?"on":""}" data-t="${t}"><span>${i}</span>${t}${t=="Kurir"&&data.kurir&&data.kurir.tawaran&&data.kurir.tawaran.length?"<i></i>":""}</button>`).join("");
  let h;
  if(tab=="Beranda")h=layar=="keranjang"?keranjangHTML():layar=="titip"?titipHTML():layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?(gab?checkoutGabungHTML():checkoutHTML()):homeHTML();
  else if(tab=="Pesanan")h=pesananHTML();else if(tab=="Kurir")h=kurirHTML();else if(tab=="Warung")h=warungMitraHTML();else h=adminHTML();
