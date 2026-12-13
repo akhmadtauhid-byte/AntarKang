@@ -593,7 +593,7 @@ function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${pus
  ${o.status=="batal"?"":lacakHTML(o)+`<div class="steps t">${LK.map(([k,l],n)=>`<div class="${n<=i?"on":""}">${l}</div>`).join("")}</div>`}
  ${o.status=="batal"?"":`<div class="r"><small>${o.items.map(esc).join(", ")}${o.grup?" · gabungan":""}${o.catatan?" · 📝 "+esc(o.catatan):""}${o.potV?" · 🎟️ "+esc(o.voucher)+" -"+rp(o.potV):""}</small><b>${rp(o.grup&&o.utama?o.grupTotal:o.total)}</b></div>`}
 ${o.status=="bayar"?bayarKotak(o):""}${o.kurirDana?danaKurirKotak(o):""}${chatBtn(o,"pelanggan")}${nilaiHTML(o)}${o.status=="selesai"&&o.w&&o.w!="TB"?`<div class="w">${btn("ulang",o.id,"Pesan lagi",1)}</div>`:""}
- ${akhir?"":`<div class="w">${o.kurirWa?`<a class="p" style="text-decoration:none;padding:6px 14px;border-radius:99px;font-size:13px" target="_blank" rel="noopener" href="https://wa.me/${esc(o.kurirWa)}">Chat Kang</a>`:""}${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div>`}</div>`},"Belum ada pesanan.")}${cariHTML()}`}
+ ${akhir?"":`<div class="w">${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div>`}</div>`},"Belum ada pesanan.")}${cariHTML()}`}
 function cariHTML(){return `<details class="c po"><summary><small>Pesanan tidak muncul?</small></summary><div class="f" style="margin-top:8px"><input id="cwa" inputmode="tel" placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp"><input id="cno" placeholder="Nomor pesanan, contoh AK5" aria-label="Nomor pesanan">${btn("cariPesanan","","Cari pesanan saya",1)}</div></details>`}
 
 /* ---------- Kurir ---------- */
