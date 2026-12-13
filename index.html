@@ -917,7 +917,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
 });
 let cartW="";
 (async()=>{draw();
- try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw();muatProg().then(()=>{if(prog)draw()})}
+ const ada=!!kat;if(ada&&tab!="Beranda")segar();
+ try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw();if(!ada&&tab!="Beranda")segar();muatProg().then(()=>{if(prog)draw()})}
  catch(e){if(!kat)$("app").innerHTML=`<div class="c">Tidak bisa terhubung. Periksa API_URL dan internet.<br><small>${esc(e.message)}</small></div>`}
  setTimeout(()=>muatLeaflet().catch(()=>{}),2500);
  setInterval(()=>{if(document.visibilityState=="visible"||(sesi.kurir&&sesi.kurir.siap))segar()},15000)})();
