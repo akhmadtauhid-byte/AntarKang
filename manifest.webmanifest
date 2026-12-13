@@ -1,0 +1,17 @@
+{
+  "name": "AntarKang - Kurir dan Antar Makanan",
+  "short_name": "AntarKang",
+  "description": "Pesan makanan dan antar barang di Bumiayu.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1a44",
+  "theme_color": "#0a1a44",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
