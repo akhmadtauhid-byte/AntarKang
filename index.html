@@ -406,7 +406,7 @@ const vKartu=(v,aksi,lbl,off)=>`<button class="vt${off?" off":""}" data-a="${aks
 let prog=null,progT=0,progWa="";
 async function muatProg(){const w=String(form.wa||"").replace(/\D/g,"");if(w.length<10){prog=null;progWa="";return}if(w==progWa&&Date.now()-progT<60000)return;try{prog=await api("progresPromo",{wa:w});progWa=w;progT=Date.now()}catch(e){}}
 const potL=()=>prog&&prog.aktif&&cek&&cek.ongkir!==undefined?Math.min(cek.ongkir,prog.maks):0;
-const pBeranda=()=>{const T=prog?prog.target:6,n=prog?prog.n:0,mk=prog?prog.maks:3000,on=!!(prog&&prog.aktif),hr=prog&&prog.akhir?Math.max(1,Math.ceil((prog.akhir-Date.now())/86400000)):0,sd=prog&&prog.akhir?tglP(prog.akhir-1):"";
+const pBeranda=()=>{const T=prog?prog.target:6,n=prog?prog.n:0,mk=prog?prog.maks:(kat&&kat.discAK)||3000,on=!!(prog&&prog.aktif),hr=prog&&prog.akhir?Math.max(1,Math.ceil((prog.akhir-Date.now())/86400000)):0,sd=prog&&prog.akhir?tglP(prog.akhir-1):"";
  const t2=on?`Aktif · hemat ongkir ${rb(mk)}`:n?`${n}/${T} pesanan · ${T-n}x lagi hemat ${rb(mk)}`:`Pesan ${T}x dalam 6 hari, hemat ongkir ${rb(mk)}`;
  const t3=hr?(on?`⏳ s.d. ${sd}`:`⏳ ${hr} hari lagi`):"";
  return `<div class="pk"><div class="pkA"><b>🎁 Disc AntarKang</b><small>${t2}</small></div><div class="pkB"><div class="pkS">${Array.from({length:T},(_,i)=>`<u class="${i<n?"on":""}"></u>`).join("")}</div>${t3?`<span class="pkW">${t3}</span>`:""}</div></div>`};
