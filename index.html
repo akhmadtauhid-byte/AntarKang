@@ -5,8 +5,7 @@
 <meta name="theme-color" content="#0a1a44">
 <title>AntarKang</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="preconnect" href="https://fdiseezsodpzcirmbogu.supabase.co/functions/v1/api" crossorigin>
 <style>
 :root{--bg:#eef2fb;--card:#fff;--tx:#0e1a38;--mu:#5a6788;--ln:#d9e0f1;--pr:#1c3f94;--ac:#d9b45a;--rd:#c62828;--g1:#08153d;--g2:#13306f;--g3:#2358c9;--grad:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);--emas:linear-gradient(135deg,#f3dc95,#d9b45a 55%,#b88a2c)}
 @media (prefers-color-scheme:dark){:root{--bg:#060c20;--card:#0e1a3a;--tx:#e9eefc;--mu:#9aa8cc;--ln:#22325e;--pr:#4f7cff;--g1:#050d29;--g2:#0e2459;--g3:#1d4cb8}}
@@ -668,8 +667,9 @@ document.addEventListener("input",e=>{const t=e.target;if(t&&["hgb","wk","tbe"].
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e.preventDefault();cariAlamat()}});
 
 /* ---------- peta ---------- */
-function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
- if(!window.L){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}
+let lfP=null;function muatLeaflet(){if(window.L)return Promise.resolve();return lfP||(lfP=new Promise((ok,gagal)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=ok;j.onerror=()=>{lfP=null;gagal(new Error("gagal"))};document.head.appendChild(j)}))}
+async function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
+ if(!window.L){try{await muatLeaflet()}catch(e){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}}
  const dw=data.warung;const t=petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
  if(!peta){peta=L.map("peta").setView(t,16);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(peta)}else peta.setView(t,Math.max(peta.getZoom(),16));
  setTimeout(()=>peta.invalidateSize(),50)}
@@ -907,6 +907,7 @@ let cartW="";
 (async()=>{draw();
  try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw()}
  catch(e){if(!kat)$("app").innerHTML=`<div class="c">Tidak bisa terhubung. Periksa API_URL dan internet.<br><small>${esc(e.message)}</small></div>`}
+ setTimeout(()=>muatLeaflet().catch(()=>{}),2500);
  setInterval(()=>{if(document.visibilityState=="visible"||(sesi.kurir&&sesi.kurir.siap))segar()},15000)})();
 </script>
 </body>
