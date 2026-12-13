@@ -143,6 +143,11 @@ button.p,.bar,.seg button.on{background:var(--pr);box-shadow:none;border:0}
 .tb{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);padding:10px 12px;margin:6px 12px;background:var(--card)}.tb .th{width:40px;height:40px;font-size:22px;border-radius:10px}.tb .km small{display:block;font-size:12px}
 .wc{display:block;width:calc(100% - 24px);margin:0 12px 14px;padding:0;text-align:left;background:var(--card);border:0;border-radius:16px;overflow:hidden}
 .wc.tutup{opacity:.6}
+.pk{position:relative;display:block;margin:8px 14px 4px;padding:9px 40px 9px 12px;color:#fff;background:linear-gradient(135deg,#0b6b45,#1fae6e);border-radius:12px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pk:after{content:"";position:absolute;top:0;right:0;width:28px;height:28px;background:linear-gradient(225deg,transparent 50%,#064a2f 50%,#0d8a58 100%);border-bottom-left-radius:8px;box-shadow:-2px 2px 4px rgba(0,0,0,.25)}
+.pk b{display:block;font-size:13px}.pk small{display:block;font-size:11.5px;color:#fff;opacity:.95;margin-top:1px}
+.pk .sg{display:flex;gap:3px;margin:6px 0 3px}.pk .sg u{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.28);text-decoration:none}.pk .sg u.on{background:#ffd75e}
+.pk .wk{font-size:11px;font-weight:700;color:#ffe9a6}
 .vh{margin:10px 14px 4px;font-weight:700;font-size:14px}.vr{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vr::-webkit-scrollbar{display:none}
 .vt{flex:none;position:relative;display:flex;align-items:stretch;gap:0;width:244px;padding:0;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(8,21,61,.08);font-weight:400}
 .vt i{flex:none;width:44px;display:grid;place-items:center;background:var(--grad);font-style:normal;font-size:20px}
@@ -319,7 +324,7 @@ async function muat(aksi,tambahan){
  if(p=="kurir"){s.siap=hasil.siap;taruh("ak-sesi",sesi);hasil.siap?mulaiGPS():stopGPS()}
 }
 async function segar(){if(sibuk||!kat&&tab!="Beranda")return;sibuk=true;
- try{if(tab=="Beranda"){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}}else{if((tab=="Warung"||tab=="Kurir")&&!sesi[peran()]&&Date.now()-katT>60000)await muatKat();await muat()}
+ try{if(tab=="Beranda"){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}await muatProg()}else{if((tab=="Warung"||tab=="Kurir")&&!sesi[peran()]&&Date.now()-katT>60000)await muatKat();await muat()}
   if(tab!="Kurir"&&sesi.kurir&&sesi.kurir.siap&&pos)await api("lihat",{peran:"kurir",id:sesi.kurir.id,pin:sesi.kurir.pin,...posisiKirim()});
   if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
  catch(e){say(e.message)}sibuk=false}
@@ -391,6 +396,13 @@ function ringkasanG(){const row=(a,b)=>`<div class="r"><span>${a}</span><span>${
 let vok=null;
 const rb=n=>n%1000?rp(n):"Rp"+n/1000+"rb";
 const vKartu=(v,aksi,lbl,off)=>`<button class="vt${off?" off":""}" data-a="${aksi}" data-i="${esc(v.kode)}"><i>${v.tipe=="ongkir"?"🛵":"🎟️"}</i><div><b>${v.tipe=="ongkir"?"Gratis ongkir":"Hemat "+rb(v.nilai)}</b><small>${v.tipe=="ongkir"?"Maks. "+rb(v.nilai)+" · ":""}${v.minb?"Min. belanja "+rb(v.minb):"Tanpa min. belanja"}</small><small><em>${esc(v.kode)}</em> · s.d. ${tgl(v.akhir-1)}</small></div><u>${lbl}</u></button>`;
+let prog=null,progT=0,progWa="";
+async function muatProg(){const w=String(form.wa||"").replace(/\D/g,"");if(w.length<10){prog=null;progWa="";return}if(w==progWa&&Date.now()-progT<60000)return;try{prog=await api("progresPromo",{wa:w});progWa=w;progT=Date.now()}catch(e){}}
+const potL=()=>prog&&prog.aktif&&cek&&cek.ongkir!==undefined?Math.min(cek.ongkir,prog.maks):0;
+const pBeranda=()=>{const T=prog?prog.target:6,n=prog?prog.n:0,mk=prog?prog.maks:3000,on=!!(prog&&prog.aktif),hr=prog&&prog.akhir?Math.max(1,Math.ceil((prog.akhir-Date.now())/86400000)):0,sd=prog&&prog.akhir?tglP(prog.akhir-1):"";
+ const t1=on?"Diskon langganan aktif":"Diskon langganan",t2=on?`Potongan ongkir ${rb(mk)} di pesananmu berikutnya`:n?`${n}/${T} pesanan · ${T-n}x lagi, potongan ongkir ${rb(mk)}`:`Pesan ${T}x dalam 6 hari, potongan ongkir ${rb(mk)}`;
+ const t3=hr?(on?`Berlaku sampai ${sd} · ${hr} hari lagi`:`Selesaikan sebelum ${sd} · ${hr} hari lagi`):"";
+ return `<div class="pk"><b>🎁 ${t1}</b><small>${t2}</small><div class="sg">${Array.from({length:T},(_,i)=>`<u class="${i<n?"on":""}"></u>`).join("")}</div>${t3?`<span class="wk">⏳ ${t3}</span>`:""}</div>`};
 const vBeranda=()=>kat.voucher&&kat.voucher.length?`<div class="vh">Voucher untukmu</div><div class="vr">${kat.voucher.map(v=>vKartu(v,"vSalin","Salin")).join("")}</div>`:"";
 const vP=()=>vok&&cek&&cek.ongkir!==undefined?vok.potV:0;
 async function cekOngkir(){if(gab)return cekOngkirG();vok=null;const no=++cekNo;if(!cur||!titik){cek=null;return}
@@ -400,15 +412,15 @@ async function cekOngkir(){if(gab)return cekOngkirG();vok=null;const no=++cekNo;
 const items=()=>Object.entries(cart).filter(([,n])=>n>0);
 const subtotal=()=>(menuC[cur.id]||[]).reduce((t,m)=>t+(m.ada?(m.hargaAkhir??m.harga)*(cart[m.nama]||0):0),0);
 const jumlahItem=()=>items().reduce((t,[,n])=>t+n,0);
-const potWc=(s)=>!cek||cek.ongkir===undefined?0:cur.promoJenis=="gratis"?cek.ongkir:cur.promoJenis=="diskon"?Math.min(cur.promoNilai||0,s):0;
-function totalHtml(){const s=subtotal();return cek&&cek.ongkir!==undefined?rp(s+cek.ongkir+kat.fee+cur.parkir-potWc(s)-vP()):"-"}
+const potWc=(s)=>!cek||cek.ongkir===undefined?0:cur.promoJenis=="gratis"?cek.ongkir-potL():cur.promoJenis=="diskon"?Math.min(cur.promoNilai||0,s):0;
+function totalHtml(){const s=subtotal();return cek&&cek.ongkir!==undefined?rp(s+cek.ongkir+kat.fee+cur.parkir-potWc(s)-potL()-vP()):"-"}
 function tampilHitung(){if($("hitung"))$("hitung").innerHTML=gab?ringkasanG():ringkasan();if($("tb"))$("tb").textContent=gab?totalGHtml():totalHtml()}
 function ringkasan(){const s=subtotal(),row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
  if(!titik)return "<small>Pilih titik antar di peta untuk melihat ongkir.</small>";
  if(!cek||cek.memuat)return "<small>Menghitung ongkir...</small>";
  if(cek.galat)return `<b>${esc(cek.galat)}</b><br><button data-a="hitungUlang">Hitung ulang</button>`;
- return row("Makanan",rp(s))+row(`Ongkir (${koma(cek.km)} km)`,rp(cek.ongkir))+row("Biaya layanan",rp(kat.fee))+(cur.parkir?row("Parkir warung",rp(cur.parkir)):"")+(potWc(s)?row(cur.promoJenis=="gratis"?"Promo warung: gratis ongkir":"Promo warung: diskon","-"+rp(potWc(s))):"")+(vP()?row("Voucher "+esc(vok.kode),"-"+rp(vP())):"")+
- `<div class="r"><b>Total</b><b>${rp(s+cek.ongkir+kat.fee+cur.parkir-potWc(s)-vP())}</b></div><small>${rp(cek.dasar)} sampai ${cek.kmDasar} km${cek.lebih?` + ${cek.lebih} km x ${rp(cek.perKm)}`:""}. Jarak perkiraan, bukan rute jalan. Potongan promo ongkir (jika berhak) tampil setelah pesan.</small>`}
+ return row("Makanan",rp(s))+row(`Ongkir (${koma(cek.km)} km)`,rp(cek.ongkir))+row("Biaya layanan",rp(kat.fee))+(cur.parkir?row("Parkir warung",rp(cur.parkir)):"")+(potL()?row("Diskon langganan","-"+rp(potL())):"")+(potWc(s)?row(cur.promoJenis=="gratis"?"Promo warung: gratis ongkir":"Promo warung: diskon","-"+rp(potWc(s))):"")+(vP()?row("Voucher "+esc(vok.kode),"-"+rp(vP())):"")+
+ `<div class="r"><b>Total</b><b>${rp(s+cek.ongkir+kat.fee+cur.parkir-potWc(s)-potL()-vP())}</b></div><small>${rp(cek.dasar)} sampai ${cek.kmDasar} km${cek.lebih?` + ${cek.lebih} km x ${rp(cek.perKm)}`:""}. Jarak perkiraan, bukan rute jalan. Potongan promo ongkir (jika berhak) tampil setelah pesan.</small>`}
 
 /* ---------- tampilan umum ---------- */
 const btn=(a,id,t,p)=>`<button class="${p?"p":""}" data-a="${a}" data-i="${esc(id)}">${t}</button>`;
@@ -481,7 +493,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
  <input id="cari" class="cari" placeholder="Cari makanan atau warung" value="${esc(kata)}" aria-label="Cari makanan atau warung"></div>
  ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
  ${promo.length?`<div class="slide">${promo.map(w=>w.bannerMenu?bannerMenu(w):`<button class="ban ${w.bannerFoto||w.foto?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${w.bannerFoto||w.foto?`<img src="${esc(w.bannerFoto||w.foto)}" alt="">`:""}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(w.banner)}</b></div></button>`).join("")}</div>`:""}
- ${vBeranda()}
+ ${pBeranda()}${vBeranda()}
  <button class="c tb" data-a="titipBuka" style="border:0;text-align:left"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Kang belikan apa saja, bayar sesuai nota</small></span><span>›</span></button>
  <div class="chips">${[["semua","Semua"],["buka","Buka"],["promo","Promo"],["laris","🔥 Terlaris"],["rating","<span class=\"bt\">★</span> 4+"],["hemat","Ongkir hemat"],["dekat","Terdekat"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
  <div id="daftar">${daftarHTML()}</div>${barKeranjang()}`}
@@ -830,7 +842,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   else if(a=="vLepas"){vok=null}
   else if(a=="pesan"){
    if(!titik)throw new Error("Pilih titik antar di peta dulu.");if(!cek||cek.ongkir===undefined)throw new Error("Tunggu ongkir tampil.");
-   const r=await api("pesan",{w:cur.id,items:items().map(([nama,jumlah])=>({nama,jumlah})),...form,catatan:cats[cur.id]||"",bayar:form.bayar||"COD",lat:titik.lat,lng:titik.lng,ongkirLihat:cek.ongkir,voucher:vok?vok.kode:""});
+   progT=0;const r=await api("pesan",{w:cur.id,items:items().map(([nama,jumlah])=>({nama,jumlah})),...form,catatan:cats[cur.id]||"",bayar:form.bayar||"COD",lat:titik.lat,lng:titik.lng,ongkirLihat:cek.ongkir,voucher:vok?vok.kode:""});
    vok=null;saya=[...saya,r].slice(-10);taruh("ak-pesanan",saya);pushSinkron();cart={};carts={};cats={};gab=false;cekG=null;layar="home";tab="Pesanan";taruh("ak-tab",tab);await muat();say(form.bayar!="COD"?"Pesanan dibuat. Selesaikan pembayaran di tab Pesanan.":"Pesanan terkirim. Tunggu Kang ditemukan.")}
   else if(a=="pesanGabung"){
    if(!titik)throw new Error("Pilih titik antar di peta dulu.");if(!cekG||cekG.ongkir===undefined)throw new Error("Tunggu ongkir tampil.");
@@ -905,7 +917,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
 });
 let cartW="";
 (async()=>{draw();
- try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw()}
+ try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw();muatProg().then(()=>{if(prog)draw()})}
  catch(e){if(!kat)$("app").innerHTML=`<div class="c">Tidak bisa terhubung. Periksa API_URL dan internet.<br><small>${esc(e.message)}</small></div>`}
  setTimeout(()=>muatLeaflet().catch(()=>{}),2500);
  setInterval(()=>{if(document.visibilityState=="visible"||(sesi.kurir&&sesi.kurir.siap))segar()},15000)})();
