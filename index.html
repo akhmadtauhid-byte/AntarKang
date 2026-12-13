@@ -43,7 +43,7 @@ input,textarea{width:100%}small,.mu{color:var(--mu)}.pad{padding:12px}.f{display
 .steps{display:flex;gap:2px;margin:8px 0 2px}.steps div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.steps div:before{content:"";display:block;height:5px;border-radius:3px;background:var(--ln);margin-bottom:3px}.steps .on:before{background:var(--pr)}.steps .on{color:var(--tx);font-weight:600}
 #msg{position:fixed;left:12px;right:12px;bottom:130px;max-width:536px;margin:auto;background:var(--ac);color:#222;border-radius:10px;padding:10px 14px;display:none;z-index:30}
 #sheet{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}#sheet.on{display:flex}
-.pw{position:relative;flex:1;min-height:260px}#peta{position:absolute;inset:0}.kunci{position:absolute;left:10px;bottom:26px;z-index:600;padding:10px 14px;border-radius:12px;border:2px solid var(--pr);background:#fff;color:var(--pr);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25)}.kunci.on{background:var(--pr);color:#fff}.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:36px;pointer-events:none;z-index:500}
+.pw{position:relative;flex:1;min-height:260px}#peta{position:absolute;inset:0}.kunci{position:absolute;left:10px;bottom:26px;z-index:600;padding:10px 14px;border-radius:12px;border:2px solid var(--pr);background:#fff;color:var(--pr);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25)}.kunci.sat{left:auto;right:10px;bottom:26px}.kunci.sat.on{background:var(--pr);color:#fff}.kunci.on{background:var(--pr);color:#fff}.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:36px;pointer-events:none;z-index:500}
 #vw{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:25;color:#fff;padding:16px}#vw.on{display:flex}#vw img{max-width:100%;max-height:70vh;border-radius:12px}
 .fm{display:flex;gap:8px;align-items:center}.fm .th{position:relative;width:64px;height:64px}.fm .x{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:12px}
 .fm label.th{border:2px dashed var(--ln);color:var(--mu);cursor:pointer}
@@ -272,7 +272,7 @@ button:disabled,.chip[disabled]{opacity:.4}
 <div id="msg" role="status"></div>
 <div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b id="jdl">Geser peta ke titik antar</b></div>
 <div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:92px;overflow:auto"></div></div>
-<div class="pw"><div id="peta"></div><div class="pin">📍</div><button class="kunci" id="kunci" data-a="kunciPin">🔓 Kunci pin</button></div>
+<div class="pw"><div id="peta"></div><div class="pin">📍</div><button class="kunci" id="kunci" data-a="kunciPin">🔓 Kunci pin</button><button class="kunci sat" id="sat" data-a="satelit">🛰️ Satelit</button></div>
 <div class="pad g2"><button class="p" data-a="lokasiku">Lokasi saya (GPS)</button><button class="p" data-a="petaPakai">Pakai titik ini</button></div></div>
 <div id="vw" data-a="vTutup"></div>
 <script>
@@ -294,7 +294,7 @@ const koma=n=>String(n).replace(".",",");
 let tab=ambil("ak-tab","Beranda");if(!NAV.some(n=>n[0]==tab))tab="Beranda";
 let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas"},kat=ambil("ak-kat",null),katT=0,cur=null,menuC={},foto2C={},cart={},carts={},gab=false,cekG=null,
  sesi=ambil("ak-sesi",{}),saya=ambil("ak-pesanan",[]),form=ambil("ak-form",{nama:"",wa:"",alamat:"",bayar:"COD"}),titik=ambil("ak-titik",null),petaMode="antar",filter="semua",kata="",
- cek=null,cekNo=0,peta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
+ cek=null,cekNo=0,peta=null,lapPeta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
 const KAT={nasi:"Nasi & lauk",mie:"Mie & bakso",jajan:"Jajanan & camilan",minum:"Minuman",kue:"Kue & roti",lain:"Lainnya"};
 const katOpt=(v,kosong)=>`<option value="">${kosong}</option>`+Object.keys(KAT).map(k=>`<option value="${k}" ${k==v?"selected":""}>${esc(KAT[k])}</option>`).join("");
 const katPilih=(id,arr)=>{arr=arr||[];return `<div class="g2"><select id="k1_${id}" aria-label="Kategori utama">${katOpt(arr[0]||"","Kategori utama")}</select><select id="k2_${id}" aria-label="Kategori tambahan">${katOpt(arr[1]||"","Tambahan (opsional)")}</select></div>`};
@@ -695,8 +695,9 @@ let lfP=null;function muatLeaflet(){if(window.L)return Promise.resolve();return 
 async function bukaPeta(mode){petaMode=mode||"antar";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
  if(!window.L){try{await muatLeaflet()}catch(e){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}}
  const dw=data.warung;const t=petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
- if(!peta){peta=L.map("peta",{touchZoom:"center",scrollWheelZoom:"center",doubleClickZoom:"center"}).setView(t,16);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(peta)}else peta.setView(t,Math.max(peta.getZoom(),16));
- kunciPin(petaMode=="antar"&&!!titik&&ambil("ak-kunci",false));setTimeout(()=>peta.invalidateSize(),50)}
+ if(!peta){peta=L.map("peta",{touchZoom:"center",scrollWheelZoom:"center",doubleClickZoom:"center"}).setView(t,16);const E="https://server.arcgisonline.com/ArcGIS/rest/services/";lapPeta={osm:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}),sat:L.tileLayer(E+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18,attribution:"Imagery &copy; Esri"}),jln:L.tileLayer(E+"Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18}),tmp:L.tileLayer(E+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18})};aturLapPeta()}else peta.setView(t,Math.max(peta.getZoom(),16));
+ aturLapPeta();kunciPin(petaMode=="antar"&&!!titik&&ambil("ak-kunci",false));setTimeout(()=>peta.invalidateSize(),50)}
+function aturLapPeta(){if(!peta||!lapPeta)return;const s=ambil("ak-satelit",true);Object.values(lapPeta).forEach(l=>peta.hasLayer(l)&&peta.removeLayer(l));if(s){lapPeta.sat.addTo(peta);lapPeta.jln.addTo(peta);lapPeta.tmp.addTo(peta)}else lapPeta.osm.addTo(peta);const b=$("sat");if(b){b.classList.toggle("on",s);b.textContent=s?"🗺️ Peta biasa":"🛰️ Satelit"}}
 function kunciPin(on,simpan){if(simpan&&petaMode=="antar")taruh("ak-kunci",!!on);const b=$("kunci");if(!b)return;b.classList.toggle("on",on);b.textContent=on?"🔒 Pin terkunci (ketuk untuk buka)":"🔓 Kunci pin";b.dataset.kunci=on?"1":"";if(peta){if(on)peta.dragging.disable();else peta.dragging.enable()}}
 const jarakM=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 async function alamatDariTitik(lat,lng){try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=id&lat="+lat+"&lon="+lng),a=(await r.json()).address||{};
@@ -812,6 +813,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}
   if(petaMode=="beli"){tb.beli={lat:c.lat,lng:c.lng};taruh("ak-titip",tb);$("sheet").classList.remove("on");petaMode="antar";draw();return cekOngkirT()}
   setTitik(c.lat,c.lng);kunciPin(true,true);$("sheet").classList.remove("on");draw();return layar=="titip"?cekOngkirT():cekOngkir()}
+ if(a=="satelit"){taruh("ak-satelit",!ambil("ak-satelit",true));aturLapPeta();return}
  if(a=="kunciPin"){kunciPin(!b.dataset.kunci,true);return}
  if(a=="lokasiku"){if(!navigator.geolocation)return say("HP ini tidak mendukung GPS.");say("Mencari lokasi...");
   return navigator.geolocation.getCurrentPosition(p=>{if(petaMode=="antar")setTitik(p.coords.latitude,p.coords.longitude,p.coords.accuracy);if(peta){peta.setView([p.coords.latitude,p.coords.longitude],17);kunciPin(true,true)}say("Pin terkunci di lokasi Anda. Ketuk Pakai titik ini, atau buka kunci untuk menggeser.")},()=>say("Lokasi tidak terbaca. Izinkan lokasi atau geser peta."),{enableHighAccuracy:true,timeout:20000})}
