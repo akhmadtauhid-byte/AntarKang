@@ -516,7 +516,7 @@ function warungHTML(){const w=cur,m=menuC[w.id],n=jumlahItem();
  ${!m?`<div class="c mu">Memuat menu...</div>`:m.length?m.map((x,i)=>`<div class="mrow ${x.ada?"":"habis"}">${thumb(x.f1,"🍽️",x.f1?"foto":"",i)}<div class="km"><b>${esc(x.nama)}${(w.laris||[]).includes(x.nama)?` <span class="pl lr">🔥 Terlaris</span>`:""}</b><small>${x.diskon?`<b style="color:var(--pr)">${rp(x.hargaAkhir)}</b> <s>${rp(x.harga)}</s> <span class="pl em">-${x.diskon}%</span>`:rp(x.harga)}${x.n2?" · 2 foto":""}</small></div>
   ${!x.ada?'<span class="tag gray">Habis</span>':!w.buka?"":cart[x.nama]?`<div class="q">${btn("min",i,"−")}<b>${cart[x.nama]}</b>${btn("plus",i,"+",1)}</div>`:btn("plus",i,"+ Tambah",1)}</div>`).join(""):`<div class="c mu">Belum ada menu.</div>`}
  ${barKeranjang()}`}
-function bayarPilih(){const b=kat&&kat.bayar||{};const op=[["COD","Tunai (COD)",1],["DANA","Dana",!!b.dana],["TRANSFER","Transfer bank",!!b.bank]];
+function bayarPilih(){const b=kat&&kat.bayar||{};const op=[["COD","Tunai (COD)",1],["DANA","Dana",!!b.dana&&b.pelanggan!==false],["TRANSFER","Transfer bank",!!b.bank&&b.pelanggan!==false]];
  if(!op.some(x=>x[0]==form.bayar&&x[2]))form.bayar="COD";
  const kosong=op.filter(x=>!x[2]).map(x=>x[1]);
  return `<div><small>Cara bayar</small><div class="chips" style="padding:4px 0">${op.map(([k,l,ada])=>`<button class="chip ${form.bayar==k?"on":""}" ${ada?"":"disabled style=\"opacity:.45\""} data-a="bayarCara" data-i="${k}">${l}</button>`).join("")}</div>${kosong.length?`<small>${kosong.join(" dan ")} belum tersedia.</small>`:""}</div>`}
@@ -637,7 +637,7 @@ function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `
  <div class="c f"><b>Rapikan data lama</b>${btn("rapikanData","","Rapikan sekarang")}</div>`;
  if(s=="Pendaftaran")return head+pendaftaranHTML(d);
  if(s=="Akun")return head+`<div class="c f"><b>Ganti PIN Admin</b><input id="pa1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="PIN baru" aria-label="PIN baru"><input id="pa2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Ulangi PIN baru" aria-label="Ulangi PIN baru">${btn("aturPinAdmin","","Simpan PIN",1)}</div>${keluar()}`;
- if(s=="Bayar"){const b=d.bayar||{};return head+`<div class="c f"><b>Rekening penerima pembayaran</b>
+ if(s=="Bayar"){const b=d.bayar||{};return head+`<div class="c f"><b>Rekening penerima pembayaran</b><small>Dipakai untuk menerima biaya promosi warung. Pelanggan membayar tunai atau Dana langsung ke kurir (COD).</small><b>Pembayaran non-tunai pelanggan</b><select id="bpl" aria-label="Pembayaran non-tunai pelanggan"><option value="0" ${b.pelanggan===false?"selected":""}>Mati: pelanggan hanya COD</option><option value="1" ${b.pelanggan===false?"":"selected"}>Hidup: pelanggan boleh bayar Dana/Transfer ke AntarKang</option></select>
  <b>Dana</b><input id="bdn" inputmode="numeric" placeholder="Nomor Dana" value="${esc(b.danaNo||"")}" aria-label="Nomor Dana"><input id="bdm" maxlength="40" placeholder="Nama pemilik Dana" value="${esc(b.danaNama||"")}" aria-label="Nama pemilik Dana">
  <b>Transfer bank</b><input id="bbk" maxlength="20" placeholder="Nama bank (BRI, BCA, ...)" value="${esc(b.bank||"")}" aria-label="Nama bank"><input id="brk" inputmode="numeric" placeholder="Nomor rekening" value="${esc(b.rek||"")}" aria-label="Nomor rekening"><input id="bat" maxlength="40" placeholder="Atas nama" value="${esc(b.atas||"")}" aria-label="Atas nama">
  ${btn("aturBayar","","Simpan",1)}</div>`}
@@ -910,7 +910,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   else if(a=="rapikanData"){await muat(a);katT=0;menuC={};say(data.admin.dirapikan?data.admin.dirapikan+" nama dirapikan.":"Semua nama sudah seragam.")}
   else if(a=="aturPinAdmin"){const p1=$("pa1").value.trim(),p2=$("pa2").value.trim();if(!/^[0-9]{4,8}$/.test(p1)){b.disabled=false;return say("PIN harus 4 sampai 8 angka.")}if(p1!==p2){b.disabled=false;return say("Kedua PIN tidak sama.")}await muat(a,{pinBaru:p1});sesi.admin.pin=p1;taruh("ak-sesi",sesi);sub.Admin="Ringkas";say("PIN admin diganti. Gunakan PIN baru saat masuk berikutnya.");draw()}
   else if(a=="salinNo"){try{await navigator.clipboard.writeText(i);say("Nomor disalin.")}catch(e){say("Salin manual: "+i)}}
-  else if(a=="aturBayar"){await muat(a,{danaNo:$("bdn").value,danaNama:$("bdm").value,bank:$("bbk").value,rek:$("brk").value,atas:$("bat").value});katT=0;say("Data pembayaran disimpan.")}
+  else if(a=="aturBayar"){await muat(a,{pelanggan:$("bpl").value,danaNo:$("bdn").value,danaNama:$("bdm").value,bank:$("bbk").value,rek:$("brk").value,atas:$("bat").value});katT=0;say("Data pembayaran disimpan.")}
   else if(a=="lunas"){await muat(a,{order:i});say("Pembayaran dikonfirmasi. Pesanan diteruskan ke warung.")}
   else if(a=="aturDana"){await muat(a,{danaNo:$("kdn").value,danaNama:$("kdm").value});say("Nomor Dana disimpan.")}
   else if(a=="bintang"){const st=nl[i]||(nl[i]={W:0,K:0,c:""});if($("kom"+i))st.c=$("kom"+i).value;st[b.dataset.j]=+b.dataset.n;draw();return}
