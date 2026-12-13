@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="79">
+<meta name="ak-ver" content="80">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -320,9 +320,11 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 /* v78 header ringkas + banner utuh */
 .top{padding:6px 12px 6px}.top .lk{padding:0 0 4px;gap:6px}.top .lk b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 90px)}.top .lk small{font-size:10px}.top .lk span{font-size:14px}
 .top .cari{padding:7px 12px;font-size:13px;margin:0;width:100%;border-radius:12px;height:auto}
-.slide.wd .ban{height:auto;display:flex;flex-direction:column;background:#0a1a44;flex:0 0 auto;width:fit-content;min-width:200px;max-width:86%;border-radius:14px}
-.slide.wd .ban img{position:static;display:block;width:auto;max-width:100%;height:auto;max-height:124px;object-fit:contain;background:#0a1a44;filter:none}.slide.wd .ban video{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:124px;object-fit:contain;background:#0a1a44}
-.slide.wd .ban div{position:static;background:none;padding:4px 10px 6px;color:#fff}.slide.wd .ban b{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slide.wd .ban small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.slide.wd .ban{height:auto;display:flex;flex-direction:column;background:#0a1a44;flex:0 0 88%;max-width:440px;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 4px 14px #08153d40}
+.slide.wd .ban::before{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:2.25/1;background:var(--bg) center/cover;filter:blur(16px) brightness(.62) saturate(1.2);transform:scale(1.25)}
+.slide.wd .ban img{position:relative;z-index:1;display:block;width:100%;aspect-ratio:2.25/1;height:auto;max-height:none;object-fit:contain;background:none;filter:none}
+.slide.wd .ban video{position:relative;z-index:1;display:block;width:100%;aspect-ratio:2.25/1;height:auto;object-fit:cover}
+.slide.wd .ban div{position:relative;z-index:1;background:none;padding:6px 12px 8px;color:#fff;display:block}.slide.wd .ban b{font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slide.wd .ban small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .slide.wd .ban.nofoto{min-height:70px;justify-content:center}
 </style>
 </head>
@@ -588,7 +590,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
  <input id="cari" class="cari" placeholder="Cari makanan atau warung" value="${esc(kata)}" aria-label="Cari makanan atau warung"></div>
  <div class="mode"><button class="on" data-a="kembali"><i>🍔</i><span><b>AntarFood</b><small>Makanan &amp; barang</small></span></button><button data-a="carBuka"><i>🚗</i><span><b>AntarCar</b><small>${carD.some(x=>carAktifS(x))?"Perjalanan berjalan ›":"Antar penumpang"}</small></span></button></div>
  ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
- ${wide.length?`<div class="slide wd">${wide.map(({w,p})=>`<button class="ban ${p.foto||w.foto||VID[p.id]?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}">${vm(p.id)||(p.foto||w.foto?`<img src="${esc(p.foto||w.foto)}" alt="">`:"")}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(p.teks)}</b></div></button>`).join("")}</div>`:""}
+ ${wide.length?`<div class="slide wd">${wide.map(({w,p})=>`<button class="ban ${p.foto||w.foto||VID[p.id]?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}" ${!VID[p.id]&&(p.foto||w.foto)?`style="--bg:url('${esc(p.foto||w.foto)}')"`:""}>${vm(p.id)||(p.foto||w.foto?`<img src="${esc(p.foto||w.foto)}" alt="">`:"")}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(p.teks)}</b></div></button>`).join("")}</div>`:""}
  ${deals.length?`<div class="sj">🔥 Promo menu <small>${deals.length}</small></div><div class="slide sqr">${deals.map(({w,p})=>kartuMenu(w,p)).join("")}</div>`:""}
  ${pBeranda()}${vBeranda()}
  <button class="c tb" data-a="titipBuka" style="border:0;text-align:left"><span class="th">🛍️</span><span class="km"><b>Titip Beli</b><small>Kang belikan apa saja, bayar sesuai nota</small></span><span>›</span></button>
