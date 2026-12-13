@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="77">
+<meta name="ak-ver" content="78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -317,6 +317,13 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 /* v73 AntarCar */
 .mode{display:flex;gap:8px;margin:8px 12px 2px}.mode button{flex:1;text-align:left;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;line-height:1.15;border:2px solid #d6dbea;background:#fff;color:var(--tx,#111)}.mode button i{display:block;font-style:normal;font-size:22px;line-height:1}.mode button b{display:block;font-size:14px}.mode button span{display:block}.mode button small{opacity:.75;font-size:11px}.mode button.on small{color:#fff;opacity:.9}.mode button.on{background:var(--grad);color:#fff;border-color:transparent}.mode button:not(.on){border-color:var(--ac,#d9a21b)}
 .cs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cs button{padding:8px 12px}.star button{font-size:22px;background:none;border:0;padding:2px 6px;color:#d9a21b}.chatc{background:#f4f6fb;border-radius:10px;padding:8px;max-height:200px;overflow:auto;margin:6px 0}.chatc div{margin:3px 0}.chatc .me{text-align:right}.chatc span{display:inline-block;padding:5px 9px;border-radius:12px;background:#fff}.chatc .me span{background:#dbe6ff}.sosx{background:#fde2e0;border:2px solid #d9412e}
+/* v78 header ringkas + banner utuh */
+.top{padding:6px 12px 6px}.top .lk{padding:0 0 4px;gap:6px}.top .lk b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 90px)}.top .lk small{font-size:10px}.top .lk span{font-size:14px}
+.top .cari{padding:7px 12px;font-size:13px;margin:0;width:100%;border-radius:12px;height:auto}
+.slide.wd .ban{height:auto;display:flex;flex-direction:column;background:#0a1a44;flex-basis:88%}
+.slide.wd .ban img{position:static;display:block;width:100%;height:auto;max-height:190px;object-fit:contain;background:#0a1a44;filter:none}.slide.wd .ban video{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:190px;object-fit:contain;background:#0a1a44}
+.slide.wd .ban div{position:static;background:none;padding:5px 12px 8px;color:#fff}.slide.wd .ban b{font-size:14px;line-height:1.25}.slide.wd .ban small{font-size:11px}
+.slide.wd .ban.nofoto{min-height:70px;justify-content:center}
 </style>
 </head>
 <body>
@@ -577,7 +584,7 @@ function menuHasil(q){if(!q||!kat)return "";const r=[];kat.warung.forEach(w=>(w.
 
 function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">AntarKang</b></div><div class="c mu">Memuat warung...</div>`;
  const pAll=kat.warung.filter(w=>w.buka).flatMap(w=>(w.promos||[]).map(p=>({w,p}))),wide=pAll.filter(x=>x.p.posisi!="tengah"&&!x.p.menu),deals=pAll.filter(x=>x.p.posisi!="tengah"&&x.p.menu);
- return `<div class="top brand"><div style="font-weight:800;font-size:18px;margin-bottom:6px">AntarKang</div><button class="lk" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></button>
+ return `<div class="top brand"><div style="font-weight:800;font-size:15px;margin-bottom:2px">AntarKang</div><button class="lk" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></button>
  <input id="cari" class="cari" placeholder="Cari makanan atau warung" value="${esc(kata)}" aria-label="Cari makanan atau warung"></div>
  <div class="mode"><button class="on" data-a="kembali"><i>🍔</i><span><b>AntarFood</b><small>Makanan &amp; barang</small></span></button><button data-a="carBuka"><i>🚗</i><span><b>AntarCar</b><small>${carD.some(x=>carAktifS(x))?"Perjalanan berjalan ›":"Antar penumpang"}</small></span></button></div>
  ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k)));return pk.length?`<div class="kg ${pk.length<5?"s1":""}"><button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}</div>`:""})()}
