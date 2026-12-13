@@ -724,22 +724,22 @@ document.addEventListener("input",e=>{const t=e.target;
 
 
 /* ---------- rekap kurir ---------- */
-let rek={},rekH=7,rekK="";
+let rek={},rekH=7,rekK="",rekD="",rekS="";
 const hm=t=>new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});
 const tglP=t=>new Date(t).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Jakarta"});
 let rekSibuk=false;
-async function muatRekap(){const p=peran(),s=sesi[p];if(!s||rekSibuk)return;rekSibuk=true;try{rek[p]=await api("rekap",{peran:p,id:s.id,pin:s.pin,hari:rekH,kurir:p=="kurir"?s.id:rekK});draw(true)}catch(e){say(e.message)}rekSibuk=false}
+async function muatRekap(){const p=peran(),s=sesi[p];if(!s||rekSibuk)return;rekSibuk=true;try{rek[p]=await api("rekap",{peran:p,id:s.id,pin:s.pin,hari:rekH,dari:rekD,sampai:rekS,kurir:p=="kurir"?s.id:rekK});draw(true)}catch(e){say(e.message)}rekSibuk=false}
 function rekapHTML(p){const d=rek[p];if(!d){muatRekap();return `<div class="c mu">Memuat rekap...</div>`}
- const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${rekH==n?"on":""}" data-a="rekapHari" data-i="${n}">${l}</button>`).join("")}</div>`;
- const ring=(t)=>`<div class="c">Order selesai: <b>${t.order}</b> · Jarak: <b>${t.km} km</b><br>Ongkir: <b>${rp(t.ongkir)}</b> · Parkir: <b>${rp(t.parkir)}</b><br>Upah kurir: <b>${rp(t.upah)}</b></div>
+ const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${rekH==n&&!rekD?"on":""}" data-a="rekapHari" data-i="${n}">${l}</button>`).join("")}</div><div class="c f"><b>Pilih tanggal</b><div class="r"><input type="date" id="rkd" value="${esc(rekD)}" aria-label="Dari tanggal"><input type="date" id="rks" value="${esc(rekS)}" aria-label="Sampai tanggal"></div>${btn("rekapTgl","","Tampilkan rekap",1)}${rekD?`<small>Periode: ${esc(rekD)} s.d. ${esc(rekS)}</small>`:""}</div>`;
+ const ring=(t)=>`<div class="c">Order selesai: <b>${t.order}</b> · Jarak: <b>${t.km} km</b><br>Ongkir: <b>${rp(t.ongkir)}</b> · Parkir: <b>${rp(t.parkir)}</b><br>Upah kurir: <b>${rp(t.upah)}</b><br>Rating: <b>${t.nRating?"⭐ "+t.rating+" ("+t.nRating+" penilaian)":"belum ada penilaian"}</b>${t.bonus?`<br><b>🎁 Layak bonus ${rp(t.bonus)}</b>`:""}</div>
  <div class="c"><b>Pembayaran pelanggan</b><br>COD: <b>${t.cod}</b> order · ${rp(t.codRp)}<br>Dana: <b>${t.dana}</b> order · ${rp(t.danaRp)}<br>Transfer: <b>${t.trf}</b> order · ${rp(t.trfRp)}</div>
  <div class="c"><b>Penyelesaian uang</b><br>Setor ke AntarKang (dari COD): <b>${rp(t.setor)}</b><br>Diganti AntarKang: <b>${rp(t.ganti)}</b><br>${t.net>=0?`<b>AntarKang membayar kurir ${rp(t.net)}</b>`:`<b>Kurir menyetor ke AntarKang ${rp(-t.net)}</b>`}<br></div>`;
  const rinci=(r)=>{if(!r.length)return `<div class="c mu">Belum ada order selesai pada periode ini.</div>`;let tg="",out="";
   r.forEach(o=>{const g=tglP(o.t);if(g!=tg){tg=g;const sub=r.filter(x=>tglP(x.t)==g);out+=`<div class="pad"><b>${g}</b> <small>· ${sub.length} order · ${rp(sub.reduce((a,x)=>a+x.upah,0))}</small></div>`}
-   out+=`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><small>${hm(o.t)}</small></div><small>${esc(o.alamat||"")}</small><div class="r"><small>${CARA[o.bayar||"COD"]} · ${o.km} km · Ongkir ${rp(o.ongkir)}${o.parkir?" · Parkir "+rp(o.parkir):""}${o.potongan?" · Promo -"+rp(o.potongan):""}<br>${o.bayar&&o.bayar!="COD"?"Diganti AntarKang "+rp(o.ganti):o.setor<0?"Diganti AntarKang "+rp(-o.setor)+" (selisih promo)":"Setor "+rp(o.setor)}</small><span>Upah <b>${rp(o.upah)}</b></span></div></div>`});return out};
+   out+=`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><small>${hm(o.t)}</small></div><small>${esc(o.alamat||"")}</small><div class="r"><small>${CARA[o.bayar||"COD"]} · ${o.km} km · Ongkir ${rp(o.ongkir)}${o.parkir?" · Parkir "+rp(o.parkir):""}${o.potongan?" · Promo -"+rp(o.potongan):""}<br>${o.bayar&&o.bayar!="COD"?"Diganti AntarKang "+rp(o.ganti):o.setor<0?"Diganti AntarKang "+rp(-o.setor)+" (selisih promo)":"Setor "+rp(o.setor)}</small><span>Upah <b>${rp(o.upah)}</b></span></div>${o.rate||o.foto?`<div class="r"><small>${o.rate?"⭐ "+o.rate:"Belum dinilai"}</small>${o.foto?`<a href="${esc(o.foto)}" target="_blank" rel="noopener"><img src="${esc(o.foto)}" alt="Foto bukti antar" style="width:48px;height:48px;object-fit:cover;border-radius:8px"></a>`:""}</div>`:""}</div>`});return out};
  if(p=="kurir")return chips+ring(d.total)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[]);
  if(rekK){const k=d.kurir.find(x=>x.id==rekK)||{nama:rekK,order:0,ongkir:0,parkir:0,upah:0,km:0};return chips+`<div class="pad f"><b>${esc(k.nama)}</b>${btn("rekapTutup","","← Semua kurir")}</div>`+ring(k)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[])}
- return chips+`<div class="pad"><b>Total semua kurir</b></div>`+ring(d.total)+`<div class="pad"><b>Per kurir</b></div>`+d.kurir.map(k=>`<button class="c" style="width:100%;text-align:left" data-a="rekapKurir" data-i="${esc(k.id)}"><div class="r"><b>${esc(k.nama)}</b><span>Upah <b>${rp(k.upah)}</b></span></div><small>${k.order} order · ${k.km} km · Ongkir ${rp(k.ongkir)}${k.parkir?" · Parkir "+rp(k.parkir):""}</small></button>`).join("")}
+ return chips+`<div class="pad"><b>Total semua kurir</b></div>`+ring(d.total)+`<div class="pad"><b>Per kurir</b></div>`+d.kurir.map(k=>`<button class="c" style="width:100%;text-align:left" data-a="rekapKurir" data-i="${esc(k.id)}"><div class="r"><b>${esc(k.nama)}</b><span>Upah <b>${rp(k.upah)}</b></span></div><small>${k.order} kiriman · ${k.km} km · ${k.nRating?"⭐ "+k.rating+" ("+k.nRating+")":"belum dinilai"}${k.bonus?" · 🎁 bonus "+rp(k.bonus):""}</small></button>`).join("")+`<div class="c f"><b>Aturan bonus kurir</b><small>Kurir layak bonus bila jumlah kiriman pada periode terpilih mencapai target dan rating rata-rata memenuhi minimal. Isi target 0 untuk mematikan.</small><input id="bkt" inputmode="numeric" value="${(d.bonus||{}).target||0}" aria-label="Target jumlah kiriman"><input id="bkr" inputmode="decimal" value="${(d.bonus||{}).minR||0}" aria-label="Rating minimal (0 sampai 5)"><input id="bkn" inputmode="numeric" value="${(d.bonus||{}).nilai||0}" aria-label="Nilai bonus (Rp)">${btn("aturBonus","","Simpan aturan bonus",1)}<small>Urutan isian: target kiriman, rating minimal, nilai bonus (Rp).</small></div>`}
 
 /* ---------- alarm pesanan ---------- */
 let sua=null,alarmOn=ambil("ak-alarm",true),diam="",ringKey="",judulAsli=document.title,sudahOke=ambil("ak-oke",[]),pantauA=false,kedip=0;
@@ -824,8 +824,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="lagiW"){tampil+=20;$("daftar").innerHTML=daftarHTML();return}
  if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=20;return draw()}
  if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}draw();return i=="Rekap"?undefined:segar()}
- if(a=="rekapHari"){rekH=+i;rek[peran()]=null;draw();return muatRekap()}
- if(a=="rekapKurir"){rekK=i;rek[peran()]=null;draw();return muatRekap()}
+ if(a=="rekapHari"){rekH=+i;rekD="";rekS="";rek[peran()]=null;draw();return muatRekap()}
+ if(a=="rekapTgl"){const d1=$("rkd").value,d2=$("rks").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}rekD=d1;rekS=d2;rek[peran()]=null;draw();return muatRekap()}
+  if(a=="aturBonus"){await muat(a,{target:$("bkt").value.replace(/\D/g,"")||"0",minR:$("bkr").value.replace(",","."),nilai:$("bkn").value.replace(/\D/g,"")||"0"});rek[peran()]=null;draw();muatRekap();return say("Aturan bonus disimpan.")}
+  if(a=="rekapKurir"){rekK=i;rek[peran()]=null;draw();return muatRekap()}
  if(a=="rekapTutup"){rekK="";rek[peran()]=null;draw();return muatRekap()}
  if(a=="buka"){const w=kat.warung.find(x=>x.id==i);if(!w)return;cartW=w.id;cart=carts[w.id]=carts[w.id]||{};cur=w;layar="warung";cek=null;draw();window.scrollTo(0,0);if(!menuC[w.id])await muatMenu(w.id);draw();return}
  if(a=="kembali"){layar="home";draw();return}
