@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="93">
+<meta name="ak-ver" content="94">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1011,7 +1011,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   if(petaMode=="carJ"||petaMode=="carT"){const q={lat:c.lat,lng:c.lng};if(petaMode=="carT"&&mc.jl&&jarakM(mc.jl,q)<40){say("Tujuan masih sama dengan titik jemput. Geser peta ke tempat tujuan.");return}const jm=petaMode=="carJ",kk=jm?"jk":"tk";if(jm)mc.jl=q;else mc.tj=q;if(!mc[kk]||mc[kk]===mc[kk+"A"]){mc[kk]="";mc[kk+"A"]="";isiAlamatCar(kk,q)}taruh("ak-mc",{...mc,tr:null});$("sheet").classList.remove("on");petaMode="antar";draw();return cekCar()}
   if(petaMode=="toko"){tokoE.lat=c.lat;tokoE.lng=c.lng;$("sheet").classList.remove("on");petaMode="antar";draw();return}
   if(petaMode=="beli"){tb.kang=false;tb.beli={lat:c.lat,lng:c.lng};const ts=($("alm")?$("alm").value:"").replace(/[<>]/g,"").trim().slice(0,100);if(ts&&!tb.toko)tb.toko=ts;taruh("ak-titip",tb);$("sheet").classList.remove("on");petaMode="antar";draw();return cekOngkirT()}
-  setTitik(c.lat,c.lng);kunciPin(true,true);$("sheet").classList.remove("on");draw();return layar=="titip"?cekOngkirT():cekOngkir()}
+  const ta=($("alm")?$("alm").value:"").replace(/[<>]/g,"").trim().slice(0,120);setTitik(c.lat,c.lng);if(ta.length>=5){form.alamat=ta;form.alamatOto=false;taruh("ak-form",form)}kunciPin(true,true);$("sheet").classList.remove("on");draw();return layar=="titip"?cekOngkirT():cekOngkir()}
  if(a=="satelit"){taruh("ak-satelit",!ambil("ak-satelit",true));aturLapPeta();return}
  if(a=="kunciPin"){kunciPin(!b.dataset.kunci,true);return}
  if(a=="lokasiku"){if(!navigator.geolocation)return say("HP ini tidak mendukung GPS.");say("Mencari lokasi...");
