@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="105">
+<meta name="ak-ver" content="106">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -398,6 +398,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 const API_URL="https://fdiseezsodpzcirmbogu.supabase.co/functions/v1/api";
 const VAPID_PUB="BL42aJ4EFsEwMaDw3zQYytFrR4cnvt1bBdsfTzjU8_dEM3s2e7x5WyfYNmiItXCjzD0b8h5lkqT4UxaTp4f5UFk";
 const ST={bayar:"Menunggu pembayaran",baru:"Menunggu warung",cari:"Mencari Kang",masak:"Dimasak",diambil:"Diambil Kang",diantar:"Diantar",selesai:"Selesai",batal:"Dibatalkan"};
+function stO(o){return o.status=="masak"?(o.kirim?"Dijemput":o.titip?"Dibelikan":ST.masak):ST[o.status]}
 const LANGKAH=[["baru","Warung"],["cari","Cari Kang"],["masak","Masak"],["diantar","Antar"],["selesai","Selesai"]],IDX={bayar:-1,baru:0,cari:1,masak:2,diambil:3,diantar:3,selesai:4};
 const langkahO=o=>{const L=o.kirim?[["cari","Cari Kang"],["masak","Jemput"],["diantar","Antar"],["selesai","Selesai"]]:o.titip?[["cari","Cari Kang"],["masak","Beli"],["diantar","Antar"],["selesai","Selesai"]]:o.antar=="WARUNG"?[["baru","Warung"],["masak","Masak"],["diantar","Antar"],["selesai","Selesai"]]:LANGKAH,st=o.status=="diambil"?"diantar":o.status;return[L,L.findIndex(x=>x[0]==st)]};
 const NAV=[["Beranda","🏠"],["Promo","🏷️"],["Pesanan","🧾"],["Saya","👤"],["Kurir","🛵"],["Driver","🚗"],["Warung","🏪"],["Admin","⚙️"]];
@@ -618,7 +619,7 @@ function chatGambar(turun){const el=$("cls");if(!el)return;const dekat=el.scroll
 function chatTandai(){if(!cht.g||!cht.last)return;const m=ambil("ak-chatseen",{});if((m[cht.g]||0)<cht.last){m[cht.g]=cht.last;taruh("ak-chatseen",m)}}
 async function chatMuat(awal){try{const d=await api("chatBaca",{...chtAuth(),sejak:awal?0:cht.last});cht.akt=d.aktif;if(awal){cht.msgs=[];cht.last=0}d.pesan.forEach(m=>{cht.msgs.push(m);cht.last=Math.max(cht.last,m.id)});chatGambar(awal||d.pesan.length>0);chatTandai()}catch(e){if(awal){say(e.message);$("cht").classList.remove("on");clearInterval(chtTm)}}}
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="cin"){e.preventDefault();const b=document.querySelector("[data-a=chatKirim]");if(b)b.click()}});
-const kartu=(o,x)=>`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}${o.grup?" · gabungan":""}</b><span class="tag">${ST[o.status]}</span></div>
+const kartu=(o,x)=>`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}${o.grup?" · gabungan":""}</b><span class="tag">${stO(o)}</span></div>
 <div>${o.items.map(esc).join(", ")}</div>${catHTML(o)}${o.kirim?`<small>📦 Penerima: ${esc(o.kirim.penerima)} · WA ${esc(o.kirim.waP)}${o.kirim.ketJemput?" · jemput: "+esc(o.kirim.ketJemput):""}</small>`:o.titip?`<small>Beli di: ${esc(o.toko||"(lihat titik di peta)")} · perkiraan ${rp(o.est)}${o.nota?" · nota "+rp(o.nota):""}</small>`:""}${o.nama?`<small>${esc(o.nama)} · ${esc(o.wa)} · ${esc(o.alamat)}</small>`:""}
 ${o.beli?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.beli.lat)},${Number(o.beli.lng)}" target="_blank" rel="noopener">Rute ke tempat beli</a></div>`:""}${o.lat!==undefined?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}" target="_blank" rel="noopener">Rute ke tujuan</a></div>`:""}
 <div class="r"><small>${["Ongkir "+rp(o.ongkir)+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.antar=="WARUNG"?"Diantar warung":o.kurir?"Kang: "+esc(o.kurir):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Potongan ongkir "+rp(o.potongan):"",o.potV?"Voucher "+esc(o.voucher)+" -"+rp(o.potV):"",o.potW?(o.promoW=="gratis"?"Gratis ongkir warung ":"Diskon warung ")+rp(o.potW):""].filter(Boolean).join(" · ")}</small><b>${rp(o.total)}</b></div>${x||""}${chatBtn(o,rolTab())}</div>`;
@@ -761,7 +762,7 @@ function flashHTML(L){const now=Date.now();L=L.filter(({p})=>!p.sampai||p.sampai
 const bannerKecil=(w,p)=>{const m=p.menu,f=p.foto||w.foto;return `<button class="ban bk" data-a="buka" data-i="${esc(w.id)}">${vm(p.id)||(f?`<img src="${esc(f)}" alt="">`:"")}<div><small>${esc(w.nama)}</small><b>${esc(p.teks)}</b>${m?`<span class="hk"><em>${rp(m.hargaAkhir)}</em>${m.diskon?` <s>${rp(m.harga)}</s>`:""}</span>`:""}</div></button>`};
 function bannerMenu(w,p){const m=p.menu,f=p.foto||w.foto;return `<button class="ban mn" data-a="buka" data-i="${esc(w.id)}">${f?`<img src="${esc(f)}" alt="">`:""}<div class="mt"><span class="lb">⭐ Promo menu · ${esc(w.nama)}</span><b>${esc(p.teks)}</b><span class="hg"><em>${rp(m.hargaAkhir)}</em>${m.diskon?` <s>${rp(m.harga)}</s> <i>-${m.diskon}%</i>`:""} <span>${esc(m.nama)}</span></span><span class="go">Pesan ›</span></div></button>`}
 function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${pushP&&izinPush()?"":`<div class="c r"><small>🔔 Kabar saat pesanan diterima, diantar, dan sampai</small>${btn("pushP","","Aktifkan",1)}</div>`}${list(data.pesan,o=>{const [LK,i]=langkahO(o),akhir=["selesai","batal"].includes(o.status);
- return `<div class="c po"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><span class="tag ${o.status=="batal"?"gray":""}">${ST[o.status]}</span></div>
+ return `<div class="c po"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><span class="tag ${o.status=="batal"?"gray":""}">${stO(o)}</span></div>
  ${o.status=="batal"?"":lacakHTML(o)+`<div class="steps t">${LK.map(([k,l],n)=>`<div class="${n<=i?"on":""}">${l}</div>`).join("")}</div>`}
  ${o.status=="batal"?"":`<div class="r"><small>${o.items.map(esc).join(", ")}${o.grup?" · gabungan":""}${o.catatan?" · 📝 "+esc(o.catatan):""}${o.potV?" · 🎟️ "+esc(o.voucher)+" -"+rp(o.potV):""}</small><b>${rp(o.grup&&o.utama?o.grupTotal:o.total)}</b></div>`}
 ${o.status=="bayar"?bayarKotak(o):""}${pilihHTML(o)}${kbSetujuHTML(o)}${o.kurirDana?danaKurirKotak(o):""}${chatBtn(o,"pelanggan")}${nilaiHTML(o)}${o.status=="selesai"&&o.w&&o.w!="TB"?`<div class="w">${btn("ulang",o.id,"Pesan lagi",1)}</div>`:""}
