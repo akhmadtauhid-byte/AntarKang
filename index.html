@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="108">
+<meta name="ak-ver" content="109">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -658,7 +658,7 @@ function menuItems(){const it=[];kat.warung.forEach(w=>{if(!w.buka)return;const 
 function kartuMn(x,bg){const pc=x.a>x.h?Math.round((1-x.h/x.a)*100):0,f=x.w.foto;return `<button class="sq" data-a="buka" data-i="${esc(x.w.id)}"><span class="sf">${f?`<img loading="lazy" src="${esc(f)}" alt="">`:(IKAT[(x.w.kategori||[])[0]]||"🍽️")}${pc&&bg!="l"?`<span class="sd">-${pc}%</span>`:bg=="l"?'<span class="sd">🔥 Laris</span>':""}${x.j?`<span class="jl">${tjl(x.j)} terjual</span>`:""}</span><span class="sb"><small>${esc(x.w.nama)}</small><b>${esc(x.n)}</b><span class="sp">${hrg(x.h,x.a)}</span></span></button>`}
 function menuRak(){if(!kat||kata.trim()||kf)return "";const it=menuItems(),
   rak=(jd,sub,L,bg)=>L.length?`<div class="sj">${jd}${sub?` <small>${sub}</small>`:""}</div><div class="slide sqr">${L.map(x=>kartuMn(x,bg)).join("")}</div>`:"";
- const dis=it.filter(x=>x.a>x.h).sort((x,y)=>(y.a-y.h)/y.a-(x.a-x.h)/x.a).slice(0,10),lr=it.filter(x=>x.j>0).sort((x,y)=>y.j-x.j).slice(0,10),mr=it.slice().sort((x,y)=>x.h-y.h).slice(0,10);
+ const dis=it.filter(x=>x.a>x.h).sort((x,y)=>(y.a-y.h)/y.a-(x.a-x.h)/x.a).slice(0,10),lr=it.filter(x=>x.j>0).sort((x,y)=>y.j-x.j).slice(0,10),mr=(()=>{const b={};it.forEach(x=>{if(x.h<=10000&&(!b[x.w.id]||x.h<b[x.w.id].h))b[x.w.id]=x});return Object.values(b).sort((x,y)=>x.h-y.h).slice(0,10)})();
  return rak("🏷️ Diskon Menu","Hemat sampai "+(dis.length?Math.round((1-dis[0].h/dis[0].a)*100):0)+"%",dis,"d")+rak("🔥 Terlaris","Paling banyak dipesan",lr,"l")+rak("💸 Menu Murah","Mulai "+(mr.length?rp(mr[0].h):""),mr,"m")}
 function promoHTML(){if(!kat)return `<div class="top brand"><b style="font-size:17px">Promo</b></div><div class="c mu">Memuat promo...</div>`;
  const pAll=kat.warung.filter(w=>w.buka).flatMap(w=>(w.promos||[]).map(p=>({w,p}))),deals=pAll.filter(x=>x.p.posisi!="tengah"&&x.p.menu),fl=flashHTML(deals),
