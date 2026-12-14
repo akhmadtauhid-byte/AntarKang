@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="89">
+<meta name="ak-ver" content="90">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -356,6 +356,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .sj{color:#222}.sj small{color:#888;font-weight:400}
 .tbs{display:flex;margin:6px 12px 0;border-bottom:1px solid #e3e6ef}.tbs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 0 8px;font-size:14px;font-weight:600;color:#666;margin-bottom:-1px;box-shadow:none}.tbs button.on{color:var(--sx);border-bottom-color:var(--sx)}
 .chips.ck{gap:6px;padding:8px 10px 4px}.chips.ck .chip{flex:1 1 auto;padding:6px 8px;font-size:12px;background:#f0f1f5;color:#444;border:1px solid transparent;border-radius:8px;font-weight:500}.chips.ck .chip.on{background:#fff2ee;border-color:var(--sx);color:var(--sx);font-weight:700;box-shadow:none}.chips.ck .chip .bt{color:#f5a300}
+.wc.iklan{position:relative}.wc.iklan::after{content:"Promosi";position:absolute;right:10px;top:8px;font-size:10.5px;font-weight:700;color:#8a6a1d;background:#fff3d1;border:1px solid #ecd28a;border-radius:4px;padding:1px 6px}
 /* v89 flash sale, terjual, pintasan, nav */
 .sq .jl{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;background:linear-gradient(transparent,#000a);color:#fff;font-size:11.5px;font-weight:600;text-align:center}
 .fs{margin:10px 12px 0;padding:10px 0 4px;border-radius:16px;background:linear-gradient(180deg,#fff1ec,#fff 70%);border:1px solid #fbd9cf}.fs .slide{padding-left:10px;padding-right:10px}
@@ -413,7 +414,7 @@ const katOpt=(v,kosong)=>`<option value="">${kosong}</option>`+Object.keys(KAT).
 const katPilih=(id,arr)=>{arr=arr||[];return `<div class="g2"><select id="k1_${id}" aria-label="Kategori utama">${katOpt(arr[0]||"","Kategori utama")}</select><select id="k2_${id}" aria-label="Kategori tambahan">${katOpt(arr[1]||"","Tambahan (opsional)")}</select></div>`};
 const katBaca=id=>[$("k1_"+id)?$("k1_"+id).value:"",$("k2_"+id)?$("k2_"+id).value:""].filter(Boolean);
 const katTeks=a=>(a||[]).map(k=>KAT[k]).filter(Boolean).join(" · ");
-let kf="",tampil=20;
+let kf="",tampil=10;
 let dw={m:"",kat1:"",kat2:"",nama:"",pemilik:"",wa:"",alamat:"",catatan:"",lat:null,lng:null,tiket:ambil("ak-daftar",null),stat:null};
 function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(tm);tm=setTimeout(()=>$("msg").style.display="none",4000)}
 async function api(aksi,isi){
@@ -619,9 +620,9 @@ function daftarHTML(){const q=kata.trim().toLowerCase();
  let L=kat.warung.filter(w=>{const t=taksir(w);return(filter=="semua"||(filter=="buka"&&w.buka)||(filter=="promo"&&w.promosi)||(filter=="laris"&&w.jual>0)||(filter=="rating"&&w.rating>=4)||(filter=="hemat"&&t&&!t.jauh&&t.ongkir<=7000)||(filter=="dekat"))&&(tabW!="laris"||w.jual>0)&&(tabW!="top"||w.rating>0)&&(!kf||(w.kategori||[]).includes(kf))&&(!q||w.nama.toLowerCase().includes(q)||(w.mn||[]).some(m=>m[0].toLowerCase().includes(q))||katTeks(w.kategori).toLowerCase().includes(q))});
  const km=w=>(taksir(w)||{km:99}).km,rt=w=>w.nRating>=3?w.rating:0;
  L=L.slice().sort((x,y)=>(y.buka?1:0)-(x.buka?1:0)||(filter=="laris"||tabW=="laris"?(y.jual||0)-(x.jual||0):0)||(tabW=="top"?rt(y)-rt(x)||(y.rating||0)-(x.rating||0):0)||(filter=="dekat"&&titik?km(x)-km(y):0)||(y.promosi?1:0)-(x.promosi?1:0)||rt(y)-rt(x)||km(x)-km(y));
- const tot=L.length,mh=menuHasil(q);L=L.slice(0,tampil);
- const tg=q?[]:kat.warung.filter(w=>w.buka).flatMap(w=>(w.promos||[]).map(p=>({w,p}))).filter(x=>x.p.posisi=="tengah"),kc=tg.length?`<div class="slide kc">${tg.map(({w,p})=>bannerKecil(w,p)).join("")}</div>`:"",kartu=L.map(kartuW),isi=kartu.length?(kc?[...kartu.slice(0,2),kc,...kartu.slice(2)]:kartu).join(""):"";
- return mh+`<div class="sj">${tabW=="laris"||filter=="laris"?"Terlaris":tabW=="top"?"Top Rating":filter=="dekat"?"Terdekat":filter=="buka"?"Buka sekarang":"Rekomendasi"} <small>${tot}</small></div>`+(L.length?isi:mh?"":`<div class="c mu">Tidak ada warung yang cocok.</div>`)+(tot>tampil?`<button class="p lagi" data-a="lagiW">Tampilkan lagi (${tot-tampil})</button>`:"")}
+ const sp=L.filter(w=>w.promosi&&w.buka).slice(0,3),spI=new Set(sp.map(w=>w.id));L=L.filter(w=>!spI.has(w.id));const tot=L.length+sp.length,mh=menuHasil(q);L=L.slice(0,tampil);
+ const tg=q?[]:kat.warung.filter(w=>w.buka).flatMap(w=>(w.promos||[]).map(p=>({w,p}))).filter(x=>x.p.posisi=="tengah"),kc=tg.length?`<div class="slide kc">${tg.map(({w,p})=>bannerKecil(w,p)).join("")}</div>`:"",kartu=[...sp.map(w=>kartuW(w).replace('class="wc ','class="wc iklan ')),...L.map(kartuW)],isi=kartu.length?(kc?[...kartu.slice(0,2),kc,...kartu.slice(2)]:kartu).join(""):"";
+ return mh+`<div class="sj">${tabW=="laris"||filter=="laris"?"Terlaris":tabW=="top"?"Top Rating":filter=="dekat"?"Terdekat":filter=="buka"?"Buka sekarang":"Rekomendasi"} <small>${tot}</small></div>`+(L.length?isi:mh?"":`<div class="c mu">Tidak ada warung yang cocok.</div>`)+(tot-sp.length>tampil?`<button class="p lagi" data-a="lagiW">Lihat lebih banyak (${tot-sp.length-tampil})</button>`:"")}
 function menuHasil(q){if(!q||!kat)return "";const r=[];kat.warung.forEach(w=>(w.mn||[]).forEach(m=>{if(m[0].toLowerCase().includes(q))r.push([w,m])}));
  r.sort((a,b)=>(b[0].buka?1:0)-(a[0].buka?1:0)||a[1][1]-b[1][1]);
  return r.length?`<div class="sj">Menu <small>${r.length}</small></div>`+r.slice(0,8).map(([w,m])=>`<button class="wc kw ${w.buka?"":"tutup"}" data-a="buka" data-i="${esc(w.id)}"><span class="ph">${w.foto?`<img loading="lazy" src="${esc(w.foto)}" alt="">`:"🍽️"}</span><span class="bd"><b>${esc(m[0])}</b><span class="ln">${esc(w.nama)}${w.buka?"":" · Tutup"}</span><span class="ln">${hrg(m[1],m[2]||0,1)}</span></span></button>`).join(""):""}
@@ -882,7 +883,7 @@ async function lihatFoto(x){viewer={nama:x.nama,fs:[x.f1],i:0,n2:x.n2};renderVie
 /* ---------- aksi ---------- */
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.mc){mc[t.dataset.mc]=t.value;taruh("ak-mc",{...mc,tr:null});return}
- if(t.id=="cari"){kata=t.value;tampil=20;$("daftar").innerHTML=daftarHTML();return}
+ if(t.id=="cari"){kata=t.value;tampil=10;$("daftar").innerHTML=daftarHTML();return}
  const k=t.dataset.k;if(k){form[k]=t.value;if(k=="alamat")form.alamatOto=false;taruh("ak-form",form)}
  if(t.dataset.ct!==undefined){cats[t.dataset.ct]=t.value;return}
  const kt=t.dataset.kt;if(kt){tb[kt]=t.value;taruh("ak-titip",tb);if(kt=="est")tampilT()}});
@@ -995,12 +996,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   o.items.forEach(t=>{const e=/^(\d+)x (.+)$/.exec(t);if(!e)return;const it=m.find(x=>x.nama==e[2]);if(it&&it.ada)c[it.nama]=Math.min(50,+e[1]);else hl.push(e[2])});
   if(!Object.keys(c).length){say("Menu pesanan ini sudah tidak tersedia.");return}
   cartW=w.id;carts[w.id]=c;cart=c;cur=w;layar="warung";tab="Beranda";taruh("ak-tab",tab);cek=null;draw();window.scrollTo(0,0);say(w.buka?(hl.length?hl.join(", ")+" tidak tersedia, dilewati.":"Pesanan disalin ke keranjang."):w.nama+" sedang tutup.");return}
- if(a=="filter"){filter=filter==i?"semua":i;tampil=20;return draw()}
- if(a=="pintas"){if(i=="laris"||i=="top"){tabW=i;filter="semua"}else{filter=filter==i?"semua":i;tabW="rek"}tampil=20;if(tab!="Beranda"){tab="Beranda";taruh("ak-tab",tab);layar="home"}draw();const el=$("tbl");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
- if(a=="tabW"){tabW=i;tampil=20;return draw()}
+ if(a=="filter"){filter=filter==i?"semua":i;tampil=10;return draw()}
+ if(a=="pintas"){if(i=="laris"||i=="top"){tabW=i;filter="semua"}else{filter=filter==i?"semua":i;tabW="rek"}tampil=10;if(tab!="Beranda"){tab="Beranda";taruh("ak-tab",tab);layar="home"}draw();const el=$("tbl");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(a=="tabW"){tabW=i;tampil=10;return draw()}
  if(a=="vSalin"){try{await navigator.clipboard.writeText(i)}catch(e){}return say("Kode "+i+" disalin. Pakai di halaman pembayaran.")}
- if(a=="lagiW"){tampil+=20;$("daftar").innerHTML=daftarHTML();return}
- if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=20;return draw()}
+ if(a=="lagiW"){tampil+=10;$("daftar").innerHTML=daftarHTML();return}
+ if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=10;return draw()}
  if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}draw();return i=="Rekap"?undefined:segar()}
  if(a=="rekapHari"){rekH=+i;rekD="";rekS="";rek[peran()]=null;draw();return muatRekap()}
  if(a=="rekapTgl"){const d1=$("rkd").value,d2=$("rks").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}rekD=d1;rekS=d2;rek[peran()]=null;draw();return muatRekap()}
