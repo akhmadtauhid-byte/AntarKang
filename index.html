@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="110">
+<meta name="ak-ver" content="111">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1418,9 +1418,10 @@ setInterval(async()=>{if(carBusy||document.visibilityState!="visible")return;car
  if(sesi.admin&&tab=="Admin"&&sub.Admin=="Mobil"){await muatAdmCar();if(cc&&/\|a[pd]$/.test(cc)){const n=await muatChatCar(cc);if(n.some(m=>m.dari!="admin")&&alarmOn){bukaSuara();bunyi()}}if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}else if(sesi.admin&&alarmOn&&Date.now()%3==0){await muatAdmCar()}
  }catch(e){}carBusy=false},5000);
 document.addEventListener("change",async e=>{const t=e.target;if(t.id!="qrisf"||!t.files||!t.files[0])return;try{say("Memproses QRIS...");const d=await perkecil(t.files[0],1,1,[[800,.8],[640,.75],[520,.7],[420,.65]],290000);await D("mblQris",{foto:d});await muatDrv();draw();say("QRIS tersimpan.")}catch(x){say(x.message||"QRIS gagal.")}});
-/* v110 tekan Kembali 2x untuk keluar */
-(()=>{let t=0;try{history.pushState({ak:1},"")}catch(e){return}
-addEventListener("popstate",()=>{if(Date.now()-t<2000){history.back();return}t=Date.now();try{history.pushState({ak:1},"")}catch(e){}say("Tekan sekali lagi untuk keluar")})})();
+/* v111 tekan Kembali 2x untuk keluar (Chrome hanya menghitung riwayat yang dibuat setelah sentuhan) */
+(()=>{let t=0,on=false;const arm=()=>{if(on)return;on=true;try{history.pushState({ak:1},"")}catch(e){}};
+["pointerdown","touchstart","click","keydown"].forEach(n=>addEventListener(n,arm,{passive:true}));
+addEventListener("popstate",()=>{on=false;if(Date.now()-t<2000){history.back();return}t=Date.now();say("Tekan sekali lagi untuk keluar");arm()})})();
 </script>
 </body>
 </html>
