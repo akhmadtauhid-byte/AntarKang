@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="99">
+<meta name="ak-ver" content="100">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -748,7 +748,7 @@ function lacakHTML(o){const e=etaO(o),n=Date.now();let ik="",jd="",pb="";
  const M={bayar:["💳","Menunggu pembayaran"],baru:["🏪","Menunggu warung"],cari:["🛵","Mencari Kang"],masak:[o.titip?"🛍️":"🍳",o.titip?"Kang sedang berbelanja":"Pesanan disiapkan"],diambil:["🛵","Kang menuju ke Anda"],diantar:["🛵","Sedang diantar"],selesai:["✅","Pesanan selesai"]};
  if(!M[o.status])return "";[ik,jd]=M[o.status];
  const aktif=["baru","cari","masak","diambil","diantar"].includes(o.status);
- const foto=o.status=="selesai"&&o.fotoAntar?`<a href="${esc(o.fotoAntar)}" target="_blank" rel="noopener"><img src="${esc(o.fotoAntar)}" alt="Foto bukti diterima" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></a>`:"";
+ const foto=o.status=="selesai"&&o.fotoAntar?`<a href="${esc(o.fotoAntar)}" target="_blank" rel="noopener"><img src="${esc(o.fotoAntar)}" alt="Foto bukti diterima" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></a>`:(o.status=="selesai"&&Date.now()-(o.tSelesai||o.t||0)>14*864e5?`<small style="color:#888">Foto sudah dihapus</small>`:"");
  return `<div class="lc2"><span class="ik2 st-${o.status}"><span class="em">${ik}</span>${o.status=="masak"&&!o.titip?`<i class="up"></i><i class="up u2"></i>`:""}</span><div><b>${jd}</b>${aktif?`<small>Tiba sekitar ${jamM(e.tiba)} · <span data-sisa="${e.tiba}">${sisaTeks(e.tiba)}</span></small>`:""}</div>${foto}</div>`}
 setInterval(()=>{const n=Date.now();document.querySelectorAll("[data-sisa]").forEach(e=>{e.textContent=sisaTeks(+e.dataset.sisa)});document.querySelectorAll("[data-pb]").forEach(e=>{const[a,b]=e.dataset.pb.split(",").map(Number);e.style.width=Math.min(100,Math.max(5,(n-a)/Math.max(1,b-a)*100))+"%"})},1000);
 function dapurMini(o){if(!o.tMasak)return "";const n=Date.now(),t=o.tMasak+PREP*MNT;return `<div class="lc"><div class="r"><span class="ik goyang" style="font-size:26px">🍳</span><span>Target pesanan siap <b>${jamM(t)}</b> · <b data-sisa="${t}">${sisaTeks(t)}</b></span></div><div class="pb"><i data-pb="${o.tMasak},${t}" style="width:${Math.min(100,Math.max(5,(n-o.tMasak)/(PREP*MNT)*100))}%"></i></div></div>`}
