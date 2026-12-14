@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="103">
+<meta name="ak-ver" content="104">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -784,24 +784,22 @@ function tokoKangHTML(){return `<div class="c f"><b>Tambah toko</b><small>Setela
   <div class="sj">Toko yang sudah ada <small>${tokoL?tokoL.length:0}</small></div>${(tokoL||[]).map(x=>`<div class="c"><b>${esc(x[1])}</b>${x[2]?`<br><small>${esc(x[2])}</small>`:""}</div>`).join("")||`<div class="c mu">Belum ada toko tersimpan.</div>`}`}
 const waLink=n=>{n=String(n||"").replace(/\D/g,"");return n?"https://wa.me/"+(n[0]=="0"?"62"+n.slice(1):n):""};
 function usulHTML(){if(!tokoUs||!tokoUs.length)return "";return `<div class="sj">Usulan toko menunggu persetujuan <small>${tokoUs.length}</small></div>${tokoUs.map(x=>`<div class="c" style="outline:2px solid var(--pr)"><b>${esc(x[1])}</b>${x[2]?`<br><small>${esc(x[2])}</small>`:""}<br><small>Pemilik: ${esc(x[6])} · <a href="${esc(waLink(x[5]))}" target="_blank" rel="noopener">WA ${esc(x[5])}</a> · <a href="https://www.google.com/maps?q=${x[3]},${x[4]}" target="_blank" rel="noopener">lihat peta</a></small><div class="g2" style="margin-top:8px"><button class="p" data-a="usulSetuju" data-i="${x[0]}">Setujui</button><button data-a="usulTolak" data-i="${x[0]}">Tolak</button></div></div>`).join("")}`}
-function kbInfoHTML(){const tr=kbTr;return !kb.jem||!kb.tuj?`<small>Pilih titik jemput dan tujuan di peta.</small>`:!(+kb.berat>0)?`<small>Isi berat barang untuk melihat tarif.</small>`:!tr?`<small>Menghitung tarif...</small>`:tr.salah?`<b style="color:#c0392b">${esc(tr.salah)}</b>`:`<b>${esc(tr.nama)}</b> · ${koma(tr.km)} km · berat tertagih ${koma(tr.tagih)} kg<br>Ongkir ${rp(tr.ongkir)} + layanan ${rp(tr.fee)}<br><b>Total ${rp(tr.total)}</b>`}
+function kbInfoHTML(){const tr=kbTr;return !kb.jem||!kb.tuj?`<small>Pilih titik di peta.</small>`:!(+kb.berat>0)?`<small>Isi berat untuk lihat tarif.</small>`:!tr?`<small>Menghitung tarif...</small>`:tr.salah?`<b style="color:#c0392b">${esc(tr.salah)}</b>`:`<b>${esc(tr.nama)}</b> · ${koma(tr.km)} km · berat tertagih ${koma(tr.tagih)} kg<br>Ongkir ${rp(tr.ongkir)} + layanan ${rp(tr.fee)}<br><b>Total ${rp(tr.total)}</b>`}
 function kbTampil(){const e=$("kbInfo");if(e)e.innerHTML=kbInfoHTML();const b=$("kbBtn");if(b)b.textContent="📦 Pesan AntarBarang"+(kbTr&&!kbTr.salah&&kbTr.total?" · "+rp(kbTr.total):"")}
 async function cekKirim(){const no=++kbNo;if(!kb.jem||!kb.tuj||!(+kb.berat>0)){kbTr=null;kbTampil();return}try{const r=await api("psnKirimTarif",{jemput:kb.jem,tujuan:kb.tuj,berat:kb.berat,p:kb.p,l:kb.l,t:kb.t});if(no==kbNo){kbTr=r;kbTampil()}}catch(e){if(no==kbNo){kbTr={salah:e.message};kbTampil()}}}
 async function muatKbAt(){if(kbAtMuat)return;kbAtMuat=true;try{kbAt=await api("psnKirimInfo",{});draw()}catch(e){kbAtMuat=false}}
 function kbAtHTML(){if(!kbAt){muatKbAt();return `<div class="c"><small>Memuat tarif AntarBarang...</small></div>`}return `<div class="c f"><b>Tarif AntarBarang</b><small>Jarak memakai tarif di atas. Paket Sedang = tarif jarak × pengali, ditambah biaya per kg di atas batas Paket Kecil.</small>${[["X_S","Pengali Paket Sedang (1,3 = 30% lebih mahal)"],["KG_EXTRA","Biaya tambahan per kg di atas batas Paket Kecil (Rp)"],["KG_K","Batas berat Paket Kecil (kg)"],["KG_S","Batas berat Paket Sedang (kg)"],["SISI_K","Sisi terpanjang Paket Kecil (cm)"],["SISI_S","Sisi terpanjang Paket Sedang (cm)"],["VOL","Pembagi berat volume (umumnya 5000)"]].map(([k,l])=>`<label><small>${l}</small><input id="kba_${k}" inputmode="decimal" value="${esc(String(kbAt[k]))}"></label>`).join("")}${btn("kbSimpanAt","","Simpan tarif AntarBarang",1)}</div>`}
 function kirimHTML(){const f=(k,ph,t,mx)=>`<input data-kb="${k}" ${t?`inputmode="${t}" `:""}maxlength="${mx||60}" placeholder="${ph}" aria-label="${ph}" value="${esc(kb[k])}">`;
  return `<div class="hd"><button data-a="kirimTutup" aria-label="Kembali">←</button><b>AntarBarang</b></div><div class="pad f">
- <small>Kirim barang dari satu titik ke titik lain dengan motor. Tarif dihitung dari jarak dan berat atau ukuran barang.</small>
- <button data-a="petaKirimJ" style="text-align:left">📍 ${kb.jem?"<b>Titik jemput sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik jemput barang di peta</b>"}</button>${f("kj","Patokan jemput (opsional)",0,120)}
- <button data-a="petaKirimT" style="text-align:left">🏁 ${kb.tuj?"<b>Titik tujuan sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik tujuan di peta</b>"}</button>${f("alm","Alamat atau patokan tujuan",0,200)}
+ <button data-a="petaKirimJ" style="text-align:left">📍 ${kb.jem?"<b>Titik jemput sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik jemput barang di peta</b>"}</button>${f("kj","Patokan jemput",0,120)}
+ <button data-a="petaKirimT" style="text-align:left">🏁 ${kb.tuj?"<b>Titik tujuan sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik tujuan di peta</b>"}</button>${f("alm","Alamat tujuan",0,200)}
  <div class="g2">${f("pen","Nama penerima")}${f("wp","WA penerima","tel",16)}</div>
- ${f("isi","Isi barang (contoh: dokumen, baju)",0,60)}
- ${f("berat","Berat barang (kg)","decimal",6)}
- <small>Ukuran dalam cm (opsional, isi bila barang besar). Barang besar tapi ringan ditagih menurut ukurannya.</small>
- <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${f("p","Panjang","numeric",3)}${f("l","Lebar","numeric",3)}${f("t","Tinggi","numeric",3)}</div>
+ ${f("isi","Isi barang",0,60)}
+ ${f("berat","Berat (kg)","decimal",6)}
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${f("p","P (cm)","numeric",3)}${f("l","L (cm)","numeric",3)}${f("t","T (cm)","numeric",3)}</div>
  <div class="g2"><input data-k="nama" maxlength="60" placeholder="Nama pengirim (Anda)" aria-label="Nama pengirim" value="${esc(form.nama||"")}"><input data-k="wa" inputmode="tel" maxlength="16" placeholder="WA pengirim (Anda)" aria-label="WA pengirim" value="${esc(form.wa||"")}"></div>
  <div class="c" id="kbInfo" style="margin:0">${kbInfoHTML()}</div>
- <small>Maksimal 20 kg dan sisi terpanjang 60 cm. Dilarang: hewan hidup, barang mudah terbakar, narkoba, uang tunai. Bayar tunai atau QRIS ke Kang. Kang menimbang saat menjemput; bila berbeda, tarif diperbarui dan Anda diberi tahu.</small>
+ <small>Maks 20 kg · sisi terpanjang 60 cm</small>
  <button class="p" data-a="kirimPesan" id="kbBtn">📦 Pesan AntarBarang${kbTr&&!kbTr.salah&&kbTr.total?" · "+rp(kbTr.total):""}</button></div>`}
 function tokoDaftarHTML(){return `<div class="hd"><button data-a="tokoDaftarTutup" aria-label="Kembali">←</button><b>Daftarkan toko</b></div>
  <div class="pad f"><small>Punya toko atau warung yang bisa dibelikan Kang? Daftarkan di sini. Setelah disetujui Admin, toko Anda muncul sebagai pilihan di Titip Beli dan Kang tahu lokasinya.</small>
