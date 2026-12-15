@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="113">
+<meta name="ak-ver" content="114">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -264,7 +264,12 @@ button:disabled,.chip[disabled]{opacity:.4}
 .lagi{display:block;margin:0 12px 14px;width:calc(100% - 24px);padding:9px;font-size:13px}
 .cb{margin:0 12px 10px;background:var(--card);border-radius:14px;padding:8px 12px}.cb>b{font-size:13px;display:block;margin-bottom:4px}
 .cbr{display:flex;align-items:center;gap:8px;width:100%;background:none!important;color:var(--tx)!important;border:0!important;border-top:1px solid var(--ln)!important;border-radius:0!important;padding:8px 0!important;text-align:left;font-size:13px}.cbr span{flex:1;font-weight:700}.cbr small{color:var(--mu)}.cbr i{font-style:normal;color:var(--mu)}.cbr.tutup span{opacity:.55}
-.mtop{padding:6px 12px 2px}.mtop .r button{padding:5px 12px;font-size:12.5px;border-radius:99px}.mtop .tm{margin-top:6px;gap:6px;flex-wrap:wrap}.tm #nmb{flex:1 1 140px}.mtop .tm input{padding:7px 10px;font-size:13px;min-width:0}.mtop .tm button{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.mtop{padding:6px 12px 2px}.mtop .r button{padding:5px 12px;font-size:12.5px;border-radius:99px}.mtop .tm{margin-top:6px;gap:6px;flex-wrap:wrap}.mtop .tm #nmb{flex:1 1 140px}
+.jg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 12px 8px}
+button.jt{background:#fff;color:var(--tx,#111);border:2px solid #d6dbea;box-shadow:none;border-radius:14px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:1.15;text-align:center;min-width:0}
+button.jt i{font-style:normal;font-size:30px;line-height:1.1}
+button.jt.on{border-color:var(--pr);background:#eaf0ff;color:var(--pr)}
+.mtop .tm input{padding:7px 10px;font-size:13px;min-width:0}.mtop .tm button{padding:7px 12px;font-size:12.5px;border-radius:10px}
 .mp{padding:7px 10px;margin:0 12px 5px}.mp.habis .km{opacity:.6}.mp .mh{display:flex;align-items:center;gap:8px}.mp .mh .km{flex:1;min-width:0}.mp .mh b{font-size:14px}.mp .mh small{display:block;font-size:12px}.mp .mh small b{font-size:12px}
 .mp .ma{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px}.mp .ma input[id^=dk]{width:70px;height:28px;padding:3px 8px;font-size:12px;border-radius:8px}
 .mp .ma>button{padding:4px 11px;font-size:12px;border-radius:99px}.mp .fm{display:inline-flex;gap:4px;align-items:center}.mp .fm .th{width:28px;height:28px;border-radius:7px}.mp .fm .x{width:14px;height:14px;top:-3px;right:-3px;font-size:8px}
@@ -810,6 +815,7 @@ function kirimHTML(){const f=(k,ph,t,mx)=>`<input data-kb="${k}" ${t?`inputmode=
  <button class="p" data-a="kirimPesan" id="kbBtn">📦 Pesan AntarBarang${kbTr&&!kbTr.salah&&kbTr.total?" · "+rp(kbTr.total):""}</button></div>`}
 /* v113 Daftar Jasa */
 const JKAT=["Servis HP & Komputer","Cuci Kendaraan","Laundry","Tukang & Perbaikan","Servis AC & Elektronik","Kecantikan & Salon","Lainnya"],JIK={"Servis HP & Komputer":"💻","Cuci Kendaraan":"🚿","Laundry":"🧺","Tukang & Perbaikan":"🔨","Servis AC & Elektronik":"❄️","Kecantikan & Salon":"💇","Lainnya":"🛠️"};
+const JLB={"Servis HP & Komputer":"HP & Komputer","Cuci Kendaraan":"Cuci Kendaraan","Laundry":"Laundry","Tukang & Perbaikan":"Tukang","Servis AC & Elektronik":"AC & Elektronik","Kecantikan & Salon":"Salon","Lainnya":"Lainnya"};
 const jasaBaru=()=>({id:0,nama:"",kat:"",ket:"",alamat:"",jam:"",oleh:"",wa:"",lat:undefined,lng:undefined,lay:[{n:"",a:"",b:"",k:""}]});
 let jasaL=null,jasaSel=0,jasaKat="",jasaQ="",jasaAd=null,jasaU=jasaBaru(),jasaUok=false,jasaFormOn=false;
 const jHarga=(a,b)=>!a&&!b?"Tergantung kondisi":!a?"Maks. "+rp(b):b?rp(a)+" – "+rp(b):rp(a);
@@ -828,7 +834,7 @@ function jasaListHTML(){if(jasaL===null)return `<div class="c mu">Memuat...</div
  return L.map(x=>`<div class="c" style="margin:0 0 8px"><button data-a="jasaPilih" data-i="${x.id}" style="width:100%;text-align:left;background:none;color:inherit;box-shadow:none;border:0;padding:0"><div class="r"><b>${JIK[x.kat]||"🛠️"} ${esc(x.nama)}</b><span class="tag gray">${esc(x.kat)}</span></div><small>${jMulai(x)}${x.jam?" · "+esc(x.jam):""}</small></button>${jasaSel==x.id?jasaDetailHTML(x):""}</div>`).join("")}
 function jasaHTML(){return `<div class="hd"><button data-a="jasaTutup" aria-label="Kembali">←</button><b>Jasa &amp; Servis</b></div>
  <div class="pad f"><input data-jq="1" placeholder="Cari servis, cuci motor, laundry..." aria-label="Cari jasa" value="${esc(jasaQ)}"></div>
- <div class="chips">${[""].concat(JKAT).map(k=>`<button class="chip ${jasaKat==k?"on":""}" data-a="jasaKat" data-i="${esc(k)}">${k?JIK[k]+" "+esc(k):"Semua"}</button>`).join("")}</div>
+ <div class="jg">${[""].concat(JKAT).map(k=>`<button class="jt ${jasaKat==k?"on":""}" data-a="jasaKat" data-i="${esc(k)}"><i>${k?JIK[k]:"🧰"}</i>${k?esc(JLB[k]):"Semua"}</button>`).join("")}</div>
  <div class="pad f" id="jlist">${jasaListHTML()}</div>
  <div class="pad"><div class="c r"><div><b>Punya usaha jasa?</b><br><small>Daftarkan agar mudah ditemukan pelanggan</small></div><button data-a="jasaFormBuka">Daftar</button></div></div>`}
 function jasaFormHTML(){const u=jasaU,ad=!!u.adm,f=(k,ph,mx,t)=>`<input data-ju="${k}" maxlength="${mx}" ${t?`inputmode="${t}" `:""}placeholder="${ph}" aria-label="${ph}" value="${esc(u[k])}">`;
