@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="129">
+<meta name="ak-ver" content="130">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -742,7 +742,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
  const pAll=kat.warung.filter(w=>w.buka).flatMap(w=>(w.promos||[]).map(p=>({w,p}))),wide=pAll.filter(x=>x.p.posisi!="tengah"&&!x.p.menu),deals=pAll.filter(x=>x.p.posisi!="tengah"&&x.p.menu);
  return `<div class="top brand"><div style="font-weight:800;font-size:15px;margin-bottom:2px">AntarKang</div><button class="lk" data-a="petaBuka"><span>📍</span><div><small>Antar ke</small><b>${titik?(form.alamat?esc(form.alamat):"Titik di peta sudah dipilih"):"Pilih lokasi antar"}</b></div><span>▾</span></button>
  <input id="cari" class="cari" placeholder="Cari makanan atau warung" value="${esc(kata)}" aria-label="Cari makanan atau warung"></div>
- <div class="mode"><button class="on" data-a="kembali"><i>🍔</i><span><b>AntarFood</b><small>Makanan &amp; barang</small></span></button><button class="m-car" data-a="carBuka"><i>🚗</i><span><b>AntarCar</b><small>${carD.some(x=>carAktifS(x)&&x.tipe!="M")?"Perjalanan berjalan ›":"Antar penumpang"}</small></span></button><button class="m-jek" data-a="carBuka" data-i="ojek"><i>🏍️</i><span><b>Antar.Jek</b><small>${carD.some(x=>carAktifS(x)&&x.tipe=="M")?"Perjalanan berjalan ›":"Ojek motor"}</small></span></button><button class="m-brg" data-a="kirimBuka"><i>📦</i><span><b>AntarBarang</b><small>Kirim barang</small></span></button></div>
+ <div class="mode"><button class="on" data-a="kembali"><i>🍔</i><span><b>AntarFood</b><small>Makanan &amp; minuman</small></span></button><button class="m-car" data-a="carBuka"><i>🚗</i><span><b>AntarCar</b><small>${carD.some(x=>carAktifS(x)&&x.tipe!="M")?"Perjalanan berjalan ›":"Antar penumpang"}</small></span></button><button class="m-jek" data-a="carBuka" data-i="ojek"><i>🏍️</i><span><b>Antar.Jek</b><small>${carD.some(x=>carAktifS(x)&&x.tipe=="M")?"Perjalanan berjalan ›":"Ojek motor"}</small></span></button><button class="m-brg" data-a="kirimBuka"><i>📦</i><span><b>AntarBarang</b><small>Kirim barang</small></span></button></div>
  ${(()=>{const pk=Object.keys(KAT).filter(k=>kat.warung.some(w=>(w.kategori||[]).includes(k))),on=k=>k=="laris"||k=="top"?tabW==k:filter==k,
   SC=[["pintas","dekat","📍","Sekitarmu"],["pintas","promo","🏷️","Diskon"],["pintas","laris","🏆","Best Seller"],["pintas","top","⭐","Top Rating"],["titipBuka","","🛍️","Titip Beli"],["jasaBuka","","🔧","Jasa"],["pintas","hemat","🛵","Hemat Ongkir"],["lapakBuka","","🍎","Lapak Buah &amp; Sayur"],["pintas","buka","🟢","Buka Sekarang"]];
   return `<div class="kg"><span class="ktw">${SC.filter(x=>x[0]!="lapakBuka"||fitur.lapak).map(([a,k,ik,l])=>`<button class="kt sc ${k&&on(k)?"on":""}" data-a="${a}" data-i="${k}"><i>${ik}</i>${l}</button>`).join("")}${pk.length?`<button class="kt ${kf?"":"on"}" data-a="kfilter" data-i=""><i>🍴</i>Semua</button>${pk.map(k=>`<button class="kt ${kf==k?"on":""}" data-a="kfilter" data-i="${k}"><i>${IKAT[k]}</i>${esc(KAT[k])}</button>`).join("")}`:""}</span></div>`})()}
