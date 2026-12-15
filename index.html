@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="130">
+<meta name="ak-ver" content="131">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -974,7 +974,7 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
- const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Pesanan","Kurir","Mobil","Toko","Jasa","Rekap","Warung","Pendaftaran","Tarif","Bayar","Promosi","Akun"])}`;
+ const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Laporan","Pesanan","Kurir","Mobil","Toko","Jasa","Rekap","Warung","Pendaftaran","Tarif","Bayar","Promosi","Akun"])}`;
  if(s=="Mobil")return head+fiturHTML()+kdAdminHTML("driver")+admCarHTML();
  if(s=="Jasa")return head+jasaAdminHTML();
  if(s=="Toko")return head+usulHTML()+`<div class="c f"><b>${tokoE.id?"Ubah toko":"Tambah toko langganan"}</b><small>Simpan toko yang sering dititipi belanja. Pelanggan tinggal memilih nama, lokasi dan ongkir otomatis.</small>
@@ -984,6 +984,7 @@ function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `
   <button class="p" data-a="tokoSimpan">${tokoE.id?"Simpan perubahan":"Simpan toko"}</button>${tokoE.id?`<button data-a="tokoBatal">Batal</button>`:""}</div>
   <div class="sj">Daftar toko <small>${tokoL?tokoL.length:0}</small></div>${(tokoL||[]).map(x=>`<div class="c"><b>${esc(x[1])}</b>${x[5]?` <small>· titik acuan</small>`:""}${x[2]?`<br><small>${esc(x[2])}</small>`:""}<div class="g2" style="margin-top:8px"><button data-a="tokoUbah" data-i="${x[0]}">Ubah</button><button data-a="tokoHapus" data-i="${x[0]}">Hapus</button></div></div>`).join("")||`<div class="c mu">Belum ada toko tersimpan.</div>`}`
  if(s=="Rekap")return head+rekapHTML("admin");
+ if(s=="Laporan")return head+laporanHTML();
  if(s=="Ringkas")return head+`<div class="c">Order selesai hari ini: <b>${d.order}</b><br>Nilai belanja: <b>${rp(d.nilai)}</b><br>Diterima kurir: <b>${rp(d.upah)}</b><br>Bagian AntarKang (kotor): <b>${rp(d.bagian)}</b><br>Pembayaran promosi tercatat: <b>${rp(d.pendapatanPromosi)}</b></div>${d.ulasan&&d.ulasan.length?`<div class="c"><b>Komentar pelanggan terbaru</b>${d.ulasan.map(u=>`<div style="margin-top:6px"><small>${esc(u.id)} · ${esc(u.warung)}${u.rateW?" ★"+u.rateW:""}${u.kurir?" · "+esc(u.kurir)+(u.rateK?" ★"+u.rateK:""):""}</small><div>${esc(u.komentar)}</div></div>`).join("")}</div>`:""}${tgKartu()}${alarmKartu()}${keluar()}`;
  if(s=="Pesanan")return head+list(d.berjalan,o=>kartu(o,(o.status=="bayar"?`${o.grup?`<small>Gabungan ${o.grupN} warung, total ${rp(o.grupTotal)}. Konfirmasi sekali untuk semuanya.</small>`:""}<div>${o.klaim?`<b>Pelanggan sudah klaim bayar</b>${o.pengirim?" · pengirim: "+esc(o.pengirim):""}`:"Belum ada klaim pembayaran"}</div>${btn("lunas",o.id,"Konfirmasi lunas",1)}`:"")+(o.status=="cari"?`<div class="w">${d.kurir.filter(k=>k.siap).map(k=>`<button data-a="tunjuk" data-i="${esc(o.id)}" data-k="${esc(k.id)}">Tunjuk ${esc(k.nama)}</button>`).join("")}</div>`:"")+btn("batalAdmin",o.id,"Batalkan")),"Tidak ada pesanan berjalan.")+`<div class="c"><b>✅ Terkirim hari ini · bukti foto</b></div>`+list(d.terkirim||[],o=>kartu(o,`<div class="r">${o.fotoAntar?`<a href="${esc(o.fotoAntar)}" target="_blank" rel="noopener"><img src="${esc(o.fotoAntar)}" alt="Foto bukti antar" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a><small>Foto bukti diterima pelanggan. Ketuk untuk memperbesar.</small>`:`<small>⚠️ Tidak ada foto bukti.</small>`}</div>`),"Belum ada pesanan terkirim hari ini.");
  if(s=="Kurir")return head+kdAdminHTML("kurir")+`<div class="c">${d.kurir.map(k=>`<div class="r"><span>${esc(k.nama)} <span class="tag ${k.siap?"":"gray"}">${!k.siap?"Libur":k.tugas?"Sibuk "+k.tugas:"Siap"}</span> ${bintang(k.rating,k.nRating)}<br><small>PIN: <b>${esc(k.pin)}</b> · WA ${k.wa?esc(k.wa):"belum diisi"} · ${k.danaNo?"Dana "+esc(k.danaNo)+" · ":"Dana belum diisi · "}${k.gps?"GPS "+jam(k.gps)+` · <a href="https://www.google.com/maps?q=${Number(k.lat)},${Number(k.lng)}" target="_blank" rel="noopener">lihat peta</a>`:"tanpa lokasi"}</small></span><span class="w"><input id="nk_${esc(k.id)}" inputmode="numeric" maxlength="8" placeholder="PIN baru" aria-label="PIN baru" style="width:92px">${btn("aturPinKurir",k.id,"Ganti")}</span></div><div class="r"><span class="w"><input id="nw_${esc(k.id)}" inputmode="tel" maxlength="16" placeholder="No. WA baru" aria-label="Nomor WA" style="width:150px">${btn("aturWaKurir",k.id,"Simpan WA")}${btn("hapusKurir",k.id,"🗑 Hapus")}</span></div>`).join("")}</div>
@@ -1099,6 +1100,17 @@ let rek={},rekH=7,rekK="",rekD="",rekS="",wBuka="";
 const hm=t=>new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});
 const tglP=t=>new Date(t).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Jakarta"});
 let rekSibuk=false;
+let lap=null,lapH=7,lapD="",lapS="",lapSibuk=false;
+async function muatLaporan(){const s=sesi.admin;if(!s||lapSibuk)return;lapSibuk=true;try{lap=await api("laporanPendapatan",{peran:"admin",id:s.id,pin:s.pin,hari:lapH,dari:lapD,sampai:lapS});draw(true)}catch(e){lapSibuk=false;lap=null;say(e.message);return}lapSibuk=false}
+function laporanHTML(){if(!lap){muatLaporan();return `<div class="c mu">Memuat laporan...</div>`}
+ const d=lap,t=d.total,mx=Math.max(1,...d.harian.map(x=>x.bersih));
+ const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${lapH==n&&!lapD?"on":""}" data-a="lapHari" data-i="${n}">${l}</button>`).join("")}</div><div class="c f"><b>Pilih tanggal</b><div class="r"><input type="date" id="lpd" value="${esc(lapD)}" aria-label="Dari tanggal"><input type="date" id="lps" value="${esc(lapS)}" aria-label="Sampai tanggal"></div>${btn("lapTgl","","Tampilkan")}</div>`;
+ const tg=x=>{const [y,m,dd]=x.split("-");return dd+"/"+m};
+ const ring=`<div class="c"><small>${tg(d.dari)} - ${tg(d.sampai)}</small><div style="font-size:1.6em"><b>${rp(t.bersih)}</b></div><small>Pendapatan bersih AntarKang · ${t.n} transaksi</small><br>Biaya layanan: <b>${rp(t.fee)}</b><br>Promo ongkir ditanggung: <b>-${rp(t.promo)}</b><br>Voucher ditanggung: <b>-${rp(t.voucher)}</b><br>Ongkir (milik Kang): <b>${rp(t.ongkir)}</b> · Perputaran uang: <b>${rp(t.omzet)}</b>${d.batal?`<br><small>${d.batal} pesanan batal (tidak dihitung)</small>`:""}</div>`;
+ const lay=d.layanan.length?d.layanan.map(x=>`<div class="c"><div class="r"><b>${esc(x.nama)}</b><span><b>${rp(x.bersih)}</b></span></div><small>${x.n} transaksi · biaya ${rp(x.fee)}${x.promo||x.voucher?` · promo/voucher -${rp(x.promo+x.voucher)}`:""}</small></div>`).join(""):`<div class="c mu">Belum ada transaksi selesai pada periode ini.</div>`;
+ const har=d.harian.map(x=>`<div class="c"><div class="r"><b>${tg(x.tgl)}</b><span>${x.n} · <b>${rp(x.bersih)}</b></span></div><div style="height:6px;border-radius:3px;background:rgba(128,128,128,.2);margin-top:6px"><div style="height:6px;border-radius:3px;background:var(--pr,#e8590c);width:${Math.round(x.bersih/mx*100)}%"></div></div></div>`).join("");
+ const war=d.warung.length?`<div class="pad"><b>Warung terlaris</b></div>`+d.warung.map(w=>`<div class="c"><div class="r"><b>${esc(w.nama)}</b><span>${w.n} pesanan</span></div><small>Penjualan ${rp(w.sub)}</small></div>`).join(""):"";
+ return chips+`<div class="pad"><b>Ringkasan</b></div>`+ring+`<div class="pad"><b>Per layanan</b></div>`+lay+`<div class="pad"><b>Per hari</b></div>`+har+war}
 async function muatRekap(){const p=peran(),s=sesi[p];if(!s||rekSibuk)return;rekSibuk=true;try{rek[p]=await api("rekap",{peran:p,id:s.id,pin:s.pin,hari:rekH,dari:rekD,sampai:rekS,kurir:p=="kurir"?s.id:rekK});draw(true)}catch(e){say(e.message)}rekSibuk=false}
 function rekapHTML(p){const d=rek[p];if(!d){muatRekap();return `<div class="c mu">Memuat rekap...</div>`}
  const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${rekH==n&&!rekD?"on":""}" data-a="rekapHari" data-i="${n}">${l}</button>`).join("")}</div><div class="c f"><b>Pilih tanggal</b><div class="r"><input type="date" id="rkd" value="${esc(rekD)}" aria-label="Dari tanggal"><input type="date" id="rks" value="${esc(rekS)}" aria-label="Sampai tanggal"></div>${btn("rekapTgl","","Tampilkan rekap",1)}${rekD?`<small>Periode: ${esc(rekD)} s.d. ${esc(rekS)}</small>`:""}</div>`;
@@ -1276,7 +1288,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="vSalin"){try{await navigator.clipboard.writeText(i)}catch(e){}return say("Kode "+i+" disalin. Pakai di halaman pembayaran.")}
  if(a=="lagiW"){tampil+=10;$("daftar").innerHTML=daftarHTML();return}
  if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=10;return draw()}
- if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}draw();return i=="Rekap"?undefined:segar()}
+ if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}if(i=="Laporan")lap=null;draw();if(i=="Laporan")return muatLaporan();return i=="Rekap"?undefined:segar()}
+ if(a=="lapHari"){lapH=+i;lapD="";lapS="";lap=null;draw();return muatLaporan()}
+ if(a=="lapTgl"){const d1=$("lpd").value,d2=$("lps").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}lapD=d1;lapS=d2;lap=null;draw();return muatLaporan()}
  if(a=="rekapHari"){rekH=+i;rekD="";rekS="";rek[peran()]=null;draw();return muatRekap()}
  if(a=="rekapTgl"){const d1=$("rkd").value,d2=$("rks").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}rekD=d1;rekS=d2;rek[peran()]=null;draw();return muatRekap()}
   if(a=="aturBonus"){await muat(a,{target:$("bkt").value.replace(/\D/g,"")||"0",minR:$("bkr").value.replace(",","."),nilai:$("bkn").value.replace(/\D/g,"")||"0"});rek[peran()]=null;draw();muatRekap();return say("Aturan bonus disimpan.")}
