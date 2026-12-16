@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="141">
+<meta name="ak-ver" content="142">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -392,7 +392,6 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .fl{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border-radius:12px;cursor:pointer;font-size:18px;background:linear-gradient(135deg,var(--bt1),var(--bt2));color:#fff}
 body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!important}
 @media print{body *{visibility:hidden!important}#struk,#struk *{visibility:visible!important}#struk{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;font-size:11px}}
-.cover.ft{height:auto;aspect-ratio:16/9;max-height:320px}.cover.ft img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -762,7 +761,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
 /* ---------- layar warung ---------- */
 function warungHTML(){const w=cur,m=menuC[w.id],n=jumlahItem();
  return `<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>${esc(w.nama)}</b></div>
- <div class="cover${w.foto?" ft":""}">${w.foto?`<img src="${esc(w.foto)}" alt="">`:"🍽️"}</div>
+ <div class="cover">${w.foto?`<img src="${esc(w.foto)}" alt="">`:"🍽️"}</div>
  <div class="wh"><h2>${esc(w.nama)}</h2><div>${bintang(w.rating,w.nRating)}</div><small>${w.buka?"Buka":"<b>Tutup</b>, pesanan belum bisa dibuat"}${w.parkir?" · Parkir "+rp(w.parkir):""}</small></div>
  ${(()=>{const L=cabangLain(w);return L.length?`<div class="cb"><b>Cabang lain (${L.length})</b>${L.map(x=>{const t=taksir(x);return `<button class="cbr ${x.buka?"":"tutup"}" data-a="buka" data-i="${esc(x.id)}"><span>${esc(x.nama)}</span><small>${x.buka?"Buka":"Tutup"}${t&&!t.jauh?" · "+koma(t.km)+" km":""}</small><i>›</i></button>`}).join("")}</div>`:""})()}
  ${!m?`<div class="c mu">Memuat menu...</div>`:m.length?m.map((x,i)=>`<div class="mrow ${x.ada?"":"habis"}">${thumb(x.f1,"🍽️",x.f1?"foto":"",i)}<div class="km"><b>${esc(x.nama)}${(w.laris||[]).includes(x.nama)?` <span class="pl lr">🔥 Terlaris</span>`:""}</b><small>${x.diskon?hrg(x.hargaAkhir,x.harga,1):hrg(x.harga)}${x.n2?" · 2 foto":""}</small></div>
