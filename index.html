@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="131">
+<meta name="ak-ver" content="134">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -390,6 +390,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .pwx{position:relative;display:block;align-self:start}.pwx>input{padding-right:42px;box-sizing:border-box}.pwx>.pwe,.c .pwx>.pwe{background:none!important;color:inherit!important;font-size:17px!important;padding:0!important;border:0!important;box-shadow:none!important}.pwe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:34px;padding:0;margin:0;border:0;border-radius:10px;background:none;box-shadow:none;color:inherit;font-size:17px;cursor:pointer}
 .fl{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;border-radius:12px;cursor:pointer;font-size:18px;background:linear-gradient(135deg,var(--bt1),var(--bt2));color:#fff}
 body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!important}
+@media print{body *{visibility:hidden!important}#struk,#struk *{visibility:visible!important}#struk{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;font-size:11px}}
 </style>
 </head>
 <body>
@@ -466,7 +467,8 @@ async function muatKat(){muatFitur();kat=await api("katalog");katT=Date.now();ta
 async function muatMenu(id){try{const m=await api("menuWarung",{w:id}),w=kat&&kat.warung.find(x=>x.id==id),L=(w&&w.laris)||[];m.sort((a,b)=>(L.includes(b.nama)?1:0)-(L.includes(a.nama)?1:0));menuC[id]=m}catch(e){say(e.message)}}
 async function muat(aksi,tambahan){
  const p=peran();
- if(tab=="Pesanan"){data.pesan=saya.length?await api("pesananku",{daftar:saya}):[];kabarPel();return}
+ if(tab=="Pesanan"){data.pesan=saya.length?await api("pesananku",{daftar:saya}):[];await muatQrisK();kabarPel();return}
+ if(tab=="Kurir"&&sesi.kurir&&(qrisSaya===null||qrisSayaId!=sesi.kurir.id)){const sk=sesi.kurir;try{qrisSaya=(await api("kurirQrisSaya",{peran:"kurir",id:sk.id,pin:sk.pin})).url||"";qrisSayaId=sk.id}catch(e){qrisSaya="";qrisSayaId=sk.id}}
  if(homeT())return;
  if(tab=="Admin"&&sub.Admin=="Toko"){if(!tokoL)await muatTokoL();await muatUsul()}
  if(tab=="Admin"&&sub.Admin=="Jasa"&&!jasaFormOn){await muatJasaAd()}
@@ -829,7 +831,7 @@ function pesananHTML(){return `<div class="brand"><b>Pesanan saya</b></div>${pus
  return `<div class="c po"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><span class="tag ${o.status=="batal"?"gray":""}">${stO(o)}</span></div>
  ${o.status=="batal"?"":lacakHTML(o)+`<div class="steps t">${LK.map(([k,l],n)=>`<div class="${n<=i?"on":""}">${l}</div>`).join("")}</div>`}
  ${o.status=="batal"?"":`<div class="r"><small>${o.items.map(esc).join(", ")}${o.grup?" · gabungan":""}${o.catatan?" · 📝 "+esc(o.catatan):""}${o.potV?" · 🎟️ "+esc(o.voucher)+" -"+rp(o.potV):""}</small><b>${rp(o.grup&&o.utama?o.grupTotal:o.total)}</b></div>`}${rincianG(o,data.pesan)}
-${o.status=="bayar"?bayarKotak(o):""}${pilihHTML(o)}${kbSetujuHTML(o)}${o.kurirDana?danaKurirKotak(o):""}${chatBtn(o,"pelanggan")}${nilaiHTML(o)}${o.status=="selesai"&&o.w&&o.w!="TB"?`<div class="w">${btn("ulang",o.id,"Pesan lagi",1)}</div>`:""}
+${o.status=="bayar"?bayarKotak(o):""}${pilihHTML(o)}${kbSetujuHTML(o)}${o.kurirDana?danaKurirKotak(o):""}${qrisKotak(o)}${chatBtn(o,"pelanggan")}${nilaiHTML(o)}${o.status=="selesai"&&o.w&&o.w!="TB"?`<div class="w">${btn("ulang",o.id,"Pesan lagi",1)}</div>`:""}
  ${akhir?"":`<div class="w">${o.bisaBatal?btn("batalku",o.id,"Batalkan"):""}</div>`}</div>`},"Belum ada pesanan.")}${cariHTML()}`}
 function cariHTML(){return `<details class="c po"><summary><small>Pesanan tidak muncul?</small></summary><div class="f" style="margin-top:8px"><input id="cwa" inputmode="tel" placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp"><input id="cno" placeholder="Nomor pesanan, contoh AK5" aria-label="Nomor pesanan">${btn("cariPesanan","","Cari pesanan saya",1)}</div></details>`}
 
@@ -840,7 +842,7 @@ function kurirHTML(){if(!akun())return login();const d=data.kurir;if(!d)return `
  (s=="Rekap"?rekapHTML("kurir"):s=="Toko"?tokoKangHTML():s=="Tugas"?`${d.tawaran.length?list(d.tawaran,o=>`<div class="c" style="outline:2px solid var(--pr)"><span class="tag">Tawaran baru</span> <b>${esc(o.id)} · ${esc(o.warung)}</b><div>${o.items.map(esc).join(", ")}</div>${catHTML({catatan:o.catatan,auto:o.auto,warungWa:""})}<div>${o.n>1?`Gabungan ${o.n} warung · `:""}${koma(o.jarak.toFixed(1))} km · upah <b>${rp(o.upah)}</b> <small>· jawab sebelum ${jam(o.sampai)}</small></div><div class="w">${btn("ambilTugas",o.id,"Terima",1)}${btn("tolakTugas",o.id,"Tolak")}</div></div>`,""):""}
   ${list(d.tugas,o=>kartu(o,`${o.status=="masak"&&o.tMasak&&!o.titip?`<small>Perkiraan pesanan siap ${jamM(o.tMasak+PREP*MNT)}</small>`:""}<div>Upah: <b>${rp(o.upah)}</b>${o.grup&&o.utama?` · total gabungan <b>${rp(o.upahG)}</b>`:""}</div>`+tagih(o)+rincianG(o,d.tugas)+lapKang(o)+(o.status=="diantar"?fotoKotak(o,"lanjut"):o.status=="masak"&&o.kirim&&o.kirim.tunggu?kbTungguKang(o):o.status=="masak"&&o.kirim?`<div class="c f" style="margin:6px 0"><small>📦 ${esc(o.kirim.isi)} · ${koma(o.kirim.tagih)} kg. Bila beda, isi lalu Perbarui.</small><div class="w"><input id="kbb${esc(o.id)}" inputmode="decimal" placeholder="Berat kg" value="${esc(String(o.kirim.berat))}" style="width:90px"><input id="kbp${esc(o.id)}" inputmode="numeric" placeholder="P" value="${o.kirim.p||""}" style="width:54px"><input id="kbl${esc(o.id)}" inputmode="numeric" placeholder="L" value="${o.kirim.l||""}" style="width:54px"><input id="kbt${esc(o.id)}" inputmode="numeric" placeholder="T" value="${o.kirim.t||""}" style="width:54px">${btn("kirimUbah",o.id,"Perbarui")}</div></div>${btn("lanjut",o.id,"Barang sudah diambil",1)}`:o.status=="masak"&&o.lapak?`<small>🍎 Harga lapak sudah pasti ${rp(o.est)}. Beli sesuai daftar, lalu tekan Sudah dibeli. Tidak perlu isi nota.</small>${btn("lanjut",o.id,"Sudah dibeli",1)}`:o.status=="masak"&&o.titip?`<div class="w"><input id="nota${esc(o.id)}" inputmode="numeric" placeholder="Harga sesuai nota" aria-label="Harga nota" style="width:160px"><input id="pkr${esc(o.id)}" inputmode="numeric" maxlength="5" placeholder="Parkir (jika ada)" aria-label="Biaya parkir" style="width:150px">${btn("lanjut",o.id,"Sudah dibeli",1)}</div><small>Parkir diisi sesuai karcis, maksimal Rp10.000. Total untuk pelanggan = harga nota + ongkir + biaya layanan + parkir.</small>`:o.pilih&&o.status=="masak"?"":btn("lanjut",o.id,o.status=="masak"?"Sudah ambil dan bayar warung "+rp(o.sub-(o.potW||0)):(o.grup?"Mulai antar semua":"Mulai antar"),1))),d.tawaran.length?"":"Belum ada tugas. Pastikan status Siap.")}`:
  `<div class="c f"><div class="r"><span>Status: <b>${d.siap?"Siap":"Libur"}</b></span>${btn("siap","",d.siap?"Saya libur":"Saya siap",!d.siap)}</div>
-  <small>${d.siap?(pos?"GPS aktif, terakhir "+jam(pos.t):"Menunggu GPS..."):"GPS mati"}</small></div>${danaKartu(d)}${tgKartu()}${alarmKartu()}${keluar()}`)}
+  <small>${d.siap?(pos?"GPS aktif, terakhir "+jam(pos.t):"Menunggu GPS..."):"GPS mati"}</small></div>${danaKartu(d)}${qrisKartuK()}${tgKartu()}${alarmKartu()}${keluar()}`)}
 
 function tokoKangHTML(){return `<div class="c f"><b>Tambah toko</b><small>Setelah belanja di toko yang belum ada di daftar, simpan di sini. Toko langsung muncul sebagai pilihan Titip Beli untuk pelanggan. Gunakan "Pakai lokasi saya" di peta saat Anda berada di depan toko.</small>
   <input data-tk="nama" maxlength="60" placeholder="Nama toko, contoh: Toko Jaya Makmur" aria-label="Nama toko" value="${esc(tokoE.nama)}"><input data-tk="ket" maxlength="100" placeholder="Ciri atau alamat, contoh: depan RSU Allam" aria-label="Ciri toko" value="${esc(tokoE.ket)}">
@@ -1100,6 +1102,42 @@ let rek={},rekH=7,rekK="",rekD="",rekS="",wBuka="";
 const hm=t=>new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});
 const tglP=t=>new Date(t).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Jakarta"});
 let rekSibuk=false;
+let strukOn=false;
+let qrisK={},qrisSaya=null,qrisSayaId="";
+async function muatQrisK(){const ak=["masak","diambil","diantar"],ids=(data.pesan||[]).filter(o=>ak.includes(o.status)).map(o=>o.id),dl=saya.filter(x=>x&&ids.includes(x.id));if(!dl.length){qrisK={};return}try{qrisK=await api("kurirQrisLihat",{daftar:dl})||{}}catch(e){}}
+const qrisKotak=o=>{const x=qrisK[o.id];return x?`<div style="margin-top:6px"><small>Bayar saat pesanan tiba: tunai, atau scan QRIS Kang ${esc(String(x.nama).replace(/^kang\s+/i,""))}.</small><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="QRIS Kang" style="width:100%;max-width:240px;border-radius:12px;display:block;margin:6px auto"></a><small>Ketuk gambar untuk memperbesar.</small></div>`:""};
+const qrisKartuK=()=>`<div class="c f"><b>QRIS saya</b><small>Pelanggan yang bayar tunai juga bisa scan QRIS ini. Unggah screenshot QRIS dari aplikasi Dana atau bank, yang jelas dan utuh.</small>${qrisSaya?`<img src="${esc(qrisSaya)}" alt="QRIS saya" style="width:100%;max-width:260px;border-radius:12px;display:block;margin:6px auto">`:`<small>${qrisSaya===null?"Memuat...":"Belum ada QRIS."}</small>`}<label class="p" style="display:block;text-align:center;padding:10px">📷 ${qrisSaya?"Ganti":"Unggah"} QRIS<input type="file" accept="image/*" id="qrisk" hidden></label>${qrisSaya?btn("qrisKHapus","","Hapus QRIS"):""}</div>`;
+const CARAS={COD:"Tunai",DANA:"Dana",TRANSFER:"Transfer"};
+const tglF=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"});
+const KOSONG_K={order:0,km:0,ongkir:0,parkir:0,upah:0,cod:0,codRp:0,dana:0,danaRp:0,trf:0,trfRp:0,setor:0,ganti:0,net:0,rating:0,nRating:0,bonus:0};
+function strukData(p){const d=rek[p];if(!d||!d.kurir)return null;const id=p=="kurir"?(sesi.kurir||{}).id:rekK;const k=d.kurir.find(x=>x.id==id);return k?{d,k}:null}
+function strukTeks(p){const x=strukData(p);if(!x)return"";const d=x.d,k=x.k,W=34,
+ kol=(a,b)=>{const n=W-a.length-b.length;return a+" ".repeat(n>0?n:1)+b},
+ gr="-".repeat(W),ds="=".repeat(W),now=Date.now(),tgD=p!="kurir"&&rekD&&rekS,
+ awal=tgD?tglF(rekD+"T00:00:00+07:00"):tglF(now-(rekH-1)*864e5),akhir=tgD?tglF(rekS+"T00:00:00+07:00"):tglF(now),
+ lbl=tgD?"Rentang tanggal":rekH==1?"Hari ini":rekH+" hari terakhir",
+ ymd=new Date(now+7*36e5).toISOString().slice(0,10).replace(/-/g,""),
+ L=["STRUK KURIR ANTARKANG","No : STK-"+k.id+"-"+ymd+"-"+(tgD?"T":rekH),"Kurir: "+String(k.nama||k.id),"Periode: "+awal+(awal==akhir?"":" - "+akhir),"("+lbl+")","Dicetak: "+tglF(now)+" "+hm(now),ds];
+ const r=d.rincian||[];let tg="";
+ L.push("RINCIAN ORDER");
+ if(!r.length)L.push("Belum ada order selesai.");
+ r.forEach(o=>{const g=tglP(o.t);if(g!=tg){tg=g;L.push(gr,g.toUpperCase())}
+  L.push(o.id+" "+hm(o.t)+" "+String(o.warung||"").slice(0,16));
+  L.push(" Ongkir "+rp(o.ongkir)+(o.parkir?" + parkir "+rp(o.parkir):""));
+  L.push(kol(" "+(CARAS[o.bayar||"COD"]||o.bayar)+" "+o.km+"km","Upah "+rp(o.upah)));
+  if(o.potongan)L.push(" Promo/voucher -"+rp(o.potongan)+" (AntarKang)");
+  L.push(" "+(o.bayar&&o.bayar!="COD"?"Diganti AntarKang "+rp(o.ganti):o.setor<0?"Diganti AntarKang "+rp(-o.setor):"Setor ke AntarKang "+rp(o.setor)))});
+ if(r.length&&r.length<k.order)L.push(gr,"Rincian "+r.length+" order terbaru dari "+k.order+".");
+ L.push(ds,"RINGKASAN",kol("Order selesai",String(k.order)),kol("Jarak",k.km+" km"),kol("Total ongkir",rp(k.ongkir)),kol("Total parkir",rp(k.parkir)),gr,kol("UPAH KURIR",rp(k.upah)),ds,
+  "Pembayaran pelanggan",kol(" Tunai ("+k.cod+" order)",rp(k.codRp)),kol(" Dana ("+k.dana+" order)",rp(k.danaRp)),kol(" Transfer ("+k.trf+" order)",rp(k.trfRp)),gr,
+  "Penyelesaian uang",kol(" Setor ke AntarKang",rp(k.setor)),kol(" Diganti AntarKang",rp(k.ganti)),gr,
+  k.net>=0?kol("AntarKang bayar kurir",rp(k.net)):kol("Kurir setor ke AntarKang",rp(-k.net)),ds,
+  "Rating: "+(k.nRating?k.rating+" ("+k.nRating+" penilaian)":"belum ada penilaian"));
+ if(k.bonus)L.push("Layak bonus: "+rp(k.bonus));
+ L.push(gr,"Dibuat otomatis dari catatan","AntarKang. Perjalanan Antar.Jek","(jika ada) dicatat terpisah di tab","Driver.");
+ return L.join("\n")}
+function strukHTML(p){const t=strukTeks(p);if(!t)return `<div class="w">${btn("strukTutup","","← Kembali")}</div><div class="c mu">Data kurir belum ada pada periode ini.</div>`;
+ return `<div class="w">${btn("strukTutup","","← Kembali")}${btn("strukWa","","Bagikan WhatsApp",1)}${btn("strukSalin","","Salin")}${btn("strukCetak","","Cetak")}</div><div id="struk" class="c" style="font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;overflow-x:auto">${esc(t)}</div>`}
 let lap=null,lapH=7,lapD="",lapS="",lapSibuk=false;
 async function muatLaporan(){const s=sesi.admin;if(!s||lapSibuk)return;lapSibuk=true;try{lap=await api("laporanPendapatan",{peran:"admin",id:s.id,pin:s.pin,hari:lapH,dari:lapD,sampai:lapS});draw(true)}catch(e){lapSibuk=false;lap=null;say(e.message);return}lapSibuk=false}
 function laporanHTML(){if(!lap){muatLaporan();return `<div class="c mu">Memuat laporan...</div>`}
@@ -1113,15 +1151,16 @@ function laporanHTML(){if(!lap){muatLaporan();return `<div class="c mu">Memuat l
  return chips+`<div class="pad"><b>Ringkasan</b></div>`+ring+`<div class="pad"><b>Per layanan</b></div>`+lay+`<div class="pad"><b>Per hari</b></div>`+har+war}
 async function muatRekap(){const p=peran(),s=sesi[p];if(!s||rekSibuk)return;rekSibuk=true;try{rek[p]=await api("rekap",{peran:p,id:s.id,pin:s.pin,hari:rekH,dari:rekD,sampai:rekS,kurir:p=="kurir"?s.id:rekK});draw(true)}catch(e){say(e.message)}rekSibuk=false}
 function rekapHTML(p){const d=rek[p];if(!d){muatRekap();return `<div class="c mu">Memuat rekap...</div>`}
- const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${rekH==n&&!rekD?"on":""}" data-a="rekapHari" data-i="${n}">${l}</button>`).join("")}</div><div class="c f"><b>Pilih tanggal</b><div class="r"><input type="date" id="rkd" value="${esc(rekD)}" aria-label="Dari tanggal"><input type="date" id="rks" value="${esc(rekS)}" aria-label="Sampai tanggal"></div>${btn("rekapTgl","","Tampilkan rekap",1)}${rekD?`<small>Periode: ${esc(rekD)} s.d. ${esc(rekS)}</small>`:""}</div>`;
+ const chips=`<div class="chips">${[[1,"Hari ini"],[7,"7 hari"],[30,"30 hari"]].map(([n,l])=>`<button class="chip ${rekH==n&&!rekD?"on":""}" data-a="rekapHari" data-i="${n}">${l}</button>`).join("")}</div>${p=="kurir"?"":`<div class="c f"><b>Pilih tanggal</b><div class="r"><input type="date" id="rkd" value="${esc(rekD)}" aria-label="Dari tanggal"><input type="date" id="rks" value="${esc(rekS)}" aria-label="Sampai tanggal"></div>${btn("rekapTgl","","Tampilkan rekap",1)}${rekD?`<small>Periode: ${esc(rekD)} s.d. ${esc(rekS)}</small>`:""}</div>`}`;
  const ring=(t)=>`<div class="c">Order selesai: <b>${t.order}</b> · Jarak: <b>${t.km} km</b><br>Ongkir: <b>${rp(t.ongkir)}</b> · Parkir: <b>${rp(t.parkir)}</b><br>Upah kurir: <b>${rp(t.upah)}</b><br>Rating: <b>${t.nRating?"⭐ "+t.rating+" ("+t.nRating+" penilaian)":"belum ada penilaian"}</b>${t.bonus?`<br><b>🎁 Layak bonus ${rp(t.bonus)}</b>`:""}</div>
  <div class="c"><b>Pembayaran pelanggan</b><br>COD: <b>${t.cod}</b> order · ${rp(t.codRp)}<br>Dana: <b>${t.dana}</b> order · ${rp(t.danaRp)}<br>Transfer: <b>${t.trf}</b> order · ${rp(t.trfRp)}</div>
  <div class="c"><b>Penyelesaian uang</b><br>Setor ke AntarKang (dari COD): <b>${rp(t.setor)}</b><br>Diganti AntarKang: <b>${rp(t.ganti)}</b><br>${t.net>=0?`<b>AntarKang membayar kurir ${rp(t.net)}</b>`:`<b>Kurir menyetor ke AntarKang ${rp(-t.net)}</b>`}<br></div>`;
  const rinci=(r)=>{if(!r.length)return `<div class="c mu">Belum ada order selesai pada periode ini.</div>`;let tg="",out="";
   r.forEach(o=>{const g=tglP(o.t);if(g!=tg){tg=g;const sub=r.filter(x=>tglP(x.t)==g);out+=`<div class="pad"><b>${g}</b> <small>· ${sub.length} order · ${rp(sub.reduce((a,x)=>a+x.upah,0))}</small></div>`}
    out+=`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}</b><small>${hm(o.t)}</small></div><small>${esc(o.alamat||"")}</small><div class="r"><small>${CARA[o.bayar||"COD"]} · ${o.km} km · Ongkir ${rp(o.ongkir)}${o.parkir?" · Parkir "+rp(o.parkir):""}${o.potongan?" · Promo -"+rp(o.potongan):""}<br>${o.bayar&&o.bayar!="COD"?"Diganti AntarKang "+rp(o.ganti):o.setor<0?"Diganti AntarKang "+rp(-o.setor)+" (selisih promo)":"Setor "+rp(o.setor)}</small><span>Upah <b>${rp(o.upah)}</b></span></div>${o.rate||o.foto?`<div class="r"><small>${o.rate?"⭐ "+o.rate:"Belum dinilai"}</small>${o.foto?`<a href="${esc(o.foto)}" target="_blank" rel="noopener"><img src="${esc(o.foto)}" alt="Foto bukti antar" style="width:48px;height:48px;object-fit:cover;border-radius:8px"></a>`:""}</div>`:""}</div>`});return out};
- if(p=="kurir")return chips+ring(d.total)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[]);
- if(rekK){const k=d.kurir.find(x=>x.id==rekK)||{nama:rekK,order:0,ongkir:0,parkir:0,upah:0,km:0};return chips+`<div class="pad f"><b>${esc(k.nama)}</b>${btn("rekapTutup","","← Semua kurir")}</div>`+ring(k)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[])}
+ if(strukOn&&(p=="kurir"||rekK))return chips+strukHTML(p);
+ if(p=="kurir"){const me=strukData("kurir");return chips+`<div class="pad f"><b>${esc(me?me.k.nama:"Rekap Anda")}</b>${btn("strukBuka","","🧾 Struk",1)}</div>`+ring(me?me.k:KOSONG_K)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[])}
+ if(rekK){const k=d.kurir.find(x=>x.id==rekK)||{nama:rekK,order:0,ongkir:0,parkir:0,upah:0,km:0};return chips+`<div class="pad f"><b>${esc(k.nama)}</b>${btn("rekapTutup","","← Semua kurir")}${btn("strukBuka","","🧾 Struk",1)}</div>`+ring(k)+`<div class="pad"><b>Rincian</b></div>`+rinci(d.rincian||[])}
  return chips+`<div class="pad"><b>Total semua kurir</b></div>`+ring(d.total)+`<div class="pad"><b>Per kurir</b></div>`+d.kurir.map(k=>`<button class="c" style="width:100%;text-align:left" data-a="rekapKurir" data-i="${esc(k.id)}"><div class="r"><b>${esc(k.nama)}</b><span>Upah <b>${rp(k.upah)}</b></span></div><small>${k.order} kiriman · ${k.km} km · ${k.nRating?"⭐ "+k.rating+" ("+k.nRating+")":"belum dinilai"}${k.bonus?" · 🎁 bonus "+rp(k.bonus):""}</small></button>`).join("")+`<div class="c f"><b>Aturan bonus kurir</b><small>Kurir layak bonus bila jumlah kiriman pada periode terpilih mencapai target dan rating rata-rata memenuhi minimal. Isi target 0 untuk mematikan.</small><input id="bkt" inputmode="numeric" value="${(d.bonus||{}).target||0}" aria-label="Target jumlah kiriman"><input id="bkr" inputmode="decimal" value="${(d.bonus||{}).minR||0}" aria-label="Rating minimal (0 sampai 5)"><input id="bkn" inputmode="numeric" value="${(d.bonus||{}).nilai||0}" aria-label="Nilai bonus (Rp)">${btn("aturBonus","","Simpan aturan bonus",1)}<small>Urutan isian: target kiriman, rating minimal, nilai bonus (Rp).</small></div>`}
 
 /* ---------- alarm pesanan ---------- */
@@ -1288,15 +1327,21 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="vSalin"){try{await navigator.clipboard.writeText(i)}catch(e){}return say("Kode "+i+" disalin. Pakai di halaman pembayaran.")}
  if(a=="lagiW"){tampil+=10;$("daftar").innerHTML=daftarHTML();return}
  if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=10;return draw()}
- if(a=="sub"){sub[tab]=i;tambah=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}if(i=="Laporan")lap=null;draw();if(i=="Laporan")return muatLaporan();return i=="Rekap"?undefined:segar()}
+ if(a=="sub"){sub[tab]=i;tambah=false;strukOn=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}if(i=="Laporan")lap=null;draw();if(i=="Laporan")return muatLaporan();return i=="Rekap"?undefined:segar()}
+ if(a=="qrisKHapus"){if(!confirm("Hapus QRIS Anda?"))return;const sk=sesi.kurir;if(!sk)return;try{await api("kurirQrisHapus",{peran:"kurir",id:sk.id,pin:sk.pin});qrisSaya="";qrisSayaId=sk.id;draw();say("QRIS dihapus.")}catch(e){say(e.message)}return}
+ if(a=="strukBuka"){strukOn=true;draw();window.scrollTo(0,0);return}
+ if(a=="strukTutup"){strukOn=false;draw();return}
+ if(a=="strukWa"){const t=strukTeks(peran());if(!t)return;window.open("https://wa.me/?text="+encodeURIComponent("```\n"+t+"\n```"),"_blank","noopener");return}
+ if(a=="strukSalin"){try{await navigator.clipboard.writeText(strukTeks(peran()));say("Struk disalin.")}catch(e){say("Tidak bisa menyalin. Tekan lama teks struk untuk menyalin.")}return}
+ if(a=="strukCetak"){window.print();return}
  if(a=="lapHari"){lapH=+i;lapD="";lapS="";lap=null;draw();return muatLaporan()}
  if(a=="lapTgl"){const d1=$("lpd").value,d2=$("lps").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}lapD=d1;lapS=d2;lap=null;draw();return muatLaporan()}
  if(a=="rekapHari"){rekH=+i;rekD="";rekS="";rek[peran()]=null;draw();return muatRekap()}
  if(a=="rekapTgl"){const d1=$("rkd").value,d2=$("rks").value;if(!d1||!d2){b.disabled=false;return say("Isi tanggal awal dan akhir.")}if(d2<d1){b.disabled=false;return say("Tanggal akhir sebelum tanggal awal.")}rekD=d1;rekS=d2;rek[peran()]=null;draw();return muatRekap()}
   if(a=="aturBonus"){await muat(a,{target:$("bkt").value.replace(/\D/g,"")||"0",minR:$("bkr").value.replace(",","."),nilai:$("bkn").value.replace(/\D/g,"")||"0"});rek[peran()]=null;draw();muatRekap();return say("Aturan bonus disimpan.")}
   if(a=="bukaW"){wBuka=wBuka==i?"":i;draw();return}
-  if(a=="rekapKurir"){rekK=i;rek[peran()]=null;draw();return muatRekap()}
- if(a=="rekapTutup"){rekK="";rek[peran()]=null;draw();return muatRekap()}
+  if(a=="rekapKurir"){rekK=i;strukOn=false;rek[peran()]=null;draw();return muatRekap()}
+ if(a=="rekapTutup"){rekK="";strukOn=false;rek[peran()]=null;draw();return muatRekap()}
  if(a=="buka"){const w=kat.warung.find(x=>x.id==i);if(!w)return;cartW=w.id;cart=carts[w.id]=carts[w.id]||{};cur=w;layar="warung";cek=null;draw();window.scrollTo(0,0);if(!menuC[w.id])await muatMenu(w.id);draw();return}
  if(a=="kembali"){layar="home";draw();return}
  if(a=="keranjang"){if(!bagian().length)return;layar="keranjang";draw();window.scrollTo(0,0);return}
@@ -1591,7 +1636,8 @@ const D=(aksi,x)=>api(aksi,{peran:"driver",id:sesi.driver.id,pin:sesi.driver.pin
 function posDrv(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("HP ini tidak mendukung GPS."));navigator.geolocation.getCurrentPosition(p=>{dpos={lat:p.coords.latitude,lng:p.coords.longitude};ok(dpos)},()=>no(new Error("Lokasi tidak terbaca. Izinkan lokasi di browser.")),{enableHighAccuracy:true,timeout:20000})})}
 function dMulaiGPS(){jagaLayar();if(dpant!==null||!navigator.geolocation)return;dpant=navigator.geolocation.watchPosition(p=>{dpos={lat:p.coords.latitude,lng:p.coords.longitude}},()=>{},{enableHighAccuracy:true,maximumAge:10000,timeout:30000})}
 function dStopGPS(){if(dpant!==null)navigator.geolocation.clearWatch(dpant);dpant=null;dpos=null;if(kunciLayar)kunciLayar.release().catch(()=>{})}
-async function muatDrv(){const s=sesi.driver;if(!s)return;try{drv=await D("mblDLihat",{});if(drv.driver.siap)dMulaiGPS()}catch(e){if(/PIN salah/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say("PIN sudah tidak berlaku. Masuk lagi.")}else if(/dinonaktifkan/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say(e.message)}else throw e}}
+var skripSiap=false;
+async function muatDrv(){if(!skripSiap)return;const s=sesi.driver;if(!s)return;try{drv=await D("mblDLihat",{});if(drv.driver.siap)dMulaiGPS()}catch(e){if(/PIN salah/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say("PIN sudah tidak berlaku. Masuk lagi.")}else if(/dinonaktifkan/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say(e.message)}else throw e}}
 async function muatRekDrv(){try{dRek=await D("mblRekap",{})}catch(e){say(e.message)}}
 function driverHTML(){
  if(!sesi.driver&&dd.m)return `<div class="brand"><b>Driver</b></div>`+(dd.m=="form"?ddForm():ddCek());
@@ -1629,11 +1675,12 @@ setInterval(async()=>{if(carBusy||document.visibilityState!="visible")return;car
  if(sesi.driver&&(tab=="Driver"||(drv&&drv.driver.siap))){await muatDrv();if(cc&&/\|da?$/.test(cc)){const n=await muatChatCar(cc);if(n.some(m=>m.dari!="driver")&&alarmOn){bukaSuara();bunyi()}}if(tab=="Driver"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
  if(sesi.admin&&tab=="Admin"&&sub.Admin=="Mobil"){await muatAdmCar();if(cc&&/\|a[pd]$/.test(cc)){const n=await muatChatCar(cc);if(n.some(m=>m.dari!="admin")&&alarmOn){bukaSuara();bunyi()}}if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}else if(sesi.admin&&alarmOn&&Date.now()%3==0){await muatAdmCar()}
  }catch(e){}carBusy=false},5000);
-document.addEventListener("change",async e=>{const t=e.target;if(t.id!="qrisf"||!t.files||!t.files[0])return;try{say("Memproses QRIS...");const d=await perkecil(t.files[0],1,1,[[800,.8],[640,.75],[520,.7],[420,.65]],290000);await D("mblQris",{foto:d});await muatDrv();draw();say("QRIS tersimpan.")}catch(x){say(x.message||"QRIS gagal.")}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.id=="qrisk"&&t.files&&t.files[0]){const sk=sesi.kurir;if(!sk)return;try{say("Memproses QRIS...");const d=await perkecil(t.files[0],1,1,[[800,.8],[640,.75],[520,.7],[420,.65]],290000);const r=await api("kurirQrisSimpan",{peran:"kurir",id:sk.id,pin:sk.pin,foto:d});qrisSaya=r.url;qrisSayaId=sk.id;draw();say("QRIS tersimpan.")}catch(x){say(x.message||"QRIS gagal.")}return}if(t.id!="qrisf"||!t.files||!t.files[0])return;try{say("Memproses QRIS...");const d=await perkecil(t.files[0],1,1,[[800,.8],[640,.75],[520,.7],[420,.65]],290000);await D("mblQris",{foto:d});await muatDrv();draw();say("QRIS tersimpan.")}catch(x){say(x.message||"QRIS gagal.")}});
 /* v111 tekan Kembali 2x untuk keluar (Chrome hanya menghitung riwayat yang dibuat setelah sentuhan) */
 (()=>{let t=0,on=false;const arm=()=>{if(on)return;on=true;try{history.pushState({ak:1},"")}catch(e){}};
 ["pointerdown","touchstart","click","keydown"].forEach(n=>addEventListener(n,arm,{passive:true}));
 addEventListener("popstate",()=>{on=false;if(Date.now()-t<2000){history.back();return}t=Date.now();say("Tekan sekali lagi untuk keluar");arm()})})();
+skripSiap=true;
 </script>
 <script>
 (function(){var lihat={};function kunci(i){return i.id||(i.getAttribute("aria-label")||"pin")}
