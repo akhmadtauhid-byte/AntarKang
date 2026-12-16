@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="146">
+<meta name="ak-ver" content="148">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -259,7 +259,7 @@ button:disabled,.chip[disabled]{opacity:.4}
 .mrow .q button{width:30px;height:30px}
 .c [data-ct]{margin-top:5px;font-size:12px;padding:6px 9px;border-radius:9px}
 .c .r{font-size:12.5px}.c .mrow{padding:6px 0}.c .mrow .km small{font-size:12px}.c .mrow .km b{font-size:13.5px}
-.c .w{gap:5px;margin-top:4px}
+.c .w{gap:8px;margin-top:8px}
 .lr{background:#fff1e0;color:#c2410c;font-size:11px;font-weight:700}
 .lagi{display:block;margin:0 12px 14px;width:calc(100% - 24px);padding:9px;font-size:13px}
 .cb{margin:0 12px 10px;background:var(--card);border-radius:14px;padding:8px 12px}.cb>b{font-size:13px;display:block;margin-bottom:4px}
@@ -695,10 +695,10 @@ const notaTeks=(o,nm0)=>{const R=n=>rp(Math.max(0,Number(n)||0)),L=[],tg=new Dat
  if(belanja||!o.titip)L.push((o.titip?"Belanja":"Subtotal makanan")+": "+R(belanja));
  if(o.potW)L.push((o.promoW=="gratis"?"Gratis ongkir warung":"Diskon warung")+": -"+R(o.potW));
  L.push("Ongkir"+(o.km!==undefined?" ("+koma(o.km)+" km)":"")+": "+R(o.ongkir));
- if(o.potongan)L.push("Potongan ongkir: -"+R(o.potongan));
  if(o.potV)L.push("Voucher "+(o.voucher||"")+": -"+R(o.potV));
  if(o.parkir)L.push("Parkir: "+R(o.parkir));
  if(o.fee)L.push("Biaya layanan: "+R(o.fee));
+ if(o.potongan)L.push("Disc AntarKang: -"+R(o.potongan));
  L.push(sp,"TOTAL: "+R(o.total));
  if(o.grup&&o.utama&&o.grupTotal)L.push("(Pesanan gabungan "+o.grupN+" warung, total semua "+R(o.grupTotal)+")");
  L.push("Bayar: "+(o.bayar&&o.bayar!="COD"?"LUNAS ("+o.bayar+")":"Tunai ke Kang"));
@@ -709,7 +709,7 @@ const notaTombol=o=>o.antar!="WARUNG"&&o.kurir&&(o.status=="diambil"||o.status==
 const kartu=(o,x)=>`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(o.warung)}${o.grup?" · gabungan":""}</b><span class="tag">${stO(o)}</span></div>
 <div>${o.items.map(esc).join(", ")}</div>${catHTML(o)}${o.kirim?`<small>📦 Penerima: ${esc(o.kirim.penerima)} · WA ${esc(o.kirim.waP)}${o.kirim.ketJemput?" · jemput: "+esc(o.kirim.ketJemput):""}</small>`:o.titip?`<small>Beli di: ${esc(o.toko||"(lihat titik di peta)")} · ${o.lapak?"harga pasti "+rp(o.est):"perkiraan "+rp(o.est)+(o.nota?" · nota "+rp(o.nota):"")}</small><br>`:""}${o.nama?`<small>${esc(o.nama)} · ${esc(o.wa)} · ${esc(o.alamat)}</small>`:""}
 ${o.beli?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.beli.lat)},${Number(o.beli.lng)}" target="_blank" rel="noopener">Rute ke tempat beli</a></div>`:""}${o.lat!==undefined?`<div><a href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}" target="_blank" rel="noopener">Rute ke tujuan</a></div>`:""}
-<div class="r"><small>${["Ongkir "+rp(o.ongkir)+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.antar=="WARUNG"?"Diantar warung":o.kurir?"Kang: "+esc(o.kurir):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Potongan ongkir "+rp(o.potongan):"",o.potV?"Voucher "+esc(o.voucher)+" -"+rp(o.potV):"",o.potW?(o.promoW=="gratis"?"Gratis ongkir warung ":"Diskon warung ")+rp(o.potW):""].filter(Boolean).join(" · ")}</small><b>${rp(o.total)}</b></div>${x||""}${notaTombol(o)}${chatBtn(o,rolTab())}</div>`;
+<div class="r"><small>${["Ongkir "+rp(o.ongkir)+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.antar=="WARUNG"?"Diantar warung":o.kurir?"Kang: "+esc(o.kurir):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Disc AntarKang -"+rp(o.potongan):"",o.potV?"Voucher "+esc(o.voucher)+" -"+rp(o.potV):"",o.potW?(o.promoW=="gratis"?"Gratis ongkir warung ":"Diskon warung ")+rp(o.potW):""].filter(Boolean).join(" · ")}</small><b>${rp(o.total)}</b></div>${x||""}${notaTombol(o)}${chatBtn(o,rolTab())}</div>`;
 const thumb=(src,emoji,a,i)=>`<button class="th" ${a?`data-a="${a}" data-i="${i}"`:"disabled"} aria-label="Foto">${src?`<img loading="lazy" src="${esc(src)}" alt="">`:emoji}</button>`;
 
 /* ---------- Beranda ---------- */
