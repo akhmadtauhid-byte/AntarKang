@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="136">
+<meta name="ak-ver" content="138">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -331,6 +331,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .crd{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:2px solid #b8c6ee;background:#fff}.ctp.on .crd{border:5px solid #1fa463}
 .crt .cxd.a{background:#1fa463;box-shadow:0 0 0 3px #c9efd9}.crt .cxd.b{background:#f26a1b;box-shadow:0 0 0 3px #fbdcc8}
 .cshh input,.cshh select{margin:0;padding:9px 10px;font-size:14px;border-radius:12px;min-width:0;width:100%}
+.cxdaf{display:block;width:100%;margin:8px 0 0;padding:10px;background:none;border:0;color:inherit;font-size:13px;text-decoration:underline;opacity:.85}
 .cxtip{text-align:center;font-size:12px;opacity:.7;margin:8px 0}
 /* v107 warna layanan */
 .m-car{--mg:linear-gradient(135deg,#2f80ed,#1d4ed8 55%,#1e3a8a)}.m-jek{--mg:linear-gradient(135deg,#38bdf8,#0ea5e9 50%,#0369a1)}.m-brg{--mg:linear-gradient(135deg,#6366f1,#4338ca 55%,#1e1b4b)}
@@ -627,12 +628,12 @@ function cekDaftarUI(){const t=dw.tiket,s=dw.stat;
  return `<div class="c f"><b>Status pendaftaran</b>${t?`<div>Kode pendaftaran: <b style="font-size:20px;letter-spacing:2px">${esc(t.kode)}</b><br><small>${esc(t.nama)} · WA ${esc(t.wa)}. Simpan kode ini untuk cek status.</small></div>`:`<input id="cw" inputmode="tel" maxlength="16" placeholder="No. WhatsApp yang didaftarkan" aria-label="Nomor WhatsApp"><input id="ck" maxlength="8" placeholder="Kode pendaftaran" autocapitalize="characters" aria-label="Kode pendaftaran">`}
  ${s?`<div class="c" style="margin:0">${esc(s.nama)}<br>${esc(TX[s.status]||s.status)}</div>`:""}${btn("dwRefresh","","Cek status",1)}${s&&s.status=="menunggu"?btn("dwBatal","","Batalkan pendaftaran"):""}<button data-a="dwTutup">Kembali ke login</button></div>`}
 function fiturHTML(){const sk=(k,n,d)=>`<div class="r"><span><b>${n}</b><br><small>${d}</small></span><button class="${fitur[k]?"p":""}" data-a="fiturSet" data-i="${k}">${fitur[k]?"✅ Aktif":"⛔ Nonaktif"}</button></div>`;return `<div class="c f"><b>Saklar layanan di aplikasi</b><small>Layanan yang dinonaktifkan hilang dari Beranda pelanggan. Ketuk untuk mengubah.</small>${sk("car","AntarCar","Pesan mobil antar penumpang")}${sk("jek","Antar.Jek","Pesan ojek motor lewat Kang")}${sk("lapak","Lapak Buah dan Sayur","Tombol 🍎 Lapak di Beranda")}</div>`}
-function ddKartu(){return `<div class="c f"><b>Ingin jadi Driver?</b><small>Punya mobil? Daftar jadi driver AntarCar. Antar.Jek dilayani kurir motor AntarFood, jadi tidak perlu daftar lagi. Admin akan memeriksa, lalu mengirim ID dan PIN lewat WhatsApp.</small>${btn("ddForm","","Daftar jadi driver",1)}${dd.tiket?btn("ddCek","","Cek status pendaftaran"):""}${waAdmTombol("Halo Admin AntarKang, saya mau mendaftar jadi driver AntarCar. Mohon informasinya.")}</div>`}
+function ddKartu(){return `<div class="c f"><b>Ingin jadi Driver?</b><small>Punya mobil? Daftar jadi driver AntarCar. Hanya mau melayani Antar.Jek dengan motor? Pilih Motor di formulir. Kang AntarFood otomatis ikut Antar.Jek, jadi tidak perlu daftar lagi. Punya mobil dan motor? Daftar dua kali dengan nomor WA yang sama, sekali sebagai Mobil dan sekali sebagai Motor; Anda akan mendapat dua ID. Admin akan memeriksa, lalu mengirim ID dan PIN lewat WhatsApp.</small>${btn("ddForm","","Daftar jadi driver",1)}${dd.tiket?btn("ddCek","","Cek status pendaftaran"):""}${waAdmTombol("Halo Admin AntarKang, saya mau mendaftar jadi driver AntarCar. Mohon informasinya.")}</div>`}
 function ddForm(){return `<div class="c f"><b>Daftar jadi driver</b><small>Isi data dengan benar. Setelah disetujui Admin, ID dan PIN dikirim ke nomor WhatsApp di bawah.</small>
  <input id="ddn" maxlength="60" placeholder="Nama lengkap" value="${esc(dd.nama)}" autocapitalize="words" aria-label="Nama lengkap">
  <input id="ddw" inputmode="tel" maxlength="16" placeholder="No. WhatsApp, contoh: 081234567890" value="${esc(dd.wa)}" aria-label="Nomor WhatsApp">
- <select id="ddt" aria-label="Jenis kendaraan"><option value="L" ${dd.tipe=="L"?"selected":""}>Mobil (4 kursi)</option><option value="XL" ${dd.tipe=="XL"?"selected":""}>Mobil besar (6 kursi)</option></select>
- <input id="ddm" maxlength="40" placeholder="Merek kendaraan, contoh: Avanza atau Xenia" value="${esc(dd.mobil)}" aria-label="Merek kendaraan">
+ <select id="ddt" aria-label="Jenis kendaraan"><option value="L" ${dd.tipe=="L"?"selected":""}>Mobil (4 kursi)</option><option value="XL" ${dd.tipe=="XL"?"selected":""}>Mobil besar (6 kursi)</option><option value="M" ${dd.tipe=="M"?"selected":""}>Motor (hanya Antar.Jek)</option></select>
+ <input id="ddm" maxlength="40" placeholder="Merek kendaraan, contoh: Avanza, Xenia, atau Beat" value="${esc(dd.mobil)}" aria-label="Merek kendaraan">
  <div class="g2"><input id="ddp" maxlength="12" placeholder="Plat nomor" value="${esc(dd.plat)}" autocapitalize="characters" aria-label="Plat nomor"><input id="ddc" maxlength="20" placeholder="Warna" value="${esc(dd.warna)}" aria-label="Warna"></div>
  <input id="dda" maxlength="120" placeholder="Alamat atau kampung tempat tinggal" value="${esc(dd.alamat)}" aria-label="Alamat">
  ${btn("ddKirim","","Kirim pendaftaran",1)}<button data-a="ddTutup">Kembali ke login</button></div>`}
@@ -1366,6 +1367,7 @@ function bacaKd(){const v=id=>$(id)?$(id).value:null;if(v("kdn")!==null){kd.nama
  function bacaDd(){const v=id=>$(id)?$(id).value:null;if(v("ddn")!==null){dd.nama=v("ddn");dd.wa=v("ddw");dd.tipe=v("ddt")||"L";dd.mobil=v("ddm");dd.plat=v("ddp");dd.warna=v("ddc");dd.alamat=v("dda")}}
  if(a=="fiturSet"){try{const k=String(i),f=await api("fiturAtur",{pin:sesi.admin.pin,[k]:!fitur[k]});fitur={car:!!f.car,jek:f.jek!==false,lapak:f.lapak!==false};taruh("ak-fitur",fitur);document.body.classList.toggle("nocar",!fitur.car);document.body.classList.toggle("nojek",fitur.jek===false);say((k=="car"?"AntarCar ":k=="jek"?"Antar.Jek ":"Lapak Buah dan Sayur ")+(fitur[k]?"diaktifkan.":"dinonaktifkan."))}catch(e){say(e.message)}return draw()}
  if(a=="ddForm"){dd.m="form";return draw()}
+ if(a=="ddDaftarCar"){if(!staf.includes("Driver")){staf=[...staf,"Driver"];taruh("ak-staf",staf)}tab="Driver";taruh("ak-tab",tab);dd.m="form";dd.tipe=i=="M"?"M":"L";layar="home";draw();scrollTo(0,0);return}
  if(a=="ddTutup"){bacaDd();dd.m="";return draw()}
  if(a=="ddCek"){dd.m="cek";dd.stat=null;draw();if(dd.tiket)try{dd.stat=await api("kurirDaftarCek",{wa:dd.tiket.wa,kode:dd.tiket.kode})}catch(e){say(e.message)}return draw()}
  if(a=="ddKirim"){bacaDd();try{const r=await api("kurirDaftarKirim",{jenis:"driver",nama:dd.nama,wa:dd.wa,tipe:dd.tipe,mobil:dd.mobil,plat:dd.plat,warna:dd.warna,alamat:dd.alamat});dd.tiket={kode:r.kode,wa:r.wa,nama:dd.nama};taruh("ak-ddaftar",dd.tiket);dd.stat={nama:dd.nama,status:"menunggu",alasan:""};dd.m="cek";dd.nama=dd.wa=dd.mobil=dd.plat=dd.warna=dd.alamat="";say("Pendaftaran terkirim. Simpan kode pendaftaran Anda.")}catch(e){say(e.message)}return draw()}
@@ -1627,7 +1629,8 @@ function carHTML(){const ak=carD.find(carAktifS),riw=carD.filter(x=>!carAktifS(x
  <div class="cx2"><input data-k="nama" value="${esc(form.nama||"")}" placeholder="Nama Anda" aria-label="Nama" maxlength="60"><input data-k="wa" inputmode="numeric" value="${esc(form.wa||"")}" placeholder="Nomor WA" aria-label="Nomor WA"></div>
  <div class="cx2"><label class="cxs">👥<select data-mc="n" aria-label="Jumlah penumpang">${Array.from({length:mk},(_,n)=>n+1).map(n=>`<option value="${n}" ${Math.min(+mc.n||1,mk)==n?"selected":""}>${n} orang</option>`).join("")}</select></label><input data-mc="cat" value="${esc(mc.cat||"")}" maxlength="140" placeholder="Catatan Driver (opsional)" aria-label="Catatan"></div>
  <button class="p cxgo" data-a="cPesan">${tp=="M"?"🏍️":"🚗"} ${pesan}</button>
- <div class="cxtip">Bayar langsung ke Driver lewat QRIS atau tunai</div></div></div>`+(riw.length?`<div class="cxw"><div class="sj">Riwayat</div>`+riw.map(tripHTML).join("")+`</div>`:"")}
+ <div class="cxtip">Bayar langsung ke Driver lewat QRIS atau tunai</div>
+ <button class="cxdaf" data-a="ddDaftarCar" data-i="${mc.sv=='ojek'?'M':'L'}">${mc.sv=='ojek'?'🏍️ Punya motor? Daftar jadi driver Antar.Jek ›':'🚗 Punya mobil? Daftar jadi driver AntarCar ›'}</button></div></div>`+(riw.length?`<div class="cxw"><div class="sj">Riwayat</div>`+riw.map(tripHTML).join("")+`</div>`:"")}
 let cmapO=null;
 async function carPeta(){const el=$("cmap");if(!el)return;try{await muatLeaflet()}catch(e){el.classList.add("off");return}const e2=$("cmap");if(!e2||e2!==el)return;if(cmapO){try{cmapO.remove()}catch(x){}cmapO=null}
  const jl=mc.jl,tj=mc.tj,m=L.map(el,{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false});cmapO=m;
