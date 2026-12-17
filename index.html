@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="149">
+<meta name="ak-ver" content="150">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -435,7 +435,7 @@ let notaP="";let layar="home",sub={Kurir:"Tugas",Warung:"Pesanan",Admin:"Ringkas
  cek=null,cekNo=0,peta=null,lapPeta=null,pos=null,pantau=null,kunciLayar=null,sibuk=false,tm,data={},tambah=false,yakin="",htmlLama="",viewer=null;
 const PUB=["Beranda","Promo","Pesanan","Saya"],homeT=()=>tab=="Beranda"||tab=="Promo"||tab=="Saya";let staf=ambil("ak-staf",[]);
 const tmpl=t=>PUB.includes(t)||staf.includes(t)||!!sesi[t.toLowerCase()];
-const bukaStaf=()=>{const m={kurir:"Kurir",driver:"Driver",warung:"Warung",admin:"Admin"}[(location.hash||"").replace("#","").toLowerCase()];if(!m)return false;if(!staf.includes(m)){staf=[...staf,m];taruh("ak-staf",staf)}tab=m;taruh("ak-tab",tab);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return true};
+const bukaStaf=()=>{if((location.hash||"").toLowerCase()=="#mitra"){tab="Saya";taruh("ak-tab",tab);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return true}const m={kurir:"Kurir",driver:"Driver",warung:"Warung",admin:"Admin"}[(location.hash||"").replace("#","").toLowerCase()];if(!m)return false;if(!staf.includes(m)){staf=[...staf,m];taruh("ak-staf",staf)}tab=m;taruh("ak-tab",tab);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return true};
 bukaStaf();if(!tmpl(tab))tab="Beranda";
 addEventListener("hashchange",()=>{if(bukaStaf()){draw();segar()}});
 const KAT={nasi:"Nasi & lauk",mie:"Mie & bakso",jajan:"Jajanan & camilan",minum:"Minuman",kue:"Kue & roti",lain:"Lainnya"};
@@ -759,6 +759,7 @@ function sayaHTML(){const v=(document.querySelector("meta[name=ak-ver]")||{}).co
  <div class="c r mc m-car"><div><b>AntarCar</b><br><small>Pesan mobil antar penumpang</small></div><button data-a="carBuka">Buka</button></div>
  <div class="c r mc m-jek"><div><b>Antar.Jek</b><br><small>Ojek motor antar penumpang</small></div><button data-a="carBuka" data-i="ojek">Buka</button></div>
  <div class="c r mc m-brg"><div><b>AntarBarang</b><br><small>Kirim barang, tarif sesuai berat dan ukuran</small></div><button data-a="kirimBuka">Buka</button></div>
+ <div class="c f"><b>Gabung jadi mitra AntarKang</b><small>Daftar gratis. Admin akan memeriksa, lalu PIN dikirim lewat WhatsApp.</small><div class="w">${btn("mitraBuka","Warung","🏪 Daftar warung")}${btn("mitraBuka","Kurir","🛵 Daftar kurir")}${btn("mitraBuka","Driver","🚗 Daftar driver")}</div></div>
  <div class="c r"><div><b>Punya toko?</b><br><small>Daftarkan agar muncul di Titip Beli</small></div><button data-a="tokoDaftarBuka">Daftar</button></div>
  ${pushP&&izinPush()?"":`<div class="c r"><div><b>Notifikasi</b><br><small>Kabar saat pesanan diterima, diantar, dan sampai</small></div>${btn("pushP","","Aktifkan",1)}</div>`}
  <div class="c"><small>AntarKang · Bumiayu${v?" · versi "+v:""}</small></div>`}
@@ -1316,6 +1317,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   const ke=a=="laundryJemput",lw={lat:x.lat,lng:x.lng},ru={lat:titik.lat,lng:titik.lng};
   kb={...kb,jem:ke?ru:lw,tuj:ke?lw:ru,berat:"",p:"",l:"",t:"",isi:((ke?"Cucian ke ":"Cucian dari ")+x.nama).slice(0,60),pen:ke?x.nama.slice(0,60):(form.nama||""),wp:ke?x.wa:(form.wa||""),alm:ke?(x.alamat||x.nama):(form.alamat||""),kj:ke?"Ambil cucian di rumah. Kontak: "+(form.nama||"")+" "+(form.wa||""):"Ambil cucian di "+x.nama+" atas nama "+(form.nama||"")};
   taruh("ak-kirim",kb);kbTr=null;layar="kirim";tab="Beranda";taruh("ak-tab",tab);draw();scrollTo(0,0);say("Isi perkiraan berat cucian untuk melihat tarif.");return}
+ if(a=="mitraBuka"){const m=["Warung","Kurir","Driver"].includes(i)?i:"Warung";if(!staf.includes(m)){staf=[...staf,m];taruh("ak-staf",staf)}tab=m;taruh("ak-tab",tab);draw();segar();scrollTo(0,0);return}
  if(a=="tokoDaftarBuka"){if(!tokoU.nama&&!tokoU.wa){tokoU.wa=form.wa||"";tokoU.oleh=form.nama||""}tokoUok=false;layar="tokoDaftar";tab="Beranda";taruh("ak-tab",tab);draw();scrollTo(0,0);return}
  if(a=="tokoDaftarTutup"){layar="titip";draw();return}
  if(a=="tokoKirimU"){if(tokoU.lat===undefined)return say("Pilih titik toko di peta dulu.");try{await api("psnTokoUsul",{nama:tokoU.nama,ket:tokoU.ket,oleh:tokoU.oleh,wa:tokoU.wa,lat:tokoU.lat,lng:tokoU.lng});tokoU={nama:"",ket:"",oleh:"",wa:""};tokoUok=true;draw();scrollTo(0,0)}catch(e){say(e.message)}return}
