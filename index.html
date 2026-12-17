@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="156">
+<meta name="ak-ver" content="159">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -366,7 +366,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .tbs{display:flex;margin:6px 12px 0;border-bottom:1px solid #e3e6ef}.tbs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 0 8px;font-size:14px;font-weight:600;color:#666;margin-bottom:-1px;box-shadow:none}.tbs button.on{color:var(--sx);border-bottom-color:var(--sx)}
 .chips.ck{gap:6px;padding:8px 10px 4px}.chips.ck .chip{flex:1 1 auto;padding:6px 8px;font-size:12px;background:#f0f1f5;color:#444;border:1px solid transparent;border-radius:8px;font-weight:500}.chips.ck .chip.on{background:#fff2ee;border-color:var(--sx);color:var(--sx);font-weight:700;box-shadow:none}.chips.ck .chip .bt{color:#f5a300}
 .wc.iklan{position:relative}.wc.iklan::after{content:"Promosi";position:absolute;right:10px;top:8px;font-size:10.5px;font-weight:700;color:#8a6a1d;background:#fff3d1;border:1px solid #ecd28a;border-radius:4px;padding:1px 6px}
-.sgt{display:flex;flex-direction:column;gap:6px;margin:-2px 0 4px}.sgt button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;background:var(--card);border:1px solid #d6e0f5;border-radius:10px;padding:9px 12px;width:100%}.sgt .si{flex:none;font-size:20px}.sgt .st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;text-align:left}.sgt .st b{font-size:14px;color:var(--tx);white-space:normal;overflow-wrap:anywhere;text-align:left}.sgt .st small{font-size:12px;color:var(--mu);white-space:normal;overflow-wrap:anywhere;text-align:left}
+.cl{position:relative}.cl>textarea,.cl>input{width:100%;padding-right:42px}.cl .x{display:none;position:absolute;right:8px;top:8px;width:30px;height:30px;padding:0;border-radius:50%;background:#e8edf8;color:#44506b;font-size:15px;line-height:30px;text-align:center;border:0}.cl.ada .x{display:block}.cl>input+.x{top:50%;margin-top:-15px}.sgt{display:flex;flex-direction:column;gap:6px;margin:-2px 0 4px}.sgt button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;background:var(--card);border:1px solid #d6e0f5;border-radius:10px;padding:9px 12px;width:100%}.sgt .si{flex:none;font-size:20px}.sgt .st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;text-align:left}.sgt .st b{font-size:14px;color:var(--tx);white-space:normal;overflow-wrap:anywhere;text-align:left}.sgt .st small{font-size:12px;color:var(--mu);white-space:normal;overflow-wrap:anywhere;text-align:left}
 .kangp{border:1.5px dashed #9db7ff;background:var(--card);border-radius:12px;padding:11px 12px}.kangp.on{border-style:solid;border-color:var(--pr)}
 /* v95 kartu menu lebih kecil */
 .sq{flex:0 0 31%;max-width:128px;border-radius:12px}.sq .sf{aspect-ratio:1/1;font-size:34px}
@@ -509,15 +509,15 @@ async function muatTokoL(){try{tokoL=await api("psnTokoDaftar",{})}catch(e){toko
 function saranT(){const W=((typeof kat!="undefined"&&kat&&kat.warung)||[]).filter(w=>w.lat!=null).map(w=>["w:"+w.id,w.nama,"Warung mitra AntarKang",+w.lat,+w.lng,false]);const SM=[...(tokoL||[]),...W];if(!SM.length)return "";const q=(tb.toko||"").trim().toLowerCase();if(q&&tb.tokoPilih==tb.toko)return "";
  const L=SM.filter(x=>!q||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)).slice(0,6);if(!L.length)return "";
  return `<div class="sgt"><small>${q?"Toko yang cocok":"Toko langganan dan warung mitra"} · ketuk untuk memilih, lokasi terisi otomatis</small>${L.map(x=>`<button data-a="pilihToko" data-i="${esc(x[0])}"><span class="si">${String(x[0]).startsWith("w:")?"🍽️":"🏪"}</span><span class="st"><b>${esc(x[1])}</b>${x[2]?`<small>${esc(x[2])}</small>`:""}</span></button>`).join("")}</div>`}
-const bagianGab=()=>bagian().map(id=>({w:id,items:Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,jumlah])=>({nama,jumlah}))})),lapakGab=()=>({id:tb.lapakId||0,toko:tb.toko,barang:tb.barang,est:estN(),beliLat:tb.beli.lat,beliLng:tb.beli.lng});
-const estN=()=>Number(String(tb.est).replace(/\D/g,""))||0;let gabL=true;const lapT=()=>!!tb.beli&&!tb.kang&&(!!tb.lapak||(gabL&&bagian().length>0)),gabT=()=>lapT()&&gabL&&bagian().length>0,bagP=()=>gabT()?bagianGab():[];
+const bagianGab=()=>bagian().map(id=>({w:id,items:Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,jumlah])=>({nama,jumlah}))})),lapakGab=()=>({id:tb.lapakId||0,toko:tb.lapak?tb.toko:tokoKirim(),barang:tb.barang,est:estN(),beliLat:tb.beli.lat,beliLng:tb.beli.lng});
+const estN=()=>Number(String(tb.est).replace(/\D/g,""))||0;const gabL=true;const lapT=()=>!!tb.beli&&(!!tb.lapak||(gabL&&bagian().length>0)),gabT=()=>lapT()&&gabL&&bagian().length>0,bagP=()=>gabT()?bagianGab():[];
 function totalT(){if(!(cekT&&cekT.ongkir!==undefined&&estN()))return "-";if(lapT()&&cekT.gabung)return rp((gabT()?subSemua():0)+estN()+cekT.ongkir+kat.fee+(cekT.feeTambah||0)+(cekT.parkir||0)-(cekT.pot||0));return rp(estN()+cekT.ongkir+kat.fee)}
 function ringkasanT(){const row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
  if(!tb.beli)return "<small>Pilih lokasi beli di peta untuk melihat ongkir.</small>";
  if(!titik)return "<small>Pilih titik antar di peta untuk melihat ongkir.</small>";
  if(!cekT||cekT.memuat)return "<small>Menghitung ongkir...</small>";
  if(cekT.galat)return `<b>${esc(cekT.galat)}</b><br><button data-a="hitungUlangT">Hitung ulang</button>`;
- if(lapT()&&cekT.gabung)return (gabT()?bagian().map(id=>row(esc(wObj(id).nama||id),rp(subWid(id)))).join(""):"")+row((tb.lapak?"Lapak: ":"Titip beli: ")+esc(tb.toko||(tb.lapak?"lapak":"toko")),estN()?rp(estN()):"-")+row(`Ongkir ${cekT.n>1?"tempat terjauh ":""}(${koma(cekT.km)} km)`,rp(cekT.ongkirUtama))+(cekT.n>1?row(`Biaya mampir (${cekT.n-1} x ${rp(cekT.perTempat)})`,rp(cekT.tambah)):"")+row("Biaya layanan",rp(kat.fee+(cekT.feeTambah||0)))+(cekT.parkir?row("Parkir warung",rp(cekT.parkir)):"")+(cekT.pot?row("Potongan promo warung","-"+rp(cekT.pot)):"")+
+ if(lapT()&&cekT.gabung)return (gabT()?bagian().map(id=>row(esc(wObj(id).nama||id),rp(subWid(id)))).join(""):"")+row((tb.lapak?"Lapak: ":"Titip beli: ")+esc(tb.kang&&!tb.lapak?"Kang pilihkan toko":tb.toko||(tb.lapak?"lapak":"toko")),estN()?rp(estN()):"-")+row(`Ongkir ${cekT.n>1?"tempat terjauh ":""}(${koma(cekT.km)} km)`,rp(cekT.ongkirUtama))+(cekT.n>1?row(`Biaya mampir (${cekT.n-1} x ${rp(cekT.perTempat)})`,rp(cekT.tambah)):"")+row("Biaya layanan",rp(kat.fee+(cekT.feeTambah||0)))+(cekT.parkir?row("Parkir warung",rp(cekT.parkir)):"")+(cekT.pot?row("Potongan promo warung","-"+rp(cekT.pot)):"")+
  `<div class="r"><b>Total</b><b>${totalT()}</b></div><small>${gabT()?"Satu Kang membeli semuanya, jadi ongkir hanya tambahan tempat. ":""}Harga lapak sudah pasti sesuai daftar. Bayar tunai ke Kang.</small>`;
  return row("Perkiraan barang",estN()?rp(estN()):"-")+row(`Ongkir (${koma(cekT.km)} km)`,rp(cekT.ongkir))+row("Biaya layanan",rp(kat.fee))+
  `<div class="r"><b>Perkiraan total</b><b>${totalT()}</b></div><small>Harga barang final sesuai nota belanja Kang, maksimal perkiraan +30%. Bila ada parkir, Kang menambahkannya sesuai karcis sebelum total final. Jarak dihitung dari lokasi beli ke titik antar.</small>`}
@@ -529,7 +529,7 @@ async function cekOngkirT(){const no=++cekTNo;if(!tb.beli||!titik){cekT=null;tam
 function lapakTitipHTML(){const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="lapakBuka" aria-label="Kembali">←</button><b>Pesan dari ${esc(tb.toko||"Lapak")}</b></div>
  <div class="pad f"><div class="c" style="margin:0"><b>🍎 ${esc(tb.toko||"Lapak")}</b><br><small>${esc(tb.barang).replace(/\n/g,"<br>")}</small><div class="r" style="margin-top:6px"><b>Harga belanja</b><b>${rp(estN())}</b></div><small>Harga sesuai daftar lapak. Kang membelikan, Anda bayar tunai ke Kang.</small></div>
- ${bagian().length?`<button data-a="gabLToggle" class="kangp ${gabL?"on":""}" style="text-align:left">${gabL?"✅":"🍽️"} <b>Gabung dengan keranjang makanan (${bagian().length} warung, ${jumlahSemua()} item)</b><br><small>Satu Kang belanja semuanya. Ongkir hanya tambahan tempat, bukan ongkir baru.</small></button>`:""}
+ 
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
  <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}
  <div class="c" style="margin:0" id="hitungT">${ringkasanT()}</div><small>Bayar tunai ke Kang saat barang sampai. Kang tidak boleh meminta tambahan di luar total.</small></div>
@@ -537,12 +537,12 @@ function lapakTitipHTML(){const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"te
 function titipHTML(){if(tb.lapak)return lapakTitipHTML();const fi=(k,l,t)=>`<input data-k="${k}" type="${t||"text"}" placeholder="${l}" aria-label="${l}" value="${esc(form[k])}">`;
  return `<div class="hd"><button data-a="kembali" aria-label="Kembali">←</button><b>Titip Beli</b></div>
  <div class="pad f"><small>Butuh barang yang tidak ada di daftar warung? Tulis di sini, Kang yang belikan. Bayar tunai (COD) sesuai nota belanja.</small>
- <textarea data-kt="barang" rows="4" maxlength="300" placeholder="Barang yang dibeli, satu baris satu barang. Contoh: Gula 1 kg" aria-label="Barang yang dibeli">${esc(tb.barang)}</textarea>
+ <div class="cl ${tb.barang?"ada":""}"><textarea data-kt="barang" rows="4" maxlength="300" placeholder="Barang yang dibeli, satu baris satu barang. Contoh: Gula 1 kg" aria-label="Barang yang dibeli">${esc(tb.barang)}</textarea><button type="button" class="x" data-a="hapusIsi" data-i="barang" aria-label="Hapus tulisan">✕</button></div>
  <input id="tbe" data-kt="est" inputmode="numeric" placeholder="Perkiraan total harga barang, contoh: 25.000" aria-label="Perkiraan harga" value="${esc(tb.est)}">
  <button data-a="kangPilih" class="kangp ${tb.kang?"on":""}" style="text-align:left">${tb.kang?"✅":"🙋"} <b>Saya tidak tahu tokonya, Kang yang pilihkan</b></button>
- ${tb.kang?`<input data-kt="kangc" maxlength="78" placeholder="Catatan untuk Kang (opsional): merek, jenis toko, anggaran" aria-label="Catatan untuk Kang" value="${esc(tb.kangc||"")}"><small>Kang memilih toko yang sesuai dan terdekat. Ongkir perkiraan dihitung dari ${esc(acuanT().nama)}. Bila toko yang dipilih jauh berbeda, Kang atau Admin akan menghubungi Anda lewat WA sebelum membeli.</small>`:`<input data-kt="toko" maxlength="100" placeholder="Nama/alamat toko atau ciri-cirinya, agar Kang mudah menemukan" aria-label="Tempat beli" value="${esc(tb.toko)}">
+ ${tb.kang?`<input data-kt="kangc" maxlength="78" placeholder="Catatan untuk Kang (opsional): merek, jenis toko, anggaran" aria-label="Catatan untuk Kang" value="${esc(tb.kangc||"")}"><small>Kang memilih toko yang sesuai dan terdekat. Ongkir perkiraan dihitung dari ${esc(acuanT().nama)}. Bila toko yang dipilih jauh berbeda, Kang atau Admin akan menghubungi Anda lewat WA sebelum membeli.</small>`:`<div class="cl ${tb.toko?"ada":""}"><input data-kt="toko" maxlength="100" placeholder="Nama/alamat toko atau ciri-cirinya, agar Kang mudah menemukan" aria-label="Tempat beli" value="${esc(tb.toko)}"><button type="button" class="x" data-a="hapusIsi" data-i="toko" aria-label="Hapus tulisan">✕</button></div>
  <div id="sgT">${saranT()}</div>
- ${bagian().length&&!tb.kang?`<button data-a="gabLToggle" class="kangp ${gabL?"on":""}" style="text-align:left">${gabL?"✅":"🍽️"} <b>Gabung dengan keranjang makanan (${bagian().length} warung, ${jumlahSemua()} item)</b><br><small>Satu Kang belanja semuanya. Ongkir hanya tambahan tempat, bukan ongkir baru.</small></button>`:""}
+ 
  <button data-a="petaBukaB" style="text-align:left">🛒 ${tb.beli?"<b>Lokasi beli sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih lokasi beli di peta</b>"}</button>`}
  <button data-a="petaBuka" style="text-align:left">📍 ${titik?"<b>Titik antar sudah dipilih</b> · ketuk untuk mengubah":"<b>Pilih titik antar di peta</b>"}</button>
  <div class="g2">${fi("nama","Nama")}${fi("wa","Nomor WA","tel")}</div>${fi("alamat","Desa, RT/RW, patokan rumah")}
@@ -1120,7 +1120,7 @@ document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.jq){jasaQ=t.value;const e=$("jlist");if(e)e.innerHTML=jasaListHTML();return}
  if(t.dataset.tkc){tokoE.acuan=t.checked;return}
  if(t.dataset.ct!==undefined){cats[t.dataset.ct]=t.value;return}
- const kt=t.dataset.kt;if(kt){tb[kt]=t.value;taruh("ak-titip",tb);if(kt=="est")tampilT();if(kt=="kangc"){tb.kangc=t.value.replace(/[<>]/g,"")}if(kt=="toko"&&$("sgT"))$("sgT").innerHTML=saranT()}});
+ const kt=t.dataset.kt;if(kt){tb[kt]=t.value;taruh("ak-titip",tb);if(kt=="est")tampilT();if(kt=="kangc"){tb.kangc=t.value.replace(/[<>]/g,"")}if(kt=="toko"&&$("sgT"))$("sgT").innerHTML=saranT();const pw=t.parentNode;if(pw&&pw.classList&&pw.classList.contains("cl"))pw.classList.toggle("ada",!!t.value)}});
 
 
 /* ---------- rekap kurir ---------- */
@@ -1270,8 +1270,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="petaBukaW")return bukaPeta("warung");
  if(a=="petaBukaB")return bukaPeta("beli");
  if(a=="titipBuka"){if(tb.lapak){tb={barang:"",est:"",toko:"",beli:null,kang:false};taruh("ak-titip",tb)}layar="titip";draw();window.scrollTo(0,0);muatTokoL().then(()=>{if(layar=="titip"){if(tb.kang){tb.beli=acuanT();cekOngkirT()}if($("sgT"))$("sgT").innerHTML=saranT()}});return cekOngkirT()}
- if(a=="gabLToggle"){gabL=!gabL;draw();return cekOngkirT()}
+ 
  if(a=="kangPilih"){tb.kang=!tb.kang;if(tb.kang){tb.beliSendiri=tb.beli;tb.beli=acuanT()}else{tb.beli=tb.beliSendiri||null}taruh("ak-titip",tb);draw();return cekOngkirT()}
+ if(a=="hapusIsi"){const k=i=="toko"?"toko":"barang";tb[k]="";if(k=="toko")tb.tokoPilih="";taruh("ak-titip",tb);const el=document.querySelector('[data-kt="'+k+'"]');if(el){el.value="";el.focus();if(el.parentNode&&el.parentNode.classList)el.parentNode.classList.remove("ada")}if(k=="toko"&&$("sgT"))$("sgT").innerHTML=saranT();return}
  if(a=="pilihToko"){const x=String(i).startsWith("w:")?(()=>{const w=((kat&&kat.warung)||[]).find(z=>"w:"+z.id==i);return w&&w.lat!=null?["w:"+w.id,w.nama,"",+w.lat,+w.lng]:null})():(tokoL||[]).find(z=>z[0]==i);if(!x)return;tb.kang=false;tb.toko=x[1];tb.tokoPilih=x[1];tb.beli={lat:x[3],lng:x[4]};taruh("ak-titip",tb);draw();return cekOngkirT()}
  if(a=="petaBukaT")return bukaPeta("toko");
  if(a=="petaBukaU")return bukaPeta("tokoU");
