@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="159">
+<meta name="ak-ver" content="160">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -786,8 +786,8 @@ function warungHTML(){const w=cur,m=menuC[w.id],n=jumlahItem();
  <div class="cover${w.foto?" ft":""}">${w.foto?`<img class="bg" src="${esc(w.foto)}" alt="" aria-hidden="true"><img class="fg" src="${esc(w.foto)}" alt="">`:"🍽️"}</div>
  <div class="wh"><h2>${esc(w.nama)}</h2><div>${bintang(w.rating,w.nRating)}</div><small>${w.buka?"Buka":"<b>Tutup</b>, pesanan belum bisa dibuat"}${w.parkir?" · Parkir "+rp(w.parkir):""}</small></div>
  ${(()=>{const L=cabangLain(w);return L.length?`<div class="cb"><b>Cabang lain (${L.length})</b>${L.map(x=>{const t=taksir(x);return `<button class="cbr ${x.buka?"":"tutup"}" data-a="buka" data-i="${esc(x.id)}"><span>${esc(x.nama)}</span><small>${x.buka?"Buka":"Tutup"}${t&&!t.jauh?" · "+koma(t.km)+" km":""}</small><i>›</i></button>`}).join("")}</div>`:""})()}
- ${!m?`<div class="c mu">Memuat menu...</div>`:m.length?m.map((x,i)=>`<div class="mrow ${x.ada?"":"habis"}">${thumb(x.f1,"🍽️",x.f1?"foto":"",i)}<div class="km"><b>${esc(x.nama)}${(w.laris||[]).includes(x.nama)?` <span class="pl lr">🔥 Terlaris</span>`:""}</b><small>${x.diskon?hrg(x.hargaAkhir,x.harga,1):hrg(x.harga)}${x.n2?" · 2 foto":""}</small></div>
-  ${!x.ada?'<span class="tag gray">Habis</span>':!w.buka?"":cart[x.nama]?`<div class="q">${btn("min",i,"−")}<b>${cart[x.nama]}</b>${btn("plus",i,"+",1)}</div>`:btn("plus",i,"+ Tambah",1)}</div>`).join(""):`<div class="c mu">Belum ada menu.</div>`}
+ ${!m?`<div class="c mu">Memuat menu...</div>`:m.length?`<div class="mgrid">`+m.map((x,i)=>`<div class="mrow ${x.ada?"":"habis"}">${thumb(x.f1,"🍽️",x.f1?"foto":"",i)}<div class="km"><b>${esc(x.nama)}${(w.laris||[]).includes(x.nama)?` <span class="pl lr">🔥 Terlaris</span>`:""}</b><small>${x.diskon?hrg(x.hargaAkhir,x.harga,1):hrg(x.harga)}${x.n2?" · 2 foto":""}</small></div>
+  ${!x.ada?'<span class="tag gray">Habis</span>':!w.buka?"":cart[x.nama]?`<div class="q">${btn("min",i,"−")}<b>${cart[x.nama]}</b>${btn("plus",i,"+",1)}</div>`:btn("plus",i,"+ Tambah",1)}</div>`).join("")+`</div>`:`<div class="c mu">Belum ada menu.</div>`}
  ${barKeranjang()}`}
 function bayarPilih(){const b=kat&&kat.bayar||{};const op=[["COD","Tunai (COD)",1],["DANA","Dana",!!b.dana&&b.pelanggan!==false],["TRANSFER","Transfer bank",!!b.bank&&b.pelanggan!==false]];
  if(!op.some(x=>x[0]==form.bayar&&x[2]))form.bayar="COD";
@@ -1098,7 +1098,7 @@ function draw(otomatis){
  let h;
  if(tab=="Beranda")h=layar=="car"?carHTML():layar=="kirim"?kirimHTML():layar=="keranjang"?keranjangHTML():layar=="titip"?titipHTML():layar=="tokoDaftar"?tokoDaftarHTML():layar=="jasa"?jasaHTML():layar=="lapak"?lapakHTML():layar=="jasaForm"?jasaFormHTML():layar=="warung"&&cur?warungHTML():layar=="checkout"&&cur?(gab?checkoutGabungHTML():checkoutHTML()):homeHTML();
  else if(tab=="Promo")h=promoHTML();else if(tab=="Saya")h=sayaHTML();else if(tab=="Pesanan")h=pesananHTML();else if(tab=="Kurir")h=kurirHTML();else if(tab=="Driver")h=driverHTML();else if(tab=="Warung")h=warungMitraHTML();else h=adminHTML();
- if(otomatis&&h===htmlLama)return;htmlLama=h;$("app").innerHTML=h;if(tab=="Beranda"&&layar=="car"&&$("cmap"))carPeta();ntGambar()}
+ if(otomatis&&h===htmlLama)return;htmlLama=h;$("app").innerHTML=h;$("app").dataset.w=tab=="Beranda"&&(layar=="home"||(layar=="warung"&&cur))?"lebar":"sedang";if(tab=="Beranda"&&layar=="car"&&$("cmap"))carPeta();ntGambar()}
 function renderViewer(){const v=viewer,el=$("vw");if(!v){el.classList.remove("on");return}
  el.classList.add("on");el.innerHTML=`<img src="${esc(v.fs[v.i])}" alt="${esc(v.nama)}"><div><b>${esc(v.nama)}</b> · foto ${v.i+1}/${v.n2?2:1}</div>${v.n2?`<button data-a="vNext">${v.fs.length>1?"Foto berikutnya":"Memuat foto ke-2..."}</button>`:""}<small>Ketuk di mana saja untuk menutup</small>`}
 async function lihatFoto(x){viewer={nama:x.nama,fs:[x.f1],i:0,n2:x.n2};renderViewer();const k=cur.id+"|"+x.nama;
@@ -1734,6 +1734,32 @@ var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(func
 #insp{position:fixed;inset:0;z-index:30;background:#0008;display:none;align-items:flex-end;justify-content:center}#insp.on{display:flex}
 #insp div{background:var(--card);color:var(--tx);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 #insp h3{margin:0 0 8px;font-size:18px}#insp ol{margin:0 0 14px;padding-left:20px;line-height:1.6;font-size:15px}#insp button{width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;background:var(--pr);color:#fff;font-size:15px}
+
+/* ---------- tampilan desktop (layar lebar) ---------- */
+@media (min-width:900px){
+#app[data-w=lebar]{max-width:min(1120px,100vw)}
+#app[data-w=sedang]{max-width:min(820px,100vw)}
+body:has(#app[data-w=lebar]) #nav,body:has(#app[data-w=lebar]) #upd{max-width:min(1120px,100vw)}
+body:has(#app[data-w=lebar]) .bar{max-width:1096px}
+body:has(#app[data-w=lebar]) #alarm,body:has(#app[data-w=lebar]) #msg{max-width:1096px}
+body:has(#app[data-w=lebar]) #ins{max-width:1090px}
+body:has(#app[data-w=sedang]) #nav,body:has(#app[data-w=sedang]) #upd{max-width:min(820px,100vw)}
+body:has(#app[data-w=sedang]) .bar{max-width:796px}
+#insp{align-items:center}#insp div{max-width:480px;border-radius:20px}
+#app .top,#app .hd{border-radius:0 0 22px 22px}
+.mode{flex-wrap:nowrap}.mode button{flex:1 1 0;min-width:0}
+.kg{padding-left:6px;padding-right:6px}
+#daftar{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+#daftar>.sj,#daftar>.slide,#daftar>.lagi,#daftar>.c,#daftar>div:not(.wc){grid-column:1/-1}
+#daftar .wc:hover,.sq:hover,.mrow:hover{filter:brightness(.97)}
+#daftar .wc{cursor:pointer}
+.slide.sqr{flex-wrap:nowrap}.sq{flex:0 0 150px;max-width:150px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:0 12px}
+.mgrid .mrow{border-radius:12px;margin-bottom:8px;border:1px solid var(--ln)}
+.cover{height:220px}
+.kg .ktw{grid-template-rows:auto;grid-auto-columns:92px;gap:10px 6px}
+}
+@media (min-width:1400px){#app[data-w=lebar]{max-width:min(1280px,100vw)}body:has(#app[data-w=lebar]) #nav,body:has(#app[data-w=lebar]) #upd{max-width:min(1280px,100vw)}body:has(#app[data-w=lebar]) .bar{max-width:1256px}body:has(#app[data-w=lebar]) #alarm,body:has(#app[data-w=lebar]) #msg{max-width:1256px}body:has(#app[data-w=lebar]) #ins{max-width:1250px}#daftar{grid-template-columns:1fr 1fr 1fr}.mgrid{grid-template-columns:1fr 1fr 1fr}}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
