@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="153">
+<meta name="ak-ver" content="154">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -366,7 +366,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 .tbs{display:flex;margin:6px 12px 0;border-bottom:1px solid #e3e6ef}.tbs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 0 8px;font-size:14px;font-weight:600;color:#666;margin-bottom:-1px;box-shadow:none}.tbs button.on{color:var(--sx);border-bottom-color:var(--sx)}
 .chips.ck{gap:6px;padding:8px 10px 4px}.chips.ck .chip{flex:1 1 auto;padding:6px 8px;font-size:12px;background:#f0f1f5;color:#444;border:1px solid transparent;border-radius:8px;font-weight:500}.chips.ck .chip.on{background:#fff2ee;border-color:var(--sx);color:var(--sx);font-weight:700;box-shadow:none}.chips.ck .chip .bt{color:#f5a300}
 .wc.iklan{position:relative}.wc.iklan::after{content:"Promosi";position:absolute;right:10px;top:8px;font-size:10.5px;font-weight:700;color:#8a6a1d;background:#fff3d1;border:1px solid #ecd28a;border-radius:4px;padding:1px 6px}
-.sgt{display:flex;flex-direction:column;gap:6px;margin:-2px 0 4px}.sgt button{text-align:left;background:var(--card);border:1px solid #d6e0f5;border-radius:10px;padding:9px 12px}
+.sgt{display:flex;flex-direction:column;gap:6px;margin:-2px 0 4px}.sgt button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;background:var(--card);border:1px solid #d6e0f5;border-radius:10px;padding:9px 12px;width:100%}.sgt .si{flex:none;font-size:20px}.sgt .st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;text-align:left}.sgt .st b{font-size:14px;color:var(--tx);white-space:normal;overflow-wrap:anywhere;text-align:left}.sgt .st small{font-size:12px;color:var(--mu);white-space:normal;overflow-wrap:anywhere;text-align:left}
 .kangp{border:1.5px dashed #9db7ff;background:var(--card);border-radius:12px;padding:11px 12px}.kangp.on{border-style:solid;border-color:var(--pr)}
 /* v95 kartu menu lebih kecil */
 .sq{flex:0 0 31%;max-width:128px;border-radius:12px}.sq .sf{aspect-ratio:1/1;font-size:34px}
@@ -508,7 +508,7 @@ async function muatUsul(){try{tokoUs=await api("psnTokoUsulan",{peran:"admin",id
 async function muatTokoL(){try{tokoL=await api("psnTokoDaftar",{})}catch(e){tokoL=tokoL||[]}}
 function saranT(){const W=((typeof kat!="undefined"&&kat&&kat.warung)||[]).filter(w=>w.lat!=null).map(w=>["w:"+w.id,w.nama,"Warung mitra AntarKang",+w.lat,+w.lng,false]);const SM=[...(tokoL||[]),...W];if(!SM.length)return "";const q=(tb.toko||"").trim().toLowerCase();if(q&&tb.tokoPilih==tb.toko)return "";
  const L=SM.filter(x=>!q||x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)).slice(0,6);if(!L.length)return "";
- return `<div class="sgt"><small>${q?"Toko yang cocok":"Toko langganan dan warung mitra"} · ketuk untuk memilih, lokasi terisi otomatis</small>${L.map(x=>`<button data-a="pilihToko" data-i="${esc(x[0])}">${String(x[0]).startsWith("w:")?"🍽️":"🏪"} <b>${esc(x[1])}</b>${x[2]?` <small>${esc(x[2])}</small>`:""}</button>`).join("")}</div>`}
+ return `<div class="sgt"><small>${q?"Toko yang cocok":"Toko langganan dan warung mitra"} · ketuk untuk memilih, lokasi terisi otomatis</small>${L.map(x=>`<button data-a="pilihToko" data-i="${esc(x[0])}"><span class="si">${String(x[0]).startsWith("w:")?"🍽️":"🏪"}</span><span class="st"><b>${esc(x[1])}</b>${x[2]?`<small>${esc(x[2])}</small>`:""}</span></button>`).join("")}</div>`}
 const bagianGab=()=>bagian().map(id=>({w:id,items:Object.entries(carts[id]).filter(([,n])=>n>0).map(([nama,jumlah])=>({nama,jumlah}))})),lapakGab=()=>({id:tb.lapakId||0,toko:tb.toko,barang:tb.barang,est:estN(),beliLat:tb.beli.lat,beliLng:tb.beli.lng});
 const estN=()=>Number(String(tb.est).replace(/\D/g,""))||0;let gabL=true;const lapT=()=>!!tb.beli&&!tb.kang&&(!!tb.lapak||(gabL&&bagian().length>0)),gabT=()=>lapT()&&gabL&&bagian().length>0,bagP=()=>gabT()?bagianGab():[];
 function totalT(){if(!(cekT&&cekT.ongkir!==undefined&&estN()))return "-";if(lapT()&&cekT.gabung)return rp((gabT()?subSemua():0)+estN()+cekT.ongkir+kat.fee+(cekT.feeTambah||0)+(cekT.parkir||0)-(cekT.pot||0));return rp(estN()+cekT.ongkir+kat.fee)}
