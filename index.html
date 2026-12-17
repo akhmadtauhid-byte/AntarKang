@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="150">
+<meta name="ak-ver" content="151">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1736,12 +1736,13 @@ var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(func
 (function(){
 var ev=null,d=document.getElementById("ins"),p=document.getElementById("insp");
 function std(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
-function lewat(){try{var t=Number(localStorage.getItem("ak-ins")||0);return Date.now()-t<6048e5}catch(e){return false}}
+function lewat(){try{if(localStorage.getItem("ak-sudah")==="1")return true;var t=Number(localStorage.getItem("ak-ins")||0);return Date.now()-t<6048e5}catch(e){return false}}
+try{if(std())localStorage.setItem("ak-sudah","1")}catch(e){}
 function tutup(){d.classList.remove("on");try{localStorage.setItem("ak-ins",String(Date.now()))}catch(e){}}
 function ios(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function tampil(){if(std()||lewat()||location.hash.length>1)return;d.classList.add("on")}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;tampil()});
-window.addEventListener("appinstalled",function(){d.classList.remove("on");p.classList.remove("on")});
+window.addEventListener("appinstalled",function(){try{localStorage.setItem("ak-sudah","1")}catch(e){}d.classList.remove("on");p.classList.remove("on")});
 function langkah(){var j=document.getElementById("insj"),o=document.getElementById("inso");
 if(ios()){j.textContent="Pasang di iPhone";o.innerHTML="<li>Buka antarkang.xyz di <b>Safari</b>.</li><li>Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>.</li><li>Tekan <b>Tambah</b>.</li>"}
 else{j.textContent="Pasang di Android";o.innerHTML="<li>Tekan menu <b>⋮</b> di pojok browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Tekan <b>Instal</b>.</li>"}
