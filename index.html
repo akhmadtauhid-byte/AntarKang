@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="148">
+<meta name="ak-ver" content="149">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1720,6 +1720,37 @@ skripSiap=true;
 (function(){var lihat={};function kunci(i){return i.id||(i.getAttribute("aria-label")||"pin")}
 function pasang(){document.querySelectorAll('input[type=password]:not([data-eye]),input[data-eye="1"][type=text]:not(.pwx>input)').forEach(function(i){if(i.dataset.eye&&i.parentNode.className=="pwx")return;i.dataset.eye="1";var w=document.createElement("span");w.className="pwx";if(i.style.width){w.style.width=i.style.width;i.style.width="100%"}i.parentNode.insertBefore(w,i);w.appendChild(i);var b=document.createElement("button");b.type="button";b.className="pwe";function tampil(on){i.type=on?"text":"password";b.textContent=on?"\uD83D\uDE48":"\uD83D\uDC41";b.setAttribute("aria-label",on?"Sembunyikan PIN":"Lihat PIN")}tampil(!!lihat[kunci(i)]);b.addEventListener("mousedown",function(e){e.preventDefault()});b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var on=i.type=="password";lihat[kunci(i)]=on;tampil(on)});w.appendChild(b)})}
 var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;pasang()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",pasang)})();
+</script>
+<style>
+#ins{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:540px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:6;background:var(--grad,#13306f);color:#fff;border-radius:16px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px #08153d55}
+#ins.on{display:flex}#ins b{flex:1;font-size:14px;line-height:1.25}#ins button{border:0;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;background:#ffc93c;color:#0b1f5c}#ins button.x{background:none;color:#fff;padding:6px 8px;font-size:16px}
+#insp{position:fixed;inset:0;z-index:30;background:#0008;display:none;align-items:flex-end;justify-content:center}#insp.on{display:flex}
+#insp div{background:var(--card);color:var(--tx);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#insp h3{margin:0 0 8px;font-size:18px}#insp ol{margin:0 0 14px;padding-left:20px;line-height:1.6;font-size:15px}#insp button{width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;background:var(--pr);color:#fff;font-size:15px}
+</style>
+<div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
+<div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
+<script>
+(function(){
+var ev=null,d=document.getElementById("ins"),p=document.getElementById("insp");
+function std(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+function lewat(){try{var t=Number(localStorage.getItem("ak-ins")||0);return Date.now()-t<6048e5}catch(e){return false}}
+function tutup(){d.classList.remove("on");try{localStorage.setItem("ak-ins",String(Date.now()))}catch(e){}}
+function ios(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function tampil(){if(std()||lewat()||location.hash.length>1)return;d.classList.add("on")}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;tampil()});
+window.addEventListener("appinstalled",function(){d.classList.remove("on");p.classList.remove("on")});
+function langkah(){var j=document.getElementById("insj"),o=document.getElementById("inso");
+if(ios()){j.textContent="Pasang di iPhone";o.innerHTML="<li>Buka antarkang.xyz di <b>Safari</b>.</li><li>Tekan tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>.</li><li>Tekan <b>Tambah</b>.</li>"}
+else{j.textContent="Pasang di Android";o.innerHTML="<li>Tekan menu <b>⋮</b> di pojok browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Tekan <b>Instal</b>.</li>"}
+p.classList.add("on")}
+document.getElementById("insb").onclick=function(){if(ev){var e=ev;ev=null;e.prompt();e.userChoice.then(function(){d.classList.remove("on")},function(){})}else langkah()};
+document.getElementById("insx").onclick=tutup;
+document.getElementById("insc").onclick=function(){p.classList.remove("on")};
+p.onclick=function(e){if(e.target===p)p.classList.remove("on")};
+if(ios())setTimeout(tampil,2500);
+else setTimeout(function(){if(!ev&&!std()&&!lewat()&&/android/i.test(navigator.userAgent)&&location.hash.length<2)d.classList.add("on")},4000);
+})();
 </script>
 </body>
 </html>
