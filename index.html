@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="164">
+<meta name="ak-ver" content="165">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -475,6 +475,7 @@ async function muat(aksi,tambahan){
  if(homeT())return;
  if(tab=="Admin"&&sub.Admin=="Toko"){if(!tokoL)await muatTokoL();await muatUsul()}
  if(tab=="Admin"&&sub.Admin=="Jasa"&&!jasaFormOn){await muatJasaAd()}
+ if(tab=="Admin"&&sub.Admin=="Siaran"&&!sr.info&&sesi.admin){try{sr.info=await api("siaranInfo",{pin:sesi.admin.pin})}catch(e){say(e.message)}}
  if(tab=="Admin"&&(sub.Admin=="Kurir"||sub.Admin=="Mobil")){await muatKd();await muatFitur()}
  if(tab=="Kurir"&&sub.Kurir=="Toko"&&!tokoL)await muatTokoL();
  if(tab=="Driver")return muatDrv();if(tab=="Admin"&&sub.Admin=="Mobil")return muatAdmCar();
@@ -1005,9 +1006,10 @@ function warungMitraHTML(){if(!akun())return login();const d=data.warung;if(!d)r
 
 /* ---------- Admin ---------- */
 function adminHTML(){if(!akun())return login();const d=data.admin;if(!d)return `<div class="c mu">Memuat...</div>`;const s=sub.Admin;
- const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Laporan","Pesanan","Kurir","Mobil","Toko","Jasa","Rekap","Warung","Pendaftaran","Tarif","Bayar","Promosi","Akun"])}`;
+ const head=`<div class="brand"><b>Admin</b></div>${seg("Admin",["Ringkas","Laporan","Pesanan","Kurir","Mobil","Toko","Jasa","Rekap","Warung","Pendaftaran","Siaran","Tarif","Bayar","Promosi","Akun"])}`;
  if(s=="Mobil")return head+fiturHTML()+kdAdminHTML("driver")+admCarHTML();
  if(s=="Jasa")return head+jasaAdminHTML();
+ if(s=="Siaran")return head+siaranHTML();
  if(s=="Toko")return head+usulHTML()+`<div class="c f"><b>${tokoE.id?"Ubah toko":"Tambah toko langganan"}</b><small>Simpan toko yang sering dititipi belanja. Pelanggan tinggal memilih nama, lokasi dan ongkir otomatis.</small>
   <input data-tk="nama" maxlength="60" placeholder="Nama toko, contoh: Toko Jaya Makmur" aria-label="Nama toko" value="${esc(tokoE.nama)}"><input data-tk="ket" maxlength="100" placeholder="Ciri atau alamat, contoh: depan RSU Allam, Jatisawit" aria-label="Ciri toko" value="${esc(tokoE.ket)}">
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-tkc="acuan" ${tokoE.acuan?"checked":""}><small>Jadikan titik acuan ongkir untuk "Kang yang pilihkan toko" (pilih satu, misalnya pasar utama)</small></label>
@@ -1047,6 +1049,7 @@ const perkecil=(file,W,H,langkah,batas)=>new Promise((ok,no)=>{const url=URL.cre
  im.onerror=()=>no(new Error("File itu tidak bisa dibaca sebagai foto."));im.src=url});
 const fotoMenu=f=>perkecil(f,1,1,[[288,.65],[240,.55],[200,.5]],38000);
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.fb||!t.files||!t.files[0])return;try{say("Memproses foto...");fotoAntar[t.dataset.fb]=await perkecil(t.files[0],4,3,[[480,.6],[400,.55],[320,.5]],40000);draw()}catch(x){say(x.message||"Foto gagal.")}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.srt!==undefined){srBaca();sr.tpl=t.value;sr.pra=null;draw();return}if(t.dataset.sru){srBaca();sr.untuk[t.dataset.sru]=t.checked;sr.pra=null;return}if(t.dataset.sr!==undefined){sr.nilai[t.dataset.sr]=t.value;sr.pra=null}});
 document.addEventListener("change",async e=>{const t=e.target;if(t.dataset&&t.dataset.ktj){ktpJ[t.dataset.ktj]=t.value;return}if(!t.dataset||!t.dataset.ktp||!t.files||!t.files[0])return;const k=t.dataset.ktp;try{say("Memproses foto identitas...");const d=await perkecil(t.files[0],4,3,[[1000,.72],[900,.64],[800,.56],[720,.5],[640,.45]],150000);const v=id=>$(id)?$(id).value:null;if(k=="kd"){if(v("kdn")!==null){kd.nama=v("kdn");kd.wa=v("kdw");kd.motor=v("kdm");kd.alamat=v("kda")}}else if(v("ddn")!==null){dd.nama=v("ddn");dd.wa=v("ddw");dd.tipe=v("ddt")||"L";dd.mobil=v("ddm");dd.plat=v("ddp");dd.warna=v("ddc");dd.alamat=v("dda")}ktpF[k]=d;draw();say("Foto identitas siap dikirim.")}catch(x){say(x.message||"Foto gagal.")}});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||t.dataset.fl===undefined||!t.files||!t.files[0])return;const l=lpO.lay&&lpO.lay[+t.dataset.fl];if(!l)return;try{say("Memproses foto...");const f=await fotoMenu(t.files[0]),r=await api("jasaFoto",{jasa:lpO.id,pin:lpO.pin,foto:f});l.f=r.url;const el=$("lplist");if(el)el.innerHTML=lapakListHTML();say("Foto terpasang. Tekan Simpan.")}catch(x){say(x.message||"Foto gagal.")}t.value=""});
 const fotoSampul=f=>perkecil(f,2,1,[[480,.6],[400,.55],[320,.5]],40000);
@@ -1134,6 +1137,15 @@ const tglP=t=>new Date(t).toLocaleDateString("id-ID",{weekday:"short",day:"numer
 let rekSibuk=false;
 let strukOn=false;
 let qrisK={},qrisSaya=null,qrisSayaId="";
+let sr={tpl:"",nilai:{},untuk:{kurir:true,warung:true,driver:true},info:null,pra:null};
+function srBaca(){document.querySelectorAll("[data-sr]").forEach(el=>{sr.nilai[el.dataset.sr]=el.value})}
+function siaranHTML(){if(!sr.info)return `<div class="c mu">Memuat template...</div>`;const t=sr.info[sr.tpl],nm={kurir:"Kang (kurir)",warung:"Warung",driver:"Driver"};
+ return `<div class="c f"><b>📢 Siaran ke Kang, warung, driver</b><small>Pilih template, isi bagian yang berubah. Pesan untuk Kang dan warung otomatis berbeda. Masuk ke notifikasi aplikasi, Telegram, dan push.</small>
+ <select data-srt="1" aria-label="Template siaran"><option value="">Pilih template...</option>${Object.keys(sr.info).map(k=>`<option value="${esc(k)}" ${sr.tpl==k?"selected":""}>${esc(sr.info[k].nama)}</option>`).join("")}</select>
+ ${t?t.isi.map(f=>`<input data-sr="${esc(f.k)}" maxlength="160" placeholder="${esc(f.label+(f.ph?", contoh: "+f.ph:""))}" aria-label="${esc(f.label)}" value="${esc(sr.nilai[f.k]||"")}">`).join(""):""}
+ ${t&&t.bebas?`<small>Kosongkan bagian yang tidak perlu dikirim.</small>`:""}
+ ${t?`<div><small>Kirim ke:</small>${["kurir","warung","driver"].map(k=>`<label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left"><input style="width:auto;flex:none;margin:0" type="checkbox" data-sru="${k}" ${sr.untuk[k]?"checked":""}><span>${nm[k]}</span></label>`).join("")}</div>${btn("srPra","","Lihat pratinjau",1)}`:""}</div>
+ ${sr.pra?`<div class="c f"><b>Pratinjau</b>${Object.keys(sr.pra.teks).map(k=>`<div><small>${nm[k]} · ${sr.pra.jumlah[k]} penerima</small><div>${esc(sr.pra.teks[k])}</div></div>`).join("")}${btn("srKirim","","Kirim sekarang",1)}</div>`:""}`}
 let waAdm=null;
 async function muatWaAdm(){try{waAdm=(await api("adminWaLihat")).wa||""}catch(e){waAdm=waAdm===null?"":waAdm}}
 const waAdmTombol=t=>waAdm?`<a class="p" style="display:block;text-align:center;padding:10px;border-radius:12px;text-decoration:none;background:#25D366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/${esc(waAdm)}?text=${encodeURIComponent(t)}">💬 Tanya Admin dulu lewat WhatsApp</a>`:"";
@@ -1365,6 +1377,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="lagiW"){tampil+=10;$("daftar").innerHTML=daftarHTML();return}
  if(a=="kfilter"){kf=i&&kf!=i?i:"";tampil=10;return draw()}
  if(a=="sub"){sub[tab]=i;tambah=false;strukOn=false;if(i=="Rekap"){rek[peran()]=null;rekK=""}if(i=="Laporan")lap=null;draw();if(i=="Laporan")return muatLaporan();return i=="Rekap"?undefined:segar()}
+ if(a=="srPra"||a=="srKirim"){const sa=sesi.admin;if(!sa)return;srBaca();const untuk=["kurir","warung","driver"].filter(k=>sr.untuk[k]);b.disabled=true;try{const r=await api(a=="srPra"?"siaranLihat":"siaranKirim",{pin:sa.pin,tpl:sr.tpl,nilai:sr.nilai,untuk});if(a=="srPra"){sr.pra=r}else{sr.pra=null;sr.nilai={};const j=r.kirim||{};say("Terkirim: "+Object.keys(j).map(k=>j[k]+" "+({kurir:"Kang",warung:"warung",driver:"driver"})[k]).join(", ")+".")}draw()}catch(e){say(e.message)}b.disabled=false;return}
  if(a=="aturWaAdmin"){const sa=sesi.admin;if(!sa)return;try{const r=await api("adminWaAtur",{pin:sa.pin,wa:$("wadm").value.trim()});waAdm=r.wa||"";draw();say(waAdm?"Nomor WA Admin disimpan.":"Nomor WA Admin dihapus.")}catch(e){say(e.message)}return}
  if(a=="qrisKHapus"){if(!confirm("Hapus QRIS Anda?"))return;const sk=sesi.kurir;if(!sk)return;try{await api("kurirQrisHapus",{peran:"kurir",id:sk.id,pin:sk.pin});qrisSaya="";qrisSayaId=sk.id;draw();say("QRIS dihapus.")}catch(e){say(e.message)}return}
  if(a=="strukBuka"){strukOn=true;draw();window.scrollTo(0,0);return}
