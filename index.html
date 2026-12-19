@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="184">
+<meta name="ak-ver" content="185">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -488,11 +488,12 @@ async function muat(aksi,tambahan){
  data[p]=hasil;
  if(p=="kurir"){s.siap=hasil.siap;taruh("ak-sesi",sesi);hasil.siap?mulaiGPS():stopGPS()}
 }
-async function segar(){if(sibuk||!kat&&!homeT()&&!(tab=="Kurir"&&sesi.kurir))return;sibuk=true;
+let segarLagi=false;
+async function segar(){if(sibuk){segarLagi=true;return}if(!kat&&!homeT()&&!(tab=="Kurir"&&sesi.kurir))return;sibuk=true;segarLagi=false;
  try{if(homeT()){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}await muatProg()}else{if((tab=="Warung"||tab=="Kurir")&&!sesi[peran()]&&Date.now()-katT>60000)await muatKat();await muat()}
   if(tab!="Kurir"&&sesi.kurir&&sesi.kurir.siap&&pos)await api("lihat",{peran:"kurir",id:sesi.kurir.id,pin:sesi.kurir.pin,...posisiKirim()});
   if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
- catch(e){say(e.message)}sibuk=false}
+ catch(e){say(e.message)}sibuk=false;if(segarLagi){segarLagi=false;setTimeout(segar,0)}}
 
 /* ---------- Titip Beli ---------- */
 let pjGambar="",pjBukti="",pjBuktiId="",nl={},fotoAntar={},cats={};
@@ -1597,12 +1598,13 @@ function bacaKd(){const v=id=>$(id)?$(id).value:null;if(v("kdn")!==null){kd.nama
  }catch(err){say(err.message);b.disabled=false}
 });
 let cartW="";
-(async()=>{draw();
+/* v185: mulai setelah seluruh skrip dimuat, agar tab Kurir tidak gagal saat aplikasi dibuka */
+setTimeout(async()=>{draw();
  const ada=!!kat;if((ada||(tab=="Kurir"&&sesi.kurir))&&!homeT())segar();
  try{await muatKat();if(sesi.kurir&&sesi.kurir.siap)mulaiGPS();draw();if(!ada&&!homeT()&&!(tab=="Kurir"&&sesi.kurir))segar();muatProg().then(()=>{if(prog)draw()})}
  catch(e){if(!kat)$("app").innerHTML=`<div class="c">Tidak bisa terhubung. Periksa API_URL dan internet.<br><small>${esc(e.message)}</small></div>`}
  setTimeout(()=>muatLeaflet().catch(()=>{}),2500);
- setInterval(()=>{if(document.visibilityState=="visible"||(sesi.kurir&&sesi.kurir.siap))segar()},15000)})();
+ setInterval(()=>{if(document.visibilityState=="visible"||(sesi.kurir&&sesi.kurir.siap))segar()},15000)},0);
 
 /* cek versi baru otomatis */
 /* ---------- lonceng notifikasi ---------- */
