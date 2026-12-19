@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="187">
+<meta name="ak-ver" content="188">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -468,10 +468,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="
 /* ---------- data ---------- */
 async function muatKat(){muatFitur();if(waAdm===null)muatWaAdm().then(()=>{if(waAdm)draw()});kat=await api("katalog");katT=Date.now();taruh("ak-kat",kat);muatVid();if(cur){const w=kat.warung.find(x=>x.id==cur.id);if(w)cur=w}}
 async function muatMenu(id){try{const m=await api("menuWarung",{w:id}),w=kat&&kat.warung.find(x=>x.id==id),L=(w&&w.laris)||[];m.sort((a,b)=>(L.includes(b.nama)?1:0)-(L.includes(a.nama)?1:0));menuC[id]=m}catch(e){say(e.message)}}
-let waAdmP=0;const gambarLagi=()=>{if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)};
+let waAdmP=0,samaT=0;const gambarLagi=()=>{if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)};
 async function muat(aksi,tambahan){
  const p=peran();
- if(tab=="Pesanan"){data.pesan=saya.length?await api("pesananku",{daftar:saya}):[];await muatQrisK();kabarPel();return}
+ if(tab=="Pesanan"){if(saya.length&&Date.now()-samaT>20000){samaT=Date.now();try{const r=await api("pesananSamaWa",{daftar:saya});if(r&&r.length){const ada=new Set(saya.map(x=>x.id));saya=[...saya,...r.filter(x=>!ada.has(x.id))].slice(-10);taruh("ak-pesanan",saya);pushSinkron()}}catch(e){}}
+ data.pesan=saya.length?await api("pesananku",{daftar:saya}):[];await muatQrisK();kabarPel();return}
  if((tab=="Kurir"||(tab=="Admin"&&sub.Admin=="Akun"))&&waAdm===null&&!waAdmP){waAdmP=1;muatWaAdm().then(()=>{waAdmP=0;gambarLagi()})}
  if(tab=="Kurir"&&sesi.kurir&&(qrisSaya===null||qrisSayaId!=sesi.kurir.id)){const sk=sesi.kurir;qrisSayaId=sk.id;api("kurirQrisSaya",{peran:"kurir",id:sk.id,pin:sk.pin}).then(r=>{qrisSaya=r.url||""},()=>{qrisSaya=""}).then(gambarLagi)}
  if(homeT())return;
