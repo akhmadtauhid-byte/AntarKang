@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="181">
+<meta name="ak-ver" content="182">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -876,7 +876,7 @@ function cariHTML(){return `<details class="c po"><summary><small>Pesanan tidak 
 
 /* ---------- Kurir ---------- */
 const ntfAjak=()=>`<div class="c f ntfa"><b>🔔 Nyalakan notifikasi</b><small>Agar tawaran pesanan tetap masuk dan HP bergetar walau layar mati atau AntarKang tertutup.</small>${btn("pushR","","Nyalakan notifikasi",1)}</div>`;
-function kurirHTML(){if(!akun())return login();if(sesi.kurir&&!sesi.driver){sesi.driver={id:sesi.kurir.id,pin:sesi.kurir.pin};taruh("ak-sesi",sesi);setTimeout(()=>muatDrv().then(()=>{if(tab=="Kurir")draw(true)}),0)}if(sesi.kurir&&ojekSt.id!=sesi.kurir.id&&!ojekSt.muat)setTimeout(muatOjek,0);const d=data.kurir;if(!d)return `<div class="c mu">Memuat...</div>`;
+function kurirHTML(){if(!akun())return login();if(sesi.kurir&&(!sesi.driver||(sesi.driver.id==sesi.kurir.id&&sesi.driver.pin!=sesi.kurir.pin))){sesi.driver={id:sesi.kurir.id,pin:sesi.kurir.pin};taruh("ak-sesi",sesi);setTimeout(()=>muatDrv().then(()=>{if(tab=="Kurir")draw(true)}),0)}if(sesi.kurir&&ojekSt.id!=sesi.kurir.id&&!ojekSt.muat)setTimeout(muatOjek,0);const d=data.kurir;if(!d)return `<div class="c mu">Memuat...</div>`;
  const s=sub.Kurir;
  return `<div class="brand"><b>Kang ${esc((kat&&kat.kurir.find(k=>k.id==akun().id)?.nama||"").replace(/^kang\s+/i,""))}</b></div>${seg("Kurir",["Tugas","Status","Toko","Rekap"])}${d.siap&&(s=="Tugas"||s=="Status")&&!(pushR.kurir&&izinPush())?ntfAjak():""}`+
  (s=="Rekap"?rekapHTML("kurir"):s=="Toko"?tokoKangHTML():s=="Tugas"?`${ojekKartu()}${d.tawaran.length?list(d.tawaran,o=>`<div class="c" style="outline:2px solid var(--pr)"><span class="tag">Tawaran baru</span> <b>${esc(o.id)} · ${esc(o.warung)}</b><div>${o.items.map(esc).join(", ")}</div>${catHTML({catatan:o.catatan,auto:o.auto,warungWa:""})}<div>${o.n>1?`Gabungan ${o.n} warung · `:""}${koma(o.jarak.toFixed(1))} km · ${o.tunda?`🛍️ ${esc(o.toko||"warung")}${o.patokan?" ("+esc(o.patokan)+")":""} · upah sesuai jarak warung`:`upah <b>${rp(o.upah)}</b>`} <small>· jawab sebelum ${jam(o.sampai)}</small></div><div class="w">${btn("ambilTugas",o.id,"Terima",1)}${btn("tolakTugas",o.id,"Tolak")}</div></div>`,""):""}${ojekKurir()&&drv&&(ojekOn()||(drv.tugas||[]).length)?ojekIsi():""}
@@ -1462,7 +1462,7 @@ function bacaKd(){const v=id=>$(id)?$(id).value:null;if(v("kdn")!==null){kd.nama
  b.disabled=true;
  try{
   if(a=="masuk"){const p=peran(),s={id:p=="admin"?"admin":$("lid").value,pin:$("lpin").value.trim()};
-   const hasil=await api("lihat",{peran:p,...s});sesi[p]=s;data[p]=hasil;if(p=="kurir"){s.siap=hasil.siap;if(hasil.siap)mulaiGPS();if(!sesi.driver){sesi.driver={id:s.id,pin:s.pin};taruh("ak-sesi",sesi);muatDrv()}}taruh("ak-sesi",sesi)}
+   const hasil=await api("lihat",{peran:p,...s});sesi[p]=s;data[p]=hasil;if(p=="kurir"){s.siap=hasil.siap;if(hasil.siap)mulaiGPS();if(!sesi.driver||sesi.driver.id==s.id){sesi.driver={id:s.id,pin:s.pin};drvJeda=0;taruh("ak-sesi",sesi);muatDrv()}}taruh("ak-sesi",sesi)}
   else if(a=="vPakai"){const k=(i||($("vkode")?$("vkode").value:"")||"").trim();if(!k)throw new Error("Isi kode voucher dulu.");if(!titik||!cek||cek.ongkir===undefined)throw new Error("Pilih titik antar dulu.");
    const r=await api("cekVoucher",{w:cur.id,items:items().map(([nama,jumlah])=>({nama,jumlah})),lat:titik.lat,lng:titik.lng,wa:form.wa,voucher:k});vok={kode:r.kode,potV:r.potV};say("Voucher dipakai, hemat "+rp(r.potV)+".")}
   else if(a=="vLepas"){vok=null}
@@ -1730,7 +1730,8 @@ function posDrv(){return new Promise((ok,no)=>{if(!navigator.geolocation)return 
 function dMulaiGPS(){jagaLayar();if(dpant!==null||!navigator.geolocation)return;dpant=navigator.geolocation.watchPosition(p=>{dpos={lat:p.coords.latitude,lng:p.coords.longitude}},()=>{},{enableHighAccuracy:true,maximumAge:10000,timeout:30000})}
 function dStopGPS(){if(dpant!==null)navigator.geolocation.clearWatch(dpant);dpant=null;dpos=null;if(kunciLayar)kunciLayar.release().catch(()=>{})}
 var skripSiap=false;
-async function muatDrv(){if(!skripSiap)return;const s=sesi.driver;if(!s)return;try{drv=await D("mblDLihat",{});if(drv.driver.siap)dMulaiGPS()}catch(e){if(/PIN salah/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say("PIN sudah tidak berlaku. Masuk lagi.")}else if(/dinonaktifkan/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say(e.message)}else throw e}}
+let drvJeda=0;
+async function muatDrv(){if(!skripSiap)return;const s=sesi.driver;if(!s)return;const ikutK=!!(sesi.kurir&&s.id==sesi.kurir.id);if(ikutK&&s.pin!=sesi.kurir.pin){s.pin=sesi.kurir.pin;taruh("ak-sesi",sesi)}if(ikutK&&Date.now()<drvJeda)return;try{drv=await D("mblDLihat",{});drvJeda=0;if(drv.driver.siap)dMulaiGPS()}catch(e){if(/Terlalu banyak/.test(e.message)){drvJeda=Date.now()+6e5;drv=null;if(!ikutK)say(e.message)}else if(/PIN salah/.test(e.message)){drv=null;if(ikutK){drvJeda=Date.now()+6e5}else{delete sesi.driver;taruh("ak-sesi",sesi);say("PIN sudah tidak berlaku. Masuk lagi.")}}else if(/dinonaktifkan/.test(e.message)){delete sesi.driver;drv=null;taruh("ak-sesi",sesi);say(e.message)}else throw e}}
 async function muatRekDrv(){try{dRek=await D("mblRekap",{})}catch(e){say(e.message)}}
 const ojekIsi=()=>(drv.tawaran||[]).map(o=>`<div class="c" style="outline:2px solid var(--pr)"><span class="tag">Tawaran baru${o.tipe=="XL"?" · Mobil XL":o.tipe=="M"?" · Ojek Motor":""}</span> <b>${esc(o.id)}</b><div>📍 ${esc(o.jemput.ket||"Titik jemput")} <small>(${koma(o.jarakJemput)} km dari Anda)</small><br>🏁 ${esc(o.tujuan.ket||"Tujuan")} · ${koma(o.km)} km · ${o.penumpang} penumpang</div>${o.catatan?`<small>📝 ${esc(o.catatan)}</small>`:""}<div>Anda terima <b>${rp(o.tarif)}</b> <small>(+ ${rp(o.fee)} biaya layanan disetor) · jawab sebelum ${jam(o.sampai)}</small></div><div class="w">${btn("dTerima",o.id,"Terima",1)}${btn("dTolak",o.id,"Tolak")}</div></div>`).join("")+
   (drv.tugas||[]).map(o=>`<div class="c"><div class="r"><b>${esc(o.id)} · ${esc(cstT(o))}</b><b>${rp(o.total)}</b></div><div>👤 ${esc(o.nama)} · ${o.penumpang} penumpang</div><small>📍 ${esc(o.jemput.ket||"Titik jemput")}<br>🏁 ${esc(o.tujuan.ket||"Tujuan")} · ${koma(o.km)} km</small>${o.catatan?`<small><br>📝 ${esc(o.catatan)}</small>`:""}${o.sos?`<div class="sosx" style="padding:6px;border-radius:8px">🆘 Penumpang menekan SOS. Admin diberi tahu.</div>`:""}
