@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="197">
+<meta name="ak-ver" content="198">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -854,7 +854,7 @@ function homeHTML(){if(!kat)return `<div class="top"><b style="font-size:20px">A
  ${wide.length?`<div class="slide wd">${wide.map(({w,p})=>`<button class="ban ${p.foto||w.foto||VID[p.id]?"":"nofoto"}" data-a="buka" data-i="${esc(w.id)}" ${!VID[p.id]&&(p.foto||w.foto)?`style="--bg:url('${esc(p.foto||w.foto)}')"`:""}>${vm(p.id)||(p.foto||w.foto?`<img src="${esc(p.foto||w.foto)}" alt="">`:"")}<div><small style="opacity:.85">${esc(w.nama)}${jamTeks(w.promoJam)?" · "+jamTeks(w.promoJam):""}</small><b>${esc(p.teks)}</b></div></button>`).join("")}</div>`:""}
  ${flashHTML(deals)}
  ${menuRak()}${pBeranda()}${vBeranda()}
- <button class="tbE" data-a="titipBuka"><span class="th">${ICO.titip}</span><span class="km"><b>Titip Beli</b><small>Warung tidak ada di daftar? Kang belikan</small></span><span class="ar">›</span></button>
+ <button class="tbE" data-a="titipBuka"><span class="th">${ICO.titip}</span><span class="km"><b>Mau titip beli apa?</b><small>Warung tidak ada di daftar? Kang belikan</small></span><span class="ar">›</span></button>
  <div class="tbs" id="tbl">${[["rek","Rekomendasi"],["laris","Terlaris"],["top","Top Rating"]].map(([k,l])=>`<button class="${tabW==k?"on":""}" data-a="tabW" data-i="${k}">${l}</button>`).join("")}</div>
  <div class="chips ck">${[["buka","Buka"],["promo","Promo"],["rating","<span class=\"bt\">★</span> 4+"],["hemat","Hemat ongkir"],["dekat","Terdekat"]].map(([k,l])=>`<button class="chip ${filter==k?"on":""}" data-a="filter" data-i="${k}">${l}</button>`).join("")}</div>
  <div id="daftar">${daftarHTML()}</div>
