@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="202">
+<meta name="ak-ver" content="204">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -749,8 +749,10 @@ function rincianG(o,L){if(!o.grup||!o.utama)return "";const S=(L||[]).filter(x=>
  return `<div class="c" style="margin:6px 0"><small><b>Rincian total gabungan</b></small>${row("Makanan (warung)",mk)}${row("Belanja lapak buah dan sayur",lp)}${row("Ongkir (tempat terjauh + mampir)",ok)}${row("Biaya layanan",fe)}${row("Parkir",pk)}<div class="r"><b>Total</b><b>${rp(o.grupTotal)}</b></div></div>`}
 const tagih=o=>o.wajibNota&&!o.nota?`<small>Tagihan muncul setelah harga nota diisi.</small>`:o.bayar&&o.bayar!="COD"?`<div><b>LUNAS, jangan tagih</b></div>`:o.grup?(o.utama?`<div><b>Tagih tunai ${rp(o.grupTotal)}</b> <small>(semua gabungan)</small></div>`:`<small>Ditagih di ${esc(o.grupId)}</small>`):`<div><b>Tagih tunai ${rp(o.total)}</b></div>`;
 /* v201: daftar barang besar dan kotak total tagihan di kartu Kang dan Admin */
-const brgHTML=it=>{const a=(it||[]).map(t=>String(t||"").trim()).filter(Boolean);return a.length?`<div class="brg${a.length>1?" n":""}">${a.map(t=>`<div class="bi">${esc(t)}</div>`).join("")}</div>`:""};
-function totKotak(o,rl){if(o.status=="batal")return "";const kg=rl=="kurir",box=(c,l,n,k,rw,ft)=>`<div class="tot ${c}"><span class="tl">${l}</span>${rw||""}<span class="tn">${n}</span>${k?`<span class="tk">${k}</span>`:""}${ft||""}</div>`;
+const KETB=/^(order|pesan(an)?\b|tolong|mohon|minta|kak\b|mas\b|mbak\b|bang\b|beli(kan)? di|dibeli di|diantar|antar(kan)? ke|kirim(kan)? ke|titip|makasih|terima ?kasih|nanti|catatan)/i;
+const brgHTML=it=>{const a=(it||[]).map(t=>String(t||"").trim()).filter(Boolean);if(!a.length)return "";const ket=t=>KETB.test(t)||/:\s*$/.test(t),nb=a.filter(t=>!ket(t)).length,k=t=>nb&&ket(t);
+ return `<div class="brg">${a.map(t=>k(t)?`<div class="bgk">${esc(t.replace(/\s*:\s*$/,""))}</div>`:`<div class="bgi${(nb||a.length)>1?" n":""}">${esc(t)}</div>`).join("")}</div>`};
+function totKotak(o,rl){if(o.status=="batal")return "";const kg=rl=="kurir",box=(c,l,n,k,rw,ft)=>`<div class="tot ${c}${rw?" nt":""}">${rw?`<div class="qh"><span class="ql">${l}</span>${ft||""}</div>${rw}<div class="qf"><span class="qt">TOTAL</span><span class="qn">${n}</span></div>`:`<div class="qf"><span class="ql">${l}</span><span class="qn">${n}</span></div>`}${k?`<span class="qk">${k}</span>`:""}</div>`;
  if(o.grup&&!o.utama)return box("abu",kg?"Jangan tagih di sini":"Total gabungan",`Ditagih di ${esc(o.grupId||"")}`,"Pelanggan bayar sekali di pesanan "+esc(o.grupId||"")+".");
  const D=(kg?data.kurir&&data.kurir.tugas:data.admin&&data.admin.berjalan)||[],S=o.grup?D.filter(x=>x.grup==o.grup&&x.status!="batal"):[o],A=S.length?S:[o],
   jml=o.grup?(o.grupTotal||o.total):o.total,tw=A.filter(x=>x.wajibNota&&!x.nota),tunai=!(o.bayar&&o.bayar!="COD"),
@@ -759,10 +761,10 @@ function totKotak(o,rl){if(o.status=="batal")return "";const kg=rl=="kurir",box=
  const lb=kg?(o.status=="selesai"?"Tagihan tunai ke pelanggan":"Tagih tunai ke pelanggan"):"Total pelanggan, tunai ke Kang";
  if(A.some(x=>x.tunda))return box("tunggu",lb,"Belum dihitung",(kg?"Tandai warung dulu, lalu isi harga nota.":"Menunggu Kang menandai warung dan mengisi nota.")+" Total = harga nota + ongkir + biaya layanan + parkir.");
  if(tw.length){const t=Math.max(0,jml-tw.reduce((a,x)=>a+(x.sub||0),0));return box("tunggu",lb,`${rp(t)} + nota`,(kg?"Isi harga nota, lalu total lengkap muncul di sini.":"Menunggu Kang mengisi harga nota.")+(ket?" "+ket+".":""))}
- const beli=["diambil","diantar","selesai"].includes(o.status)&&!o.grup,R=(a,b,m)=>b?`<span class="tr"><span>${a}</span><span>${m?"-":""}${rp(b)}</span></span>`:"";
- const rows=beli?`<span class="nr"><span class="nh">🧾 Nota pesanan</span>${R(o.titip?"Belanja (nota)":"Makanan",o.titip&&Number(o.nota)>0?Number(o.nota):o.sub)}${R(o.promoW=="gratis"?"Gratis ongkir warung":"Diskon warung",o.potW,1)}${R("Ongkir"+(o.km!==undefined?" ("+koma(o.km)+" km)":""),o.ongkir)}${R("Voucher",o.potV,1)}${R("Parkir",o.parkir)}${R("Biaya layanan",o.fee)}${R("Disc AntarKang",o.potongan,1)}</span>`:"";
- const ft=beli&&o.notaFoto&&/^https:\/\//.test(o.notaFoto)?`<a class="nf" href="${esc(o.notaFoto)}" target="_blank" rel="noopener">Lihat foto nota</a>`:"";
- return box("",lb,(rows?`<span class="tt">TOTAL</span>`:"")+rp(jml),ket,rows,ft)}
+ const beli=["diambil","diantar","selesai"].includes(o.status)&&!o.grup,R=(a,b,m)=>b?`<span class="qr"><span class="qv">${m?"-":""}${rp(b)}</span><span>${a}</span></span>`:"";
+ const rows=beli?`<span class="qnr">${R(o.titip?"Belanja (nota)":"Makanan",o.titip&&Number(o.nota)>0?Number(o.nota):o.sub)}${R(o.promoW=="gratis"?"Gratis ongkir warung":"Diskon warung",o.potW,1)}${R("Ongkir"+(o.km!==undefined?" "+koma(o.km)+" km":""),o.ongkir)}${R("Voucher",o.potV,1)}${R("Parkir",o.parkir)}${R("Biaya layanan",o.fee)}${R("Disc AntarKang",o.potongan,1)}</span>`:"";
+ const ft=beli&&o.notaFoto&&/^https:\/\//.test(o.notaFoto)?`<a class="qnf" href="${esc(o.notaFoto)}" target="_blank" rel="noopener">Lihat foto nota</a>`:"";
+ return box("",lb,rp(jml),ket,rows,ft)}
 /* v202: pesanan yang baru diselesaikan Kang tetap tampil dengan total tagihan (disimpan di HP ini, hari ini saja) */
 function selKSimpan(o){try{const h=tglP(Date.now()),k=sesi.kurir&&sesi.kurir.id,L=ambil("ak-selK",[]).filter(x=>x&&tglP(x.tS)==h&&x.id!=o.id);L.unshift({...o,status:"selesai",tS:Date.now(),kid:k});taruh("ak-selK",L.slice(0,15))}catch(e){}}
 function selKHTML(){const k=sesi.kurir&&sesi.kurir.id,h=tglP(Date.now()),L=ambil("ak-selK",[]).filter(x=>x&&x.kid==k&&tglP(x.tS)==h);if(!L.length)return "";
@@ -2147,30 +2149,31 @@ html body #app .kdx .kdi.bad input,html body #app .kdx .kdk.bad .kdup0{border-co
 #cfz img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 #cfz button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:20px}
 @media (prefers-color-scheme:dark){html body #cfl{background:#13224a;border-color:#2a3a66}html body #cfp button{background:#16275a}}
-/* v201: kartu tugas Kang/Admin lebih mudah dibaca */
-.brg{margin:8px 0 6px;padding:9px 11px;border-radius:10px;background:#eef3ff;border-left:5px solid var(--pr);color:var(--tx);font-size:18px;line-height:1.4;font-weight:700;overflow-wrap:anywhere;word-break:break-word}
-.brg .bi+.bi{margin-top:5px;padding-top:5px;border-top:1px dashed #b9c6e6}
-.brg.n .bi{display:flex;gap:7px}.brg.n .bi::before{content:"•";color:var(--pr);font-weight:900;flex:none}
-.bdi{font-size:15px;line-height:1.35;margin:2px 0;overflow-wrap:anywhere}.bdi b{font-weight:800}
+/* v203: kartu tugas Kang/Admin jelas tapi ringkas */
+.brg{margin:6px 0 4px;padding:6px 10px;border-radius:9px;background:#f1f5ff;border-left:3px solid var(--pr);color:var(--tx);font-size:16px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.brg .bgi{font-weight:700;font-size:16px}.brg .bgi.n{position:relative;padding-left:14px}.brg .bgi.n::before{content:"•";position:absolute;left:1px;top:0;color:var(--pr);font-weight:900}
+.brg>div+div{margin-top:2px}
+.brg .bgk{font-size:13.5px;font-weight:500;font-style:italic;color:var(--mu)}
+.bdi{font-size:14.5px;line-height:1.3;margin:2px 0;overflow-wrap:anywhere}.bdi b{font-weight:700}
 .ko small{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}.ko>b{flex:none;white-space:nowrap}
-.tot{margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#e6f6ec;border:2px solid #1b8a4c;color:#073a1f}
-.tot .tl{display:block;font-size:14px;font-weight:800;line-height:1.25}
-.tot .tn{display:block;font-size:30px;line-height:1.15;font-weight:900;letter-spacing:.3px;overflow-wrap:anywhere;margin-top:2px}
-.tot .tk{display:block;font-size:13.5px;font-weight:600;line-height:1.35;margin-top:3px}
-.tot.lunas{background:#e7eeff;border-color:#1c3f94;color:#0e1a38}
-.tot.tunggu{background:#fff4d6;border-color:#b98500;color:#3a2a05}
-.tot.tunggu .tn{font-size:26px}
-.tot.abu{background:#eef0f4;border-color:#8c95a8;color:#1f2737}.tot.abu .tn{font-size:22px}
-.tot .nr{display:block;margin:7px 0 2px;padding:7px 0 4px;border-top:1px dashed currentColor;border-bottom:1px dashed currentColor}
-.tot .nh{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px}
-.tot .tr{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;line-height:1.45}.tot .tr span:first-child{min-width:0;overflow-wrap:anywhere}.tot .tr span:last-child{flex:none;white-space:nowrap}
-.tot .tt{font-size:15px;font-weight:800;margin-right:8px;letter-spacing:.5px}
-.tot .nf{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:inherit;text-decoration:underline}
-@media (max-width:360px){.brg{font-size:17px}.tot .tn{font-size:26px}.tot.tunggu .tn{font-size:23px}}
-@media (prefers-color-scheme:dark){.brg{background:#16264f;color:#f4f7ff}.brg .bi+.bi{border-top-color:#34477c}.brg.n .bi::before{color:#8fb0ff}
-.tot{background:#0d3321;border-color:#3cc47a;color:#dcffe9}.tot.lunas{background:#14275a;border-color:#6d93ff;color:#eef2ff}.tot.tunggu{background:#3a2f0c;border-color:#e3b23c;color:#ffeab0}.tot.abu{background:#1b2440;border-color:#56628a;color:#dde3f3}}
+.tot{margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:#ecf8f1;border:1.5px solid #2e9a5c;color:#0b3d22}
+.tot .qh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px}
+.tot .ql{font-size:13px;font-weight:700;line-height:1.25;min-width:0}
+.tot .qf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.tot .qn{font-size:22px;line-height:1.15;font-weight:800;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.tot .qk{display:block;font-size:12.5px;font-weight:500;line-height:1.3;margin-top:3px}
+.tot .qnr{display:block}
+.tot .qr{display:block;overflow:hidden;font-size:13.5px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}.tot .qr .qv{float:right;margin-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot.nt .qf{border-top:1px dashed currentColor;margin-top:5px;padding-top:4px}
+.tot .qt{font-size:13px;font-weight:800;letter-spacing:.6px}
+.tot .qnf{font-size:12.5px;font-weight:600;color:inherit;text-decoration:underline;white-space:nowrap}
+.tot.lunas{background:#eef2ff;border-color:#3c5fb8;color:#0e1a38}
+.tot.tunggu{background:#fff7e0;border-color:#c99400;color:#3a2a05}.tot.tunggu .qn{font-size:19px}
+.tot.abu{background:#f0f2f6;border-color:#9aa3b5;color:#2a3349}.tot.abu .qn{font-size:16px;white-space:normal}
+@media (prefers-color-scheme:dark){.brg{background:#15234a;color:#f1f5ff}.brg .bgi.n::before{color:#8fb0ff}
+.tot{background:#0e3022;border-color:#36b26c;color:#dcffe9}.tot.lunas{background:#14275a;border-color:#6d93ff;color:#eef2ff}.tot.tunggu{background:#352b0d;border-color:#d9aa36;color:#ffeab0}.tot.abu{background:#1b2440;border-color:#4f5b80;color:#dde3f3}}
 /* v202 */
-.rtg{font-size:16px;font-weight:700;border-top:1px dashed var(--ln);margin-top:4px;padding-top:6px}.rtg b{font-size:19px;white-space:nowrap}
+.rtg{font-size:14.5px;font-weight:700;border-top:1px dashed var(--ln);margin-top:4px;padding-top:5px}.rtg b{font-size:17px;white-space:nowrap}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
