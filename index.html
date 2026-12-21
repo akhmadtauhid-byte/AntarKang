@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="198">
+<meta name="ak-ver" content="200">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -404,7 +404,7 @@ body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!importan
 <div id="msg" role="status"></div>
 <button id="lon" data-a="lonBuka" aria-label="Notifikasi">🔔<i id="lonN"></i></button>
 <div id="nt"><div class="hd"><button data-a="lonTutup" aria-label="Tutup">✕</button><b>Notifikasi</b></div><div id="ntl"></div></div>
-<div id="cht"><div class="hd"><button data-a="chatTutup" aria-label="Tutup">✕</button><b id="cjd">Chat</b></div><div id="cls"></div><div id="cbar"><input id="cin" maxlength="300" placeholder="Tulis pesan..." aria-label="Tulis pesan" autocomplete="off"><button class="p" data-a="chatKirim">Kirim</button></div></div>
+<div id="cht"><div class="hd"><button data-a="chatTutup" aria-label="Tutup">✕</button><b id="cjd">Chat</b></div><div id="cls"></div><div id="cfp"><img id="cfpi" alt="Foto yang akan dikirim"><span>Foto siap. Tambah keterangan bila perlu, lalu tekan Kirim.</span><button data-a="chatFotoBatal" aria-label="Batalkan foto">✕</button></div><div id="cbar"><label id="cfl" aria-label="Kirim foto dari HP" title="Kirim foto">📷<input type="file" accept="image/*" id="cff" hidden></label><input id="cin" maxlength="300" placeholder="Tulis pesan..." aria-label="Tulis pesan" autocomplete="off"><button class="p" data-a="chatKirim">Kirim</button></div></div><div id="cfz" data-a="chatFotoTutup"><button data-a="chatFotoTutup" aria-label="Tutup foto">✕</button><img id="cfzi" alt="Foto dari chat"></div>
 <div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b id="jdl">Geser peta ke titik antar</b></div>
 <div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:92px;overflow:auto"></div></div>
 <div class="pw"><div id="peta"></div><div class="pin">📍</div><button class="kunci" id="kunci" data-a="kunciPin">🔓 Kunci pin</button><button class="kunci sat" id="sat" data-a="satelit">🛰️ Satelit</button></div>
@@ -579,7 +579,7 @@ const rad=x=>x*Math.PI/180;
 function haversine(a,b){const h=Math.sin(rad(b[0]-a[0])/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(rad(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 function taksir(w){if(!titik||!kat||w.lat==null)return null;const t=kat.tarif,km=Math.round(haversine([w.lat,w.lng],[titik.lat,titik.lng])*t.faktor*10)/10;
  return{km,jauh:km>t.maks,ongkir:t.dasar+Math.max(0,Math.ceil(km-t.kmDasar))*t.perKm}}
-const adaIsi=c=>Object.values(c||{}).some(n=>n>0);const tanpaL=w=>!w||w.lat==null||w.lat==="";
+const adaIsi=c=>Object.values(c||{}).some(n=>n>0);const tanpaL=w=>!w||w.lat==null||w.lat==="";let dwPusat=null;
 const bagian=()=>Object.keys(carts).filter(id=>adaIsi(carts[id])&&kat&&kat.warung.some(w=>w.id==id));
 const wObj=id=>(kat&&kat.warung.find(w=>w.id==id))||{};
 const subWid=id=>(menuC[id]||[]).reduce((t,m)=>t+(m.ada?(m.hargaAkhir??m.harga)*((carts[id]||{})[m.nama]||0):0),0);
@@ -655,8 +655,8 @@ function formDaftar(){return `<div class="c f"><b>Daftarkan warung</b><small>Isi
  <input id="da" maxlength="200" placeholder="Alamat warung" value="${esc(dw.alamat)}" aria-label="Alamat warung">
  <b style="font-size:14px">Kategori jualan (pilih 1 atau 2)</b>${katPilih("d",[dw.kat1,dw.kat2])}
  <input id="dc" maxlength="150" placeholder="Jualan apa? (opsional)" value="${esc(dw.catatan)}" aria-label="Jenis jualan">
- <small>${dw.lat!==null?"Lokasi HP tersimpan.":"Lokasi belum diisi (opsional)."} Jika sedang berada di warung, ketuk tombol di bawah agar lokasinya tercatat.</small>
- <button data-a="dwGps">Pakai lokasi HP saya</button>${btn("dwKirim","","Kirim pendaftaran",1)}<button data-a="dwTutup">Kembali ke login</button></div>`}
+ <b style="font-size:14px">Titik lokasi warung (wajib)</b><small class="${dw.lat!=null?"":"tgp"}">${dw.lat!=null?"✓ Titik lokasi warung sudah ditandai.":"Belum ditandai. Pendaftaran baru bisa dikirim setelah titik lokasi warung ditandai, supaya ongkir bisa dihitung."}</small>
+ <button data-a="dwPeta">📍 ${dw.lat!=null?"Ubah titik di peta":"Pilih di peta / cari alamat"}</button><button data-a="dwGps">Pakai lokasi HP (bila sedang di warung)</button>${btn("dwKirim","","Kirim pendaftaran",1)}<button data-a="dwTutup">Kembali ke login</button></div>`}
 function cekDaftarUI(){const t=dw.tiket,s=dw.stat;
  const TX={menunggu:"⏳ Menunggu pemeriksaan Admin. Cek lagi nanti.",disetujui:"✅ Disetujui. Admin akan mengirim PIN ke WhatsApp Anda. Setelah PIN diterima, kembali ke login, pilih nama warung, lalu masukkan PIN.",ditolak:"❌ Pendaftaran ditolak."+(s&&s.alasan?" Alasan: "+s.alasan:""),batal:"Pendaftaran dibatalkan."};
  return `<div class="c f"><b>Status pendaftaran</b>${t?`<div>Kode pendaftaran: <b style="font-size:20px;letter-spacing:2px">${esc(t.kode)}</b><br><small>${esc(t.nama)} · WA ${esc(t.wa)}. Simpan kode ini untuk cek status.</small></div>`:`<input id="cw" inputmode="tel" maxlength="16" placeholder="No. WhatsApp yang didaftarkan" aria-label="Nomor WhatsApp"><input id="ck" maxlength="8" placeholder="Kode pendaftaran" autocapitalize="characters" aria-label="Kode pendaftaran">`}
@@ -758,8 +758,18 @@ const rolTab=()=>({Kurir:"kurir",Warung:"warung",Admin:"admin"})[tab]||"";
 let cht={o:"",k:"PK",r:"",g:"",last:0,msgs:[],akt:true},chtTm=0;
 const chtAuth=()=>cht.r=="pelanggan"?{order:cht.o,kunci:(saya.find(x=>x.id==cht.o)||{}).kunci,kanal:cht.k}:{peran:cht.r,id:sesi[cht.r].id,pin:sesi[cht.r].pin,order:cht.o,kanal:cht.k};
 function chatGambar(turun){const el=$("cls");if(!el)return;const dekat=el.scrollHeight-el.scrollTop-el.clientHeight<80;
- el.innerHTML=cht.msgs.length?cht.msgs.map(m=>`<div class="cm ${m.dari==cht.r?"me":""}"><small>${NMC[m.dari]||""} · ${hm(m.t)}</small>${esc(m.teks)}</div>`).join(""):`<div class="mu pad">Belum ada pesan. ${cht.r=="admin"?"":"Tulis pesan pertama."}</div>`;
- $("cbar").style.display=cht.r=="admin"||!cht.akt?"none":"flex";if(turun||dekat)el.scrollTop=el.scrollHeight}
+ cht.bawah=turun||dekat;el.innerHTML=cht.msgs.length?cht.msgs.map(m=>`<div class="cm ${m.dari==cht.r?"me":""}"><small>${NMC[m.dari]||""} · ${hm(m.t)}</small>${m.foto&&/^https:\/\//.test(m.foto)?`<button class="cmf" data-a="chatFotoBuka" data-u="${esc(m.foto)}" aria-label="Perbesar foto"><img src="${esc(m.foto)}" alt="Foto dari ${esc(NMC[m.dari]||"chat")}"></button>`:""}${m.teks?`<span class="cmt">${esc(m.teks)}</span>`:""}</div>`).join(""):`<div class="mu pad">Belum ada pesan. ${cht.r=="admin"?"":"Tulis pesan pertama."}</div>`;
+ $("cbar").style.display=cht.r=="admin"||!cht.akt?"none":"flex";if(cht.r=="admin"||!cht.akt)chatFotoSet("");if(turun||dekat)el.scrollTop=el.scrollHeight}
+/* v200: foto di chat pesanan (diperkecil di HP, ketuk untuk memperbesar) */
+let chtF="";
+function chatFotoSet(d){chtF=d||"";const p=$("cfp");if(!p)return;p.classList.toggle("on",!!chtF);$("cfpi").src=chtF;$("cin").placeholder=chtF?"Keterangan foto (boleh kosong)":"Tulis pesan..."}
+const fotoChat=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),g=c.getContext("2d");
+  for(const[L,q]of[[1024,.6],[900,.56],[800,.52],[720,.48],[600,.44],[480,.4]]){const k=Math.min(1,L/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",q);if(d.length<=120000)return ok(d)}
+  no(new Error("Foto terlalu besar. Pilih foto lain."))};
+ im.onerror=()=>{URL.revokeObjectURL(url);no(new Error("File itu tidak bisa dibaca sebagai foto."))};im.src=url});
+document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!="cff"||!t.files||!t.files[0])return;const f=t.files[0];t.value="";try{say("Memproses foto...");chatFotoSet(await fotoChat(f));$("msg").style.display="none"}catch(x){say(x.message||"Foto gagal.")}});
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName=="IMG"&&t.closest&&t.closest("#cls")&&cht.bawah){const el=$("cls");el.scrollTop=el.scrollHeight}},true);
 function chatTandai(){if(!cht.g||!cht.last)return;const m=ambil("ak-chatseen",{});if((m[cht.g]||0)<cht.last){m[cht.g]=cht.last;taruh("ak-chatseen",m)}}
 async function chatMuat(awal){try{const d=await api("chatBaca",{...chtAuth(),sejak:awal?0:cht.last});cht.akt=d.aktif;if(awal){cht.msgs=[];cht.last=0}d.pesan.forEach(m=>{cht.msgs.push(m);cht.last=Math.max(cht.last,m.id)});chatGambar(awal||d.pesan.length>0);chatTandai()}catch(e){if(awal){say(e.message);$("cht").classList.remove("on");clearInterval(chtTm)}}}
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="cin"){e.preventDefault();const b=document.querySelector("[data-a=chatKirim]");if(b)b.click()}});
@@ -1172,9 +1182,9 @@ document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="alm"){e
 
 /* ---------- peta ---------- */
 let lfP=null;function muatLeaflet(){if(window.L)return Promise.resolve();return lfP||(lfP=new Promise((ok,gagal)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);const j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=ok;j.onerror=()=>{lfP=null;gagal(new Error("gagal"))};document.head.appendChild(j)}))}
-async function bukaPeta(mode){petaMode=mode||"antar";if($("alm"))$("alm").value="";if($("hasil"))$("hasil").innerHTML="";$("jdl").textContent=petaMode=="warung"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":petaMode=="jasaU"?"Geser peta ke lokasi usaha":petaMode=="toko"||petaMode=="tokoU"?"Geser peta ke lokasi toko":petaMode=="kirimJ"?"Geser peta ke titik jemput barang":petaMode=="kirimT"?"Geser peta ke tujuan pengiriman":petaMode=="carJ"?"Geser peta ke titik jemput":petaMode=="carT"?"Geser peta ke tujuan":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
+async function bukaPeta(mode){petaMode=mode||"antar";if($("alm"))$("alm").value="";if($("hasil"))$("hasil").innerHTML="";$("jdl").textContent=petaMode=="warung"||petaMode=="daftarW"?"Geser peta ke lokasi warung":petaMode=="beli"?"Geser peta ke tempat beli barang":petaMode=="jasaU"?"Geser peta ke lokasi usaha":petaMode=="toko"||petaMode=="tokoU"?"Geser peta ke lokasi toko":petaMode=="kirimJ"?"Geser peta ke titik jemput barang":petaMode=="kirimT"?"Geser peta ke tujuan pengiriman":petaMode=="carJ"?"Geser peta ke titik jemput":petaMode=="carT"?"Geser peta ke tujuan":"Geser peta ke titik antar";const el=$("sheet");el.classList.add("on");
  if(!window.L){try{await muatLeaflet()}catch(e){say("Peta tidak termuat. Pakai tombol lokasi saya.");return}}
- const dw=data.warung;const t=(petaMode=="kirimJ"||petaMode=="kirimT")?(kb[petaMode=="kirimJ"?"jem":"tuj"]?[kb[petaMode=="kirimJ"?"jem":"tuj"].lat,kb[petaMode=="kirimJ"?"jem":"tuj"].lng]:kb.jem?[kb.jem.lat,kb.jem.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="carJ"||petaMode=="carT"?(petaMode=="carJ"?mc.jl:mc.tj)?[(petaMode=="carJ"?mc.jl:mc.tj).lat,(petaMode=="carJ"?mc.jl:mc.tj).lng]:mc.jl?[mc.jl.lat,mc.jl.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]:petaMode=="jasaU"?(jasaU.lat!==undefined?[jasaU.lat,jasaU.lng]:[-7.2546,109.0064]):petaMode=="tokoU"?(tokoU.lat!==undefined?[tokoU.lat,tokoU.lng]:[-7.2546,109.0064]):petaMode=="toko"?(tokoE.lat!==undefined?[tokoE.lat,tokoE.lng]:[-7.2546,109.0064]):petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
+ const dw=data.warung;const t=(petaMode=="kirimJ"||petaMode=="kirimT")?(kb[petaMode=="kirimJ"?"jem":"tuj"]?[kb[petaMode=="kirimJ"?"jem":"tuj"].lat,kb[petaMode=="kirimJ"?"jem":"tuj"].lng]:kb.jem?[kb.jem.lat,kb.jem.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="carJ"||petaMode=="carT"?(petaMode=="carJ"?mc.jl:mc.tj)?[(petaMode=="carJ"?mc.jl:mc.tj).lat,(petaMode=="carJ"?mc.jl:mc.tj).lng]:mc.jl?[mc.jl.lat,mc.jl.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]:petaMode=="jasaU"?(jasaU.lat!==undefined?[jasaU.lat,jasaU.lng]:[-7.2546,109.0064]):petaMode=="tokoU"?(tokoU.lat!==undefined?[tokoU.lat,tokoU.lng]:[-7.2546,109.0064]):petaMode=="toko"?(tokoE.lat!==undefined?[tokoE.lat,tokoE.lng]:[-7.2546,109.0064]):petaMode=="beli"?(tb.beli?[tb.beli.lat,tb.beli.lng]:titik?[titik.lat,titik.lng]:[-7.2546,109.0064]):petaMode=="daftarW"?(dwPusat||[-7.2546,109.0064]):petaMode=="warung"?(dw&&dw.lat!=null?[+dw.lat,+dw.lng]:[-7.2546,109.0064]):titik?[titik.lat,titik.lng]:[-7.2546,109.0064];
  if(!peta){peta=L.map("peta",{touchZoom:"center",scrollWheelZoom:"center",doubleClickZoom:"center"}).setView(t,16);const E="https://server.arcgisonline.com/ArcGIS/rest/services/";lapPeta={osm:L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}),sat:L.tileLayer(E+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18,attribution:"Imagery &copy; Esri"}),jln:L.tileLayer(E+"Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18}),tmp:L.tileLayer(E+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:18})};aturLapPeta()}else peta.setView(t,Math.max(peta.getZoom(),16));
  aturLapPeta();kunciPin(petaMode=="antar"&&!!titik&&ambil("ak-kunci",false));setTimeout(()=>peta.invalidateSize(),50)}
 function aturLapPeta(){if(!peta||!lapPeta)return;const s=ambil("ak-satelit",true);Object.values(lapPeta).forEach(l=>peta.hasLayer(l)&&peta.removeLayer(l));if(s){lapPeta.sat.addTo(peta);lapPeta.jln.addTo(peta);lapPeta.tmp.addTo(peta)}else lapPeta.osm.addTo(peta);const b=$("sat");if(b){b.classList.toggle("on",s);b.textContent=s?"🗺️ Peta biasa":"🛰️ Satelit"}}
@@ -1366,14 +1376,17 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="alarmToggle"){alarmOn=!alarmOn;taruh("ak-alarm",alarmOn);bukaSuara();if(alarmOn){jagaLayar();if(window.Notification&&Notification.permission=="default")try{Notification.requestPermission()}catch(x){}bunyi();pantauAlarm()}else denyut();return draw()}
  if(a=="alarmTes"){bukaSuara();setTimeout(bunyi,150);return say(sua?"Tes bunyi. Jika tidak terdengar, naikkan volume HP.":"Perangkat tidak mendukung suara.")}
  if(a=="alarmDiam"){const r=perluAlarm();diam=r.map(x=>x.k).join(",");denyut();return}
- if(a=="chatBuka"){cht={o:i,k:b.dataset.k,r:b.dataset.r,g:b.dataset.g,last:0,msgs:[],akt:true};$("cjd").textContent=cht.r=="admin"?(cht.k=="PK"?"Chat pelanggan–Kang":"Chat Kang–warung")+" · "+i:cht.r=="kurir"?(cht.k=="PK"?"Chat pelanggan · ":"Chat warung · ")+i:"Chat Kang · "+i;$("cht").classList.add("on");$("cls").innerHTML='<div class="mu pad">Memuat...</div>';await chatMuat(true);clearInterval(chtTm);chtTm=setInterval(()=>{if($("cht").classList.contains("on"))chatMuat(false)},4000);return}
+ if(a=="chatBuka"){chatFotoSet("");cht={o:i,k:b.dataset.k,r:b.dataset.r,g:b.dataset.g,last:0,msgs:[],akt:true};$("cjd").textContent=cht.r=="admin"?(cht.k=="PK"?"Chat pelanggan–Kang":"Chat Kang–warung")+" · "+i:cht.r=="kurir"?(cht.k=="PK"?"Chat pelanggan · ":"Chat warung · ")+i:"Chat Kang · "+i;$("cht").classList.add("on");$("cls").innerHTML='<div class="mu pad">Memuat...</div>';await chatMuat(true);clearInterval(chtTm);chtTm=setInterval(()=>{if($("cht").classList.contains("on"))chatMuat(false)},4000);return}
  if(a=="lonBuka"){ntLihat={...ntBaca};ntIsi();$("nt").classList.add("on");nt.d.forEach(x=>{if(x.id>(ntBaca[x.p]||0))ntBaca[x.p]=x.id});taruh("ak-nbaca",ntBaca);ntGambar();try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(x){}ntSegar();return}
  if(a=="lonTutup"){$("nt").classList.remove("on");return}
  if(a=="ntItem"){const p=b.dataset.p,o=b.dataset.o||"";$("nt").classList.remove("on");
   if(p=="pelanggan"&&/^CR/.test(o)){layar="car";tab="Beranda";taruh("ak-tab",tab);draw();scrollTo(0,0);muatCar().then(()=>draw());return}
   const T={pelanggan:"Pesanan",kurir:"Kurir",warung:"Warung",driver:"Driver",admin:"Admin"}[p];if(T&&tmpl(T)){tab=T;taruh("ak-tab",tab);layar="home";draw();segar()}return}
- if(a=="chatTutup"){$("cht").classList.remove("on");clearInterval(chtTm);draw();return}
- if(a=="chatKirim"){const v=$("cin").value.trim();if(!v)return;$("cin").value="";try{await api("chatKirim",{...chtAuth(),teks:v});await chatMuat(false)}catch(e){say(e.message);$("cin").value=v}return}
+ if(a=="chatTutup"){$("cht").classList.remove("on");$("cfz").classList.remove("on");chatFotoSet("");clearInterval(chtTm);draw();return}
+ if(a=="chatFotoBatal"){chatFotoSet("");return}
+ if(a=="chatFotoBuka"){$("cfzi").src=b.dataset.u||"";$("cfz").classList.add("on");return}
+ if(a=="chatFotoTutup"){$("cfz").classList.remove("on");$("cfzi").removeAttribute("src");return}
+ if(a=="chatKirim"){const v=$("cin").value.trim(),f=chtF;if((!v&&!f)||cht.kirim)return;cht.kirim=true;b.disabled=true;$("cin").value="";try{if(f)say("Mengirim foto...");await api("chatKirim",{...chtAuth(),teks:v,...(f?{foto:f}:{})});if(f)chatFotoSet("");await chatMuat(false)}catch(e){say(e.message);$("cin").value=v}cht.kirim=false;b.disabled=false;return}
  if(a=="alarmBuka"){const el=$("alarm"),t=el.dataset.tab;if(el.dataset.oke){sudahOke=[...sudahOke,el.dataset.oke].slice(-60);taruh("ak-oke",sudahOke)}tab=t;sub[t]=el.dataset.sub;taruh("ak-tab",tab);diam="";denyut();draw();return muat()}
  if(a=="petaBuka")return bukaPeta("antar");
  if(a=="petaBukaW")return bukaPeta("warung");
@@ -1447,7 +1460,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
  if(a=="cariAlamat"){if(petaMode=="antar")kunciPin(false,true);return cariAlamat()}
  if(a=="pilihHasil"){const h=hasilCari[+i];if(!h||!peta)return;peta.setView([+h.lat,+h.lon],17);$("hasil").innerHTML="";say("Periksa pin di peta, geser bila perlu, lalu ketuk Pakai titik ini.");return}
  if(a=="petaPakai"){const c=peta?peta.getCenter():null;if(!c)return say("Peta belum siap. Pakai tombol lokasi saya.");
-  if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}
+  if(petaMode=="daftarW"){dw.lat=c.lat;dw.lng=c.lng;$("sheet").classList.remove("on");petaMode="antar";draw();say("Titik lokasi warung ditandai.");return}   if(petaMode=="warung"){try{await muat("lokasi",{lat:c.lat,lng:c.lng});katT=0;$("sheet").classList.remove("on");petaMode="antar";draw();say("Lokasi warung disimpan.")}catch(e){say(e.message)}return}
   if(petaMode=="carJ"||petaMode=="carT"){const q={lat:c.lat,lng:c.lng};if(petaMode=="carT"&&mc.jl&&jarakM(mc.jl,q)<40){say("Tujuan masih sama dengan titik jemput. Geser peta ke tempat tujuan.");return}const jm=petaMode=="carJ",kk=jm?"jk":"tk";if(jm)mc.jl=q;else mc.tj=q;if(!mc[kk]||mc[kk]===mc[kk+"A"]){mc[kk]="";mc[kk+"A"]="";isiAlamatCar(kk,q)}taruh("ak-mc",{...mc,tr:null});$("sheet").classList.remove("on");petaMode="antar";draw();return cekCar()}
   if(petaMode=="kirimJ"||petaMode=="kirimT"){const jm=petaMode=="kirimJ";if(!jm&&kb.jem&&jarakM(kb.jem,{lat:c.lat,lng:c.lng})<40){say("Tujuan masih sama dengan titik jemput. Geser peta ke tempat tujuan.");return}kb[jm?"jem":"tuj"]={lat:c.lat,lng:c.lng};taruh("ak-kirim",kb);$("sheet").classList.remove("on");petaMode="antar";draw();cekKirim();return}
   if(petaMode=="jasaU"){jasaU.lat=c.lat;jasaU.lng=c.lng;$("sheet").classList.remove("on");petaMode="antar";draw();return}
@@ -1533,7 +1546,7 @@ function bacaKd(){kdBacaIsi()}
  if(a=="dwCek"){dw.m="cek";dw.stat=null;draw()}
  if(a=="lgPilih"){const h=b.dataset.h,x=(lgL[h]||[]).find(v=>v.id==i);if(x){lgQ[h+tab]=x.nama;lgSel[h+tab]=x.id;$(h).value=x.id;$(h+"_q").value=x.nama;$(h+"_s").innerHTML="";const pn=$(h=="dlid"?"dlpin":"lpin");if(pn)pn.focus()}return}
  if(a=="dwTutup"){bacaDw();dw.m="";return draw()}
- if(a=="dwGps"){bacaDw();try{const g=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error("Lokasi tidak bisa dibaca. Izinkan lokasi di browser.")),{enableHighAccuracy:true,timeout:20000}));dw.lat=g.coords.latitude;dw.lng=g.coords.longitude;say("Lokasi tersimpan.")}catch(err){say(err.message)}return draw()}
+ if(a=="dwPeta"){bacaDw();dwPusat=dw.lat!=null?[+dw.lat,+dw.lng]:null;return bukaPeta("daftarW")}  if(a=="dwGps"){bacaDw();try{const g=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(new Error("Lokasi tidak bisa dibaca. Izinkan lokasi di browser.")),{enableHighAccuracy:true,timeout:20000}));dw.lat=g.coords.latitude;dw.lng=g.coords.longitude;say("Lokasi tersimpan.")}catch(err){say(err.message)}return draw()}
  b.disabled=true;
  try{
   if(a=="masuk"){const p=peran(),s={id:p=="admin"?"admin":$("lid").value,pin:$("lpin").value.trim()};if(p!="admin"&&!s.id)throw new Error("Ketik lalu pilih nama Anda dari daftar.");
@@ -1625,7 +1638,7 @@ function bacaKd(){kdBacaIsi()}
   else if(a=="pushP"){const s=await pushNyala();if(!s)return;pushP=true;taruh("ak-pushp",true);await api("pushPelanggan",{endpoint:s.endpoint,daftar:saya});draw();say("Notifikasi aktif.")}
   else if(a=="pushR"){const pr=peran(),ss=sesi[pr],s=await pushNyala();if(!s)return;await api("pushDaftar",{peran:pr,id:ss.id,pin:ss.pin,endpoint:s.endpoint});pushR[pr]=true;taruh("ak-pushr",pushR);draw();say("Notifikasi HP aktif.")}
   else if(a=="hubungTg"){const pr=peran(),ss=sesi[pr],r=await api("kodeTelegram",{peran:pr,id:ss.id,pin:ss.pin});tgUrl=r.url;b.disabled=false;try{window.open(r.url,"_blank","noopener")}catch(e){}draw();return say("Tekan Start di Telegram, lalu kembali ke sini.")}
-  else if(a=="dwKirim"){bacaDw();if(!dw.kat1)throw new Error("Pilih kategori jualan.");const r=await api("daftarWarung",{kategori:[dw.kat1,dw.kat2].filter(Boolean),nama:dw.nama,pemilik:dw.pemilik,wa:dw.wa,alamat:dw.alamat,catatan:dw.catatan,lat:dw.lat,lng:dw.lng});
+  else if(a=="dwKirim"){bacaDw();if(!dw.kat1)throw new Error("Pilih kategori jualan.");if(dw.lat==null||dw.lng==null)throw new Error("Tandai titik lokasi warung dulu, lewat Pilih di peta atau Pakai lokasi HP.");const r=await api("daftarWarung",{kategori:[dw.kat1,dw.kat2].filter(Boolean),nama:dw.nama,pemilik:dw.pemilik,wa:dw.wa,alamat:dw.alamat,catatan:dw.catatan,lat:dw.lat,lng:dw.lng});
    dw.tiket={kode:r.kode,wa:r.wa,nama:dw.nama};taruh("ak-daftar",dw.tiket);dw.stat={nama:dw.nama,status:"menunggu",alasan:""};dw.m="cek";dw.nama=dw.pemilik=dw.wa=dw.alamat=dw.catatan=dw.kat1=dw.kat2="";dw.lat=dw.lng=null;say("Pendaftaran terkirim. Simpan kode pendaftaran Anda.")}
   else if(a=="dwRefresh"||a=="dwBatal"||a=="dwCek"){const t=dw.tiket||{wa:$("cw")?$("cw").value:"",kode:$("ck")?$("ck").value:""};
    if(a=="dwBatal"){await api("batalDaftar",{wa:t.wa,kode:t.kode});say("Pendaftaran dibatalkan.")}
@@ -2101,6 +2114,20 @@ html body #app .kdx .kbx{color:#ff8a80!important}
 html body #app .kdx .kdi.bad input,html body #app .kdx .kdk.bad .kdup0{border-color:#ff6b5e!important}
 .kdx .kdt li.ok i{color:#fff}
 }
+
+/* v200: header chat tidak tertutup jam/notch iPhone; foto di chat */
+#cht .hd,#sheet .hd{padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-left:calc(12px + env(safe-area-inset-left,0px))!important;padding-right:calc(12px + env(safe-area-inset-right,0px))!important;flex-shrink:0}
+#cht .hd button{flex-shrink:0}#cht .hd b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cbar{align-items:center;flex-shrink:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}#cbar input{min-width:0}
+#cfl{flex-shrink:0;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:var(--bg);border:1px solid var(--ln,#dfe5f2)}
+#cfp{display:none;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--ln,#dfe5f2);background:var(--card,#fff);color:var(--tx);flex-shrink:0}#cfp.on{display:flex}
+#cfp img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0}#cfp span{flex:1;font-size:13px;line-height:1.3}#cfp button{flex-shrink:0;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:16px}
+.cm .cmf{display:block;margin:4px 0 2px;padding:0;border:0;background:none;cursor:zoom-in;width:auto;height:auto;box-shadow:none}
+.cm .cmf img{display:block;max-width:min(220px,62vw);max-height:260px;min-width:80px;min-height:60px;border-radius:10px;background:#0002;object-fit:cover}.cm .cmt{display:block}
+#cfz{position:fixed;inset:0;z-index:40;background:#000e;display:none;align-items:center;justify-content:center;padding:calc(64px + env(safe-area-inset-top,0px)) 10px calc(20px + env(safe-area-inset-bottom,0px))}#cfz.on{display:flex}
+#cfz img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+#cfz button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:20px}
+@media (prefers-color-scheme:dark){html body #cfl{background:#13224a;border-color:#2a3a66}html body #cfp button{background:#16275a}}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
