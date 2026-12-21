@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="208">
+<meta name="ak-ver" content="210">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -404,7 +404,7 @@ body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!importan
 <div id="msg" role="status"></div>
 <button id="lon" data-a="lonBuka" aria-label="Notifikasi">🔔<i id="lonN"></i></button>
 <div id="nt"><div class="hd"><button data-a="lonTutup" aria-label="Tutup">✕</button><b>Notifikasi</b></div><div id="ntl"></div></div>
-<div id="cht"><div class="hd chd"><button data-a="chatTutup" aria-label="Tutup chat">✕</button><span id="cav" class="cav" aria-hidden="true"></span><div class="cnm"><b id="cjd">Chat</b><small id="cjr"></small></div><a id="ctel" class="ctel" aria-label="Telepon" hidden>📞</a></div><div id="cinfo"></div><div id="cls"></div><div id="cfp"><img id="cfpi" alt="Foto yang akan dikirim"><span>Foto siap. Tambah keterangan bila perlu, lalu tekan Kirim.</span><button data-a="chatFotoBatal" aria-label="Batalkan foto">✕</button></div><div id="cbar"><label id="cfl" aria-label="Kirim foto dari HP" title="Kirim foto">📷<input type="file" accept="image/*" id="cff" hidden></label><input id="cin" maxlength="300" placeholder="Tulis pesan..." aria-label="Tulis pesan" autocomplete="off"><button class="p" data-a="chatKirim">Kirim</button></div><div id="cend" hidden></div></div><div id="cfz" data-a="chatFotoTutup"><button data-a="chatFotoTutup" aria-label="Tutup foto">✕</button><img id="cfzi" alt="Foto dari chat"></div>
+<div id="cht"><div class="hd chd"><button data-a="chatTutup" aria-label="Tutup chat">✕</button><span id="cav" class="cav" aria-hidden="true"></span><div class="cnm"><b id="cjd">Chat</b><small id="cjr"></small></div><button id="ctel" class="ctel" data-a="telpChat" aria-label="Telepon lewat internet" hidden>📞</button></div><div id="cinfo"></div><div id="cls"></div><div id="cfp"><img id="cfpi" alt="Foto yang akan dikirim"><span>Foto siap. Tambah keterangan bila perlu, lalu tekan Kirim.</span><button data-a="chatFotoBatal" aria-label="Batalkan foto">✕</button></div><div id="cbar"><label id="cfl" aria-label="Kirim foto dari HP" title="Kirim foto">📷<input type="file" accept="image/*" id="cff" hidden></label><input id="cin" maxlength="300" placeholder="Tulis pesan..." aria-label="Tulis pesan" autocomplete="off"><button class="p" data-a="chatKirim">Kirim</button></div><div id="cend" hidden></div></div><div id="tlpv" role="dialog" aria-label="Telepon AntarKang"><div class="tlpi"><div class="tlpav" id="tlpav"></div><b id="tlpn"></b><small id="tlps"></small><small class="tlpk">Telepon lewat internet AntarKang, tanpa pulsa</small></div><div class="tlpb" id="tlpb"></div><audio id="tlpa" autoplay playsinline></audio></div><div id="cfz" data-a="chatFotoTutup"><button data-a="chatFotoTutup" aria-label="Tutup foto">✕</button><img id="cfzi" alt="Foto dari chat"></div>
 <div id="sheet"><div class="hd"><button data-a="petaTutup" aria-label="Tutup">✕</button><b id="jdl">Geser peta ke titik antar</b></div>
 <div class="pad f" style="padding-bottom:4px"><div class="w" style="flex-wrap:nowrap"><input id="alm" placeholder="Cari alamat, desa, atau nama tempat" aria-label="Cari alamat"><button class="p" data-a="cariAlamat">Cari</button></div><div id="hasil" style="max-height:92px;overflow:auto"></div></div>
 <div class="pw"><div id="peta"></div><div class="pin">📍</div><button class="kunci" id="kunci" data-a="kunciPin">🔓 Kunci pin</button><button class="kunci sat" id="sat" data-a="satelit">🛰️ Satelit</button></div>
@@ -772,9 +772,15 @@ function selKHTML(){const k=sesi.kurir&&sesi.kurir.id,h=tglP(Date.now()),L=ambil
 const catHTML=o=>(o.catatan?`<div class="cat">📝 ${esc(o.catatan)}</div>`:"")+(o.auto?`<div class="cat au">${o.warungWa!==undefined?`Warung belum konfirmasi, langsung ke warung${o.warungWa?` · <a href="https://wa.me/${esc(o.warungWa)}" target="_blank" rel="noopener">Hubungi warung</a>`:""}`:"Diteruskan otomatis ke Kang. Mohon siapkan pesanan."}</div>`:"");
 const AKT=["masak","diambil","diantar"],NMC={pelanggan:"Pelanggan",kurir:"Kang",warung:"Warung"};
 const seenC=(o,k,r)=>(ambil("ak-chatseen",{})[r+"|"+k+"|"+(k=="PK"&&o.grup?o.grup:o.id)]||0);
-function chatBtn(o,r){if(o&&o.id)chtO[o.id]=o;if(!AKT.includes(o.status)||o.antar=="WARUNG"||!r)return "";const ks=r=="pelanggan"?["PK"]:r=="warung"?["KW"]:(o.titip?["PK"]:["PK","KW"]);
+/* v209: baris Kang dengan tombol telepon dan chat; riwayat chat tetap bisa dibuka (baca saja) sampai 7 hari setelah pesanan */
+const CHAT_HARI=7,telNo=w=>{const n=String(w||"").replace(/\D/g,"").replace(/^0/,"62");return /^62\d{8,13}$/.test(n)?n:""};
+function chatBtn(o,r){if(o&&o.id)chtO[o.id]=o;if(!o||o.antar=="WARUNG"||!r)return "";const jalan=AKT.includes(o.status),ks0=r=="pelanggan"?["PK"]:r=="warung"?["KW"]:(o.titip?["PK"]:["PK","KW"]);
+ const ks=jalan?ks0:ks0.filter(k=>(o.chat||{})[k]&&["selesai","batal"].includes(o.status)&&Date.now()-(Number(o.t)||0)<CHAT_HARI*864e5),bt=(r=="pelanggan"||r=="kurir")&&bisaTelp(o);if(!ks.length&&!bt)return "";
  const L={PK:r=="kurir"?"Chat pelanggan":r=="admin"?"Chat pelanggan–Kang":"Chat Kang",KW:r=="kurir"?"Chat warung":r=="admin"?"Chat Kang–warung":"Chat Kang"};
- return `<div class="w">${ks.map(k=>{const c=(o.chat||{})[k],baru=r!="admin"&&c&&c.dari!=r&&c.last>seenC(o,k,r);return `<button data-a="chatBuka" data-i="${esc(o.id)}" data-k="${k}" data-r="${r}" data-g="${esc(r+"|"+k+"|"+(k=="PK"&&o.grup?o.grup:o.id))}">💬 ${L[k]}${baru?" 🔴":""}</button>`}).join("")}</div>`}
+ const b=(k,isi,kl)=>{const c=(o.chat||{})[k],baru=jalan&&r!="admin"&&c&&c.dari!=r&&c.last>seenC(o,k,r);return `<button${kl?` class="${kl}"`:""} data-a="chatBuka" data-i="${esc(o.id)}" data-k="${k}" data-r="${r}" data-g="${esc(r+"|"+k+"|"+(k=="PK"&&o.grup?o.grup:o.id))}" aria-label="${jalan?L[k]:"Riwayat "+L[k].toLowerCase()}">${isi}${baru?'<i class="kkd" aria-hidden="true"></i>':""}</button>`};
+ if(r=="pelanggan"&&o.kurir){const t=jalan?telNo(o.kurirWa):"";return `<div class="kkg"><span class="kkav" aria-hidden="true">${esc(inisial(o.kurir))}</span><div class="kkn"><b>${esc(o.kurir)}</b><small>${jalan?"Kang AntarKang":ks.length?"Riwayat chat bisa dibuka":"Pesanan selesai"}</small></div>${bt?`<button class="kkb" data-a="telp" data-i="${esc(o.id)}" data-r="pelanggan" data-n="${esc("Kang "+o.kurir)}" aria-label="Telepon Kang ${esc(o.kurir)} lewat internet">📞</button>`:""}${ks.length?b("PK","💬","kkb"):""}</div>`}
+ const t=jalan&&r=="kurir"?telNo(o.wa):"";
+ return `<div class="w">${ks.map(k=>b(k,"💬 "+(jalan?L[k]:"Riwayat "+L[k].toLowerCase()))).join("")}${bt&&r=="kurir"?`<button class="kkt" data-a="telp" data-i="${esc(o.id)}" data-r="kurir" data-n="${esc(o.nama||"Pelanggan")}">📞 Telepon pelanggan</button>`:""}</div>`}
 const rolTab=()=>({Kurir:"kurir",Warung:"warung",Admin:"admin"})[tab]||"";
 let cht={o:"",k:"PK",r:"",g:"",last:0,msgs:[],akt:true},chtTm=0;const chtO={};
 const chtAuth=()=>cht.r=="pelanggan"?{order:cht.o,kunci:(saya.find(x=>x.id==cht.o)||{}).kunci,kanal:cht.k}:{peran:cht.r,id:sesi[cht.r].id,pin:sesi[cht.r].pin,order:cht.o,kanal:cht.k};
@@ -795,8 +801,7 @@ function chatSistem(){const s=cht.st||{},o=chtO[cht.o]||{},R=cht.r,E=[],add=(t,x
 function chatKepala(){const o=chtO[cht.o]||{},s=cht.st||{},R=cht.r,K=cht.k;if(!$("cinfo"))return;
  const lw=R=="admin"?{n:K=="PK"?"Pelanggan dan Kang":"Kang dan warung",r:"Admin hanya membaca"}:R=="kurir"?(K=="PK"?{n:s.lnm||o.nama||"Pelanggan",r:"Pelanggan"}:{n:s.lnm||o.warung||"Warung",r:"Warung"}):{n:s.lnm||s.kang||o.kurir||"Kang",r:"Kang AntarKang"};
  $("cjd").textContent=lw.n;$("cjr").textContent=lw.r;$("cav").textContent=R=="admin"?"🛡️":inisial(lw.n);
- const wa=s.lwa||(R=="pelanggan"?o.kurirWa:R=="kurir"&&K=="PK"?o.wa:R=="kurir"?o.warungWa:"")||"",no=String(wa).replace(/\D/g,"").replace(/^0/,"62"),tl=$("ctel");
- if(R!="admin"&&cht.akt&&/^62\d{8,13}$/.test(no)){tl.href="tel:+"+no;tl.hidden=false}else{tl.hidden=true;tl.removeAttribute("href")}
+ const tl=$("ctel"),stt=s.s||o.status||"";tl.hidden=!(K=="PK"&&(R=="pelanggan"||R=="kurir")&&o.antar!="WARUNG"&&(AKT.includes(stt)||stt=="selesai"&&Date.now()-(Number(s.tS)||Number(o.t)||0)<864e5));
  const st=s.s||o.status||"",it=(o.items||[]).map(t=>String(t||"").trim()).filter(t=>t&&!KETB.test(t)&&!/:\s*$/.test(t)),tot=o.total===undefined?"":(o.tunda||(o.wajibNota&&!o.nota))?"menunggu nota":rp(o.grup&&o.utama&&o.grupTotal?o.grupTotal:o.total);
  const rin=[o.warung?(o.titip?"Beli di ":"Warung ")+esc(o.titip?(o.toko||o.warung):o.warung):"",o.ongkir!==undefined&&!o.tunda?"Ongkir "+rp(o.ongkir):"",o.fee&&!o.tunda?"Biaya layanan "+rp(o.fee):"",o.parkir?"Parkir "+rp(o.parkir):"",o.potongan?"Diskon -"+rp(o.potongan):"",o.potV?"Voucher -"+rp(o.potV):"",o.potW?"Promo warung -"+rp(o.potW):"",tot?"Total "+tot:"",o.bayar?"Bayar "+esc(o.bayar):""].filter(Boolean);
  $("cinfo").innerHTML=`<div class="kcri"><span class="kcrk" aria-hidden="true">${chtIkon(o,s)}</span><div class="kcrt"><b class="kcrs ${st=="selesai"?"ok":st=="batal"?"bt":""}">${esc(st?stO({...o,status:st})||st:"")}</b><small>${[it.length?it.length+" barang":"",tot?"Total: "+tot:""].filter(Boolean).join(", ")}</small><small class="kcno">No. Pesanan: ${esc(cht.o)} <button class="kccp" data-a="chatSalin" aria-label="Salin nomor pesanan">⧉</button></small></div>${it.length||rin.length?`<button class="kcrb" data-a="chatRinci" aria-expanded="${cht.rinci?"true":"false"}">${cht.rinci?"Tutup":"Rincian"}</button>`:""}</div>${cht.rinci?`<div class="kcrd">${brgHTML(o.items)}${rin.length?`<small>${rin.join(" · ")}</small>`:""}</div>`:""}`}
@@ -820,6 +825,42 @@ const fotoChat=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),i
  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error("File itu tidak bisa dibaca sebagai foto."))};im.src=url});
 document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!="cff"||!t.files||!t.files[0])return;const f=t.files[0];t.value="";try{say("Memproses foto...");chatFotoSet(await fotoChat(f));$("msg").style.display="none"}catch(x){say(x.message||"Foto gagal.")}});
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName=="IMG"&&t.closest&&t.closest("#cls")&&cht.bawah){const el=$("cls");el.scrollTop=el.scrollHeight}},true);
+/* v210: telepon lewat internet AntarKang (WebRTC), menggantikan telepon biasa. Sinyal lewat fungsi api (telpMulai, telpCek, telpJawab, telpStatus, telpTutup). */
+const TLP_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+let tlp=null,tlpNadaT=0,tlpJamT=0,tlpCekSibuk=false;const tlpTolakId={};
+const bisaTelp=o=>!!(o&&o.kurir&&o.antar!="WARUNG"&&(AKT.includes(o.status)||o.status=="selesai"&&Date.now()-(Number(o.t)||0)<864e5));
+const tlpAuth=(peran,oid)=>peran=="kurir"?{peran:"kurir",id:(sesi.kurir||{}).id,pin:(sesi.kurir||{}).pin}:{kunci:((saya||[]).find(x=>x.id==oid)||{}).kunci};
+const tlpDur=()=>{const d=Math.max(0,Math.floor((Date.now()-(tlp&&tlp.mulai||Date.now()))/1000));return String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0")};
+function tlpUI(){const v=$("tlpv");if(!v)return;clearInterval(tlpJamT);if(!tlp){v.classList.remove("on");return}v.classList.add("on");$("tlpav").textContent=inisial(String(tlp.nama||"").replace(/^Kang\s+/,""));$("tlpn").textContent=tlp.nama||"AntarKang";
+ const tx=()=>({panggil:"Memanggil...",masuk:"Panggilan masuk",sambung:"Menyambungkan...",bicara:tlpDur(),akhir:tlp.pesan||"Panggilan berakhir."})[tlp.tahap]||"";$("tlps").textContent=tx();if(tlp.tahap=="bicara")tlpJamT=setInterval(()=>{if(tlp&&tlp.tahap=="bicara")$("tlps").textContent=tlpDur()},1000);
+ $("tlpb").innerHTML=tlp.tahap=="masuk"?`<button class="tlpx" data-a="tlpTolak"><span>✕</span><small>Tolak</small></button><button class="tlpo" data-a="tlpTerima"><span>📞</span><small>Terima</small></button>`:tlp.tahap=="akhir"?"":`<button class="tlpm${tlp.bisu?" on":""}" data-a="tlpBisu"><span>${tlp.bisu?"🔇":"🎙️"}</span><small>${tlp.bisu?"Suara mati":"Bisukan"}</small></button><button class="tlpx" data-a="tlpTutup"><span>✕</span><small>Akhiri</small></button>`}
+function tlpBip(){if(!(sua&&sua.state=="running"))return;const t=sua.currentTime,x=sua.createOscillator(),g=sua.createGain();x.frequency.value=425;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15,t+.05);g.gain.setValueAtTime(.15,t+.95);g.gain.exponentialRampToValueAtTime(.0001,t+1.05);x.connect(g);g.connect(sua.destination);x.start(t);x.stop(t+1.1)}
+function tlpNada(m){clearInterval(tlpNadaT);tlpNadaT=0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}if(!m)return;const f=()=>{if(m==2){try{nadaTawaran()}catch(e){}try{navigator.vibrate&&navigator.vibrate([700,300,700])}catch(e){}}else tlpBip()};f();tlpNadaT=setInterval(f,m==2?2800:4000)}
+async function tlpMedia(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection)throw new Error("HP atau browser ini belum bisa menelepon lewat internet.");try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}catch(e){throw new Error("Izinkan mikrofon untuk AntarKang agar bisa menelepon.")}}
+function tlpPC(me){const pc=new RTCPeerConnection({iceServers:TLP_ICE});pc.ontrack=e=>{const a=$("tlpa");a.srcObject=e.streams[0]||new MediaStream([e.track]);const p=a.play();if(p&&p.catch)p.catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(tlp!==me)return;const s=pc.connectionState;if(s=="connected"&&me.tahap!="bicara"){me.tahap="bicara";me.mulai=Date.now();tlpNada(0);tlpUI()}else if(s=="failed")tlpSelesai("Suara tidak tersambung. Coba lagi, atau pindah ke Wi-Fi atau jaringan lain.",true)};return pc}
+const tlpKumpul=pc=>new Promise(ok=>{if(pc.iceGatheringState=="complete")return ok();const t=setTimeout(ok,3500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState=="complete"){clearTimeout(t);ok()}})});
+function tlpBersih(me){try{me.pc&&me.pc.close()}catch(e){}try{me.st&&me.st.getTracks().forEach(x=>x.stop())}catch(e){}clearTimeout(me.lt);}
+function tlpSelesai(pesan,kirim){const me=tlp;if(!me||me.tahap=="akhir")return;if(kirim&&me.id)api("telpTutup",{...tlpAuth(me.peran,me.oid),cid:me.id}).catch(()=>{});tlpNada(0);tlpBersih(me);const a=$("tlpa");if(a)a.srcObject=null;me.tahap="akhir";me.pesan=pesan||"Panggilan berakhir.";tlpUI();setTimeout(()=>{if(tlp===me){tlp=null;tlpUI()}},1800)}
+async function tlpPoll(){const me=tlp;if(!me||!me.id||me.tahap=="akhir")return;clearTimeout(me.lt);try{const r=await api("telpStatus",{...tlpAuth(me.peran,me.oid),cid:me.id});if(tlp!==me||me.tahap=="akhir")return;
+  if(r.status=="terima"&&me.pemanggil&&!me.jawab&&r.answer){me.jawab=true;me.tahap="sambung";tlpNada(0);tlpUI();await me.pc.setRemoteDescription({type:"answer",sdp:r.answer})}
+  else if(["tolak","tak","batal","selesai"].includes(r.status))return tlpSelesai({tolak:"Panggilan ditolak.",tak:me.pemanggil?"Tidak dijawab.":"Panggilan tak terjawab.",batal:me.pemanggil?"Panggilan dibatalkan.":"Panggilan tak terjawab.",selesai:"Panggilan berakhir."}[r.status],false)}catch(e){}
+ if(tlp!==me||me.tahap=="akhir")return;if((me.tahap=="panggil"||me.tahap=="masuk")&&Date.now()-me.t0>62000)return tlpSelesai(me.pemanggil?"Tidak dijawab.":"Panggilan tak terjawab.",me.pemanggil);
+ me.lt=setTimeout(tlpPoll,me.tahap=="bicara"?3000:1500)}
+async function tlpMulai(oid,peran,nama){if(tlp)return say("Masih ada panggilan yang berjalan.");if(!oid||!(peran=="pelanggan"||peran=="kurir"))return;bukaSuara();const me=tlp={oid,peran,nama:nama||"AntarKang",tahap:"panggil",pemanggil:true,t0:Date.now()};tlpUI();
+ try{const st=await tlpMedia();if(tlp!==me){st.getTracks().forEach(x=>x.stop());return}me.st=st;const pc=me.pc=tlpPC(me);st.getTracks().forEach(x=>pc.addTrack(x,st));await pc.setLocalDescription(await pc.createOffer());await tlpKumpul(pc);if(tlp!==me)return;
+  const r=await api("telpMulai",{...tlpAuth(peran,oid),order:oid,sdp:pc.localDescription.sdp});if(tlp!==me){api("telpTutup",{...tlpAuth(peran,oid),cid:r.id}).catch(()=>{});return}me.id=r.id;me.t0=Date.now();tlpNada(1);tlpPoll()}catch(e){tlpSelesai(e.message||"Panggilan gagal.",true)}}
+async function tlpTerima(){const me=tlp;if(!me||me.tahap!="masuk")return;bukaSuara();me.tahap="sambung";tlpNada(0);tlpUI();
+ try{const st=await tlpMedia();if(tlp!==me){st.getTracks().forEach(x=>x.stop());return}me.st=st;const pc=me.pc=tlpPC(me);st.getTracks().forEach(x=>pc.addTrack(x,st));await pc.setRemoteDescription({type:"offer",sdp:me.offer});await pc.setLocalDescription(await pc.createAnswer());await tlpKumpul(pc);if(tlp!==me)return;
+  await api("telpJawab",{...tlpAuth(me.peran,me.oid),cid:me.id,sdp:pc.localDescription.sdp})}catch(e){tlpSelesai(e.message||"Panggilan gagal.",true)}}
+const tlpPel=()=>(Array.isArray(saya)?saya:[]).filter(x=>x&&x.id&&x.kunci).slice(-8).map(x=>({id:x.id,kunci:x.kunci}));
+async function tlpCek(){if(tlp||tlpCekSibuk)return;const pel=tlpPel(),kr=sesi.kurir&&sesi.kurir.id?{id:sesi.kurir.id,pin:sesi.kurir.pin}:null;if(!pel.length&&!kr)return;tlpCekSibuk=true;
+ try{const r=await api("telpCek",{pel,kurir:kr});if(r&&r.id&&!tlp&&!tlpTolakId[r.id]){tlpTolakId[r.id]=1;tlp={id:r.id,oid:r.oid,peran:r.peran,nama:r.nama,tahap:"masuk",offer:r.sdp,t0:Date.now()};bukaSuara();tlpUI();tlpNada(2);tlpPoll()}}catch(e){}tlpCekSibuk=false}
+const tlpPerlu=()=>Object.values(chtO).some(o=>o&&AKT.includes(o.status)&&o.antar!="WARUNG"&&o.kurir);
+setInterval(()=>{if(document.visibilityState=="visible"&&tlpPerlu())tlpCek()},5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")setTimeout(tlpCek,600)});
+setTimeout(tlpCek,2500);
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.ak=="telp")tlpCek()})}catch(e){}
 function chatTandai(){if(!cht.g||!cht.last)return;const m=ambil("ak-chatseen",{});if((m[cht.g]||0)<cht.last){m[cht.g]=cht.last;taruh("ak-chatseen",m)}}
 async function chatMuat(awal){try{const d=await api("chatBaca",{...chtAuth(),sejak:awal?0:cht.last});const sj=JSON.stringify([d.aktif,d.st||null]),ub=sj!=cht.sj;cht.sj=sj;cht.akt=d.aktif;cht.st=d.st||null;if(cht.st&&cht.st.hampir){const hp=ambil("ak-hampir",{});if(!hp[cht.o]){hp[cht.o]=Date.now();taruh("ak-hampir",hp)}}if(awal){cht.msgs=[];cht.last=0}d.pesan.forEach(m=>{cht.msgs.push(m);cht.last=Math.max(cht.last,m.id)});if(awal||d.pesan.length||ub)chatGambar(awal||d.pesan.length>0);chatTandai()}catch(e){if(awal){say(e.message);$("cht").classList.remove("on");clearInterval(chtTm)}}}
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="cin"){e.preventDefault();const b=document.querySelector("[data-a=chatKirim]");if(b)b.click()}});
@@ -1445,6 +1486,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a],[
   const T={pelanggan:"Pesanan",kurir:"Kurir",warung:"Warung",driver:"Driver",admin:"Admin"}[p];if(T&&tmpl(T)){tab=T;taruh("ak-tab",tab);layar="home";draw();segar()}return}
  if(a=="chatTutup"){$("cht").classList.remove("on");$("cfz").classList.remove("on");chatFotoSet("");clearInterval(chtTm);draw();return}
  if(a=="chatFotoBatal"){chatFotoSet("");return}
+ if(a=="telp"){tlpMulai(i,b.dataset.r,b.dataset.n||"");return}
+ if(a=="telpChat"){const n=$("cjd").textContent||"";tlpMulai(cht.o,cht.r,cht.r=="pelanggan"?"Kang "+n:n);return}
+ if(a=="tlpTerima"){tlpTerima();return}
+ if(a=="tlpTolak"){tlpSelesai("Panggilan ditolak.",true);return}
+ if(a=="tlpTutup"){tlpSelesai("Panggilan berakhir.",true);return}
+ if(a=="tlpBisu"){if(tlp&&tlp.st){tlp.bisu=!tlp.bisu;tlp.st.getAudioTracks().forEach(x=>x.enabled=!tlp.bisu);tlpUI()}return}
  if(a=="chatRinci"){cht.rinci=!cht.rinci;chatKepala();return}
  if(a=="chatSalin"){try{await navigator.clipboard.writeText(cht.o);say("Nomor pesanan disalin.")}catch(x){say("No. Pesanan: "+cht.o)}return}
  if(a=="chatFotoBuka"){$("cfzi").src=b.dataset.u||"";$("cfz").classList.add("on");return}
@@ -2236,6 +2283,26 @@ html body #app .kdx .kdi.bad input,html body #app .kdx .kdk.bad .kdup0{border-co
 .cm.sys{border-left:3px solid var(--pr);background:var(--card,#fff)}.cm.sys .cmt{flex-basis:100%}.cm.sys .cms{font-size:11px;opacity:.6}
 #cend{flex-shrink:0;text-align:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);border-top:1px solid var(--ln,#dfe5f2);font-size:14px;color:var(--tx);opacity:.8}#cend[hidden]{display:none}
 @media (prefers-color-scheme:dark){.kcrk{background:#13224a}.kcrs{color:#8fb0ff}.kcrb{background:#13224a;border-color:#2a3a66}.chari span{background:#13224a;border-color:#2a3a66}.cm.sys{background:#101d42;border-left-color:#8fb0ff}}
+
+/* v209: baris Kang (telepon dan chat) */
+.kkg{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid var(--ln,#dfe5f2);border-radius:14px;background:var(--card,#fff)}
+.kkav{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:linear-gradient(135deg,#f3dc95,#d9b45a);color:#08153d}
+.kkn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.kkn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kkn small{opacity:.75;font-size:12px}
+.kkg .kkb{position:relative;flex-shrink:0;width:44px;height:44px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;text-decoration:none;background:var(--bg);border:1px solid var(--ln,#dfe5f2);box-shadow:none}
+.kkd{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5383b;border:2px solid var(--card,#fff)}
+.w .kkt{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;text-decoration:none;background:var(--pr);color:#fff!important;font-weight:600}.w button .kkd{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
+@media (prefers-color-scheme:dark){.kkg .kkb{background:#13224a;border-color:#2a3a66}}
+
+/* v210: layar telepon AntarKang */
+#cht .ctel{border:0;padding:0;cursor:pointer}
+#tlpv{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(70px + env(safe-area-inset-top,0px)) 20px calc(44px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#0a1a44,#1c3f94);color:#fff;text-align:center}#tlpv.on{display:flex}
+.tlpi{display:flex;flex-direction:column;align-items:center;gap:10px}.tlpav{width:108px;height:108px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;background:linear-gradient(135deg,#f3dc95,#d9b45a);color:#08153d;box-shadow:0 0 0 12px #ffffff14,0 0 0 24px #ffffff0a;margin-bottom:12px}
+#tlpn{font-size:24px;line-height:1.2}#tlpv small{color:#fff}#tlps{font-size:17px;opacity:.9;font-variant-numeric:tabular-nums}.tlpk{font-size:12px;opacity:.65;margin-top:6px}
+.tlpb{display:flex;gap:64px;justify-content:center}.tlpb button{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto;height:auto;padding:0;margin:0;border:0;background:none!important;color:#fff!important;box-shadow:none}
+.tlpb button span{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff}.tlpb small{font-size:13px;color:#fff;opacity:.9}
+.tlpx span{background:#e5383b}.tlpo span{background:#12a37b;animation:tlpg 1.2s ease-in-out infinite}.tlpm span{background:#ffffff2e}.tlpm.on span{background:#fff;color:#08153d}
+@keyframes tlpg{0%,100%{box-shadow:0 0 0 0 #12a37b88}50%{box-shadow:0 0 0 14px #12a37b00}}
+.w .kkt{border:0;cursor:pointer}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
