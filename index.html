@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="210">
+<meta name="ak-ver" content="211">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -2303,6 +2303,15 @@ html body #app .kdx .kdi.bad input,html body #app .kdx .kdk.bad .kdup0{border-co
 .tlpx span{background:#e5383b}.tlpo span{background:#12a37b;animation:tlpg 1.2s ease-in-out infinite}.tlpm span{background:#ffffff2e}.tlpm.on span{background:#fff;color:#08153d}
 @keyframes tlpg{0%,100%{box-shadow:0 0 0 0 #12a37b88}50%{box-shadow:0 0 0 14px #12a37b00}}
 .w .kkt{border:0;cursor:pointer}
+
+/* v211: iPhone dengan Dynamic Island/notch (mis. iPhone 17): isi halaman mulai di bawah jam dan sinyal. Di Android nilainya 0, jadi tampilan tidak berubah. */
+#app{padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0a1a44;z-index:9;pointer-events:none}
+.top,#app .hd{top:env(safe-area-inset-top,0px)}
+#lon{top:calc(5px + env(safe-area-inset-top,0px))}
+#alarm{top:calc(8px + env(safe-area-inset-top,0px))}
+#nt .hd{padding-top:calc(8px + env(safe-area-inset-top,0px))!important;top:0}
+#vw{padding-top:calc(16px + env(safe-area-inset-top,0px))}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
