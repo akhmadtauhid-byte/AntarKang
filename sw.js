@@ -1,5 +1,6 @@
 /* AntarKang - service worker notifikasi. Push datang tanpa isi; isinya diambil dari API lalu ditampilkan. */
 /* v180: tawaran dan panggilan Admin tetap tampil sampai diketuk, getar lebih panjang. */
+/* v210: panggilan telepon AntarKang membangunkan halaman yang terbuka. */
 const API = new URL(self.location.href).searchParams.get('api');
 const PENTING = /tawaran|memanggil|\u{1F4E3}/iu;
 self.addEventListener('install', () => self.skipWaiting());
@@ -16,6 +17,10 @@ self.addEventListener('push', (e) => {
       }
     } catch (x) { /* tampilkan pesan umum */ }
     if (!pesan.length) pesan = ['Ada pembaruan di AntarKang. Buka aplikasi untuk melihat.'];
+    /* v210: panggilan telepon AntarKang: beri tahu halaman yang sedang terbuka supaya langsung berdering */
+    if (pesan.some((t) => /memanggil Anda lewat AntarKang/.test(t))) {
+      try { for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage({ ak: 'telp' }); } catch (x) { /* abaikan */ }
+    }
     for (const t of pesan.slice(-4)) {
       const p = PENTING.test(t);
       await self.registration.showNotification(p ? 'AntarKang · Segera jawab' : 'AntarKang', {
