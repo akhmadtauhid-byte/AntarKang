@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="213">
+<meta name="ak-ver" content="214">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1993,8 +1993,10 @@ let ojekSt={id:"",aktif:null,muat:false};
 const ojekKurir=()=>!!(sesi.kurir&&sesi.driver&&sesi.driver.id==sesi.kurir.id);
 const ojekOn=()=>ojekKurir()&&ojekSt.id==sesi.kurir.id&&ojekSt.aktif===true;
 async function muatOjek(){const k=sesi.kurir;if(!k||ojekSt.muat)return;ojekSt.muat=true;try{const r=await api("psnOjek",{peran:"kurir",id:k.id,pin:k.pin});ojekSt={id:k.id,aktif:!!r.aktif,muat:false}}catch(e){ojekSt.muat=false}if(tab=="Kurir")draw(true)}
+/* v214: tombol layanan Kang: hijau = Aktif, abu-abu = Mati */
+const tglBtn=(a,on,nm)=>`<button class="tgl ${on?"on":"off"}" data-a="${a}" data-i="" aria-pressed="${on?"true":"false"}" aria-label="${nm} ${on?"aktif, ketuk untuk mematikan":"mati, ketuk untuk menyalakan"}">${on?"✓ Aktif":"○ Mati"}</button>`;
 const ojekKartu=()=>{if(!sesi.kurir)return "";const ok=ojekSt.id==sesi.kurir.id&&ojekSt.aktif!==null,fd=!data.kurir||data.kurir.food!==false;
- return `<div class="c f"><div class="r"><span>🛵 <b>AntarFood</b> <small>makanan, titip beli, barang</small></span>${btn("foodToggle","",fd?"Aktif":"Mati",fd)}</div><div class="r"><span>🏍️ <b>Antar.Jek</b> <small>penumpang ojek</small></span>${ok?btn("ojekToggle","",ojekSt.aktif?"Aktif":"Mati",ojekSt.aktif):"<small>memuat...</small>"}</div><small>Ketuk untuk menyalakan atau mematikan. Tawaran masuk saat status Siap.</small></div>`};
+ return `<div class="c f"><div class="r"><span>🛵 <b>AntarFood</b> <small>makanan, titip beli, barang</small></span>${tglBtn("foodToggle",fd,"AntarFood")}</div><div class="r"><span>🏍️ <b>Antar.Jek</b> <small>penumpang ojek</small></span>${ok?tglBtn("ojekToggle",ojekSt.aktif,"Antar.Jek"):"<small>memuat...</small>"}</div><small>Ketuk untuk menyalakan atau mematikan. Tawaran masuk saat status Siap.</small></div>`};
 let drvNama=null,drvNamaP=0;function muatDrvNama(){if(drvNamaP)return;drvNamaP=1;api("mblNama",{}).then(r=>{drvNama=r||[]},()=>{drvNama=[]}).then(()=>{drvNamaP=0;if(tab=="Driver")draw()})}
 function driverHTML(){
  const dLogin=!sesi.driver||/^K/i.test(sesi.driver.id);
@@ -2372,6 +2374,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 @media (prefers-color-scheme:dark){.gpsk{background:#14234d;border-color:#2a3a66}.gpsk.bad{background:#3a1c12;border-color:#8a4a32}}
 .hjb{background:linear-gradient(135deg,#e3f0ff,#f2f7ff);border:1.5px solid #9cc2f5;color:#0b2a5c}.hja{border:1.5px solid #9cc2f5}
 @media (prefers-color-scheme:dark){.hjb{background:linear-gradient(135deg,#10284f,#0e1a3a);border-color:#2f5ea8;color:#d8e6ff}.hja{border-color:#2f5ea8}}
+/* v214: tombol Aktif/Mati layanan Kang */
+#app button.tgl{min-width:92px;padding:9px 14px!important;border-radius:999px!important;font-weight:700;box-shadow:none!important}
+#app button.tgl.on{background:#1f9d55!important;border:2px solid #1f9d55!important;color:#fff!important}
+#app button.tgl.off{background:#e4e7ee!important;border:2px solid #c3c9d6!important;color:#4a5263!important}
+@media (prefers-color-scheme:dark){#app button.tgl.on{background:#22a35c!important;border-color:#22a35c!important;color:#fff!important}#app button.tgl.off{background:#2a3247!important;border-color:#4a5674!important;color:#c3cbe0!important}}
 </style>
 <div id="ins"><b>Pasang AntarKang di HP</b><button id="insb">Pasang</button><button class="x" id="insx" aria-label="Tutup">✕</button></div>
 <div id="insp"><div><h3 id="insj">Pasang AntarKang</h3><ol id="inso"></ol><button id="insc">Mengerti</button></div></div>
