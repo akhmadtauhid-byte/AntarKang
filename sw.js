@@ -2,6 +2,7 @@
 /* v180: tawaran dan panggilan Admin tetap tampil sampai diketuk, getar lebih panjang. */
 /* v210: panggilan telepon AntarKang membangunkan halaman yang terbuka. */
 /* v218: mengetuk notifikasi tawaran antar langsung membuka Kurir > Tugas. */
+/* v225: notifikasi tawaran yang diketuk dicatat sebagai "dibuka" untuk Admin. (Notifikasi yang sampai sudah tercatat saat isinya diambil.) */
 const API = new URL(self.location.href).searchParams.get('api');
 const PENTING = /tawaran|memanggil|\u{1F4E3}/iu;
 self.addEventListener('install', () => self.skipWaiting());
@@ -29,7 +30,7 @@ self.addEventListener('push', (e) => {
         tag: 'ak-' + t.slice(0, 40),
         renotify: true,
         requireInteraction: p,
-        data: { tab: /Tawaran antar|Tawaran Antar\.Jek/i.test(t) ? 'Kurir' : '' },
+        data: { tab: /Tawaran antar|Tawaran Antar\.Jek/i.test(t) ? 'Kurir' : '', oid: (/Tawaran antar (\S+) dari/.exec(t) || [])[1] || '' },
         vibrate: p ? [500, 200, 500, 200, 500, 200, 900] : [200, 100, 200],
       });
     }
@@ -38,6 +39,11 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const tab = (e.notification.data && e.notification.data.tab) || '';
+  const oid = (e.notification.data && e.notification.data.oid) || '';
+  const lapor = oid && API
+    ? self.registration.pushManager.getSubscription().then((s) => s && fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ aksi: 'tawaranBuka', endpoint: s.endpoint, oid }) })).catch(() => {})
+    : null;
+  if (lapor) e.waitUntil(lapor);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => {
     if (!l.length) return self.clients.openWindow(tab ? './#kurir' : './');
     if (tab) try { l[0].postMessage({ ak: 'tab', tab }); } catch (x) { /* abaikan */ }
