@@ -395,6 +395,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!important}
 @media print{body *{visibility:hidden!important}#struk,#struk *{visibility:visible!important}#struk{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;font-size:11px}}
 .cover.ft{height:180px;position:relative}.cover.ft img{position:absolute;inset:0;width:100%;height:100%}.cover.ft .bg{object-fit:cover;filter:blur(16px) brightness(.8);transform:scale(1.15)}.cover.ft .fg{object-fit:contain}
+/* v229: Admin > Pesanan: Kang libur dengan AntarFood mati tetap tampil di kotak Libur dengan tanda "AntarFood mati". */
 /* v228: kepatuhan Kang: bonus bersyarat, prioritas tawaran, libur otomatis, skor Kang di Admin > Kurir */
 .kpsy{margin:6px 0;padding:8px 10px;border:1px solid var(--ln);border-radius:10px}.kpsy div{margin:2px 0}.kpcb{display:flex;align-items:center;gap:8px;margin-top:6px}.kpcb input{width:auto}
 /* v227: istilah "warung" diganti: Mitra Merchant di sisi pemilik dan Admin, Kuliner di layar pelanggan. Hanya teks tampilan, kunci data tidak berubah. */
@@ -1360,7 +1361,7 @@ function titikBeli(o,d){let g=o;if(o.grup&&o.grupId){g=(d.berjalan||[]).find(x=>
  const w=((kat&&kat.warung)||[]).find(x=>x.id==g.w);if(w&&adaTitik(w.lat,w.lng))return {p:[+w.lat,+w.lng],n:w.nama||g.warung||"Merchant"};
  return null}
 const umurGps=t=>{const m=Math.max(0,Math.round((Date.now()-Number(t))/6e4));return m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu"};
-function dekatHTML(o,d){const T=titikBeli(o,d),K=(d.kurir||[]).filter(k=>k.food!==false||kAktif(k)),
+function dekatHTML(o,d){const T=titikBeli(o,d),K=(d.kurir||[]),/* v229: Kang libur dengan AntarFood mati tetap tampil di kotak Libur */
  L=K.map(k=>({k,d:T&&Number(k.gps)&&adaTitik(k.lat,k.lng)?jarakKm(T.p,[+k.lat,+k.lng]):null,lm:!(Number(k.gps)&&adaTitik(k.lat,k.lng))?2:Date.now()-Number(k.gps)>108e5?1:0})).sort((a,b)=>a.lm-b.lm||(a.d===null)-(b.d===null)||(a.d||0)-(b.d||0)||Number(b.k.gps||0)-Number(a.k.gps||0)),
  S=L.filter(x=>kAktif(x.k)),Lb=L.filter(x=>!kAktif(x.k)),
  km=x=>x.d===null?"":`<b>${koma(x.d<10?x.d.toFixed(1):Math.round(x.d))} km</b> · `,
@@ -1368,7 +1369,7 @@ function dekatHTML(o,d){const T=titikBeli(o,d),K=(d.kurir||[]).filter(k=>k.food!
  tg=k=>k.tugas?` · <span class="tag">${k.tugas} tugas</span>`:"",
  ket=T?`<small>📍 Jarak lurus dari <b>${esc(T.n)}</b>${T.kira?(T.antar?" (tempat beli belum ditandai, dihitung dari titik antar)":" (perkiraan)"):""}. Urutan: GPS baru (3 jam terakhir) paling dekat di atas, lalu GPS lama, lalu tanpa lokasi.</small>`:`<small class="mu">Lokasi tempat beli belum diketahui, urutan memakai GPS terbaru.</small>`;
  return `<div class="dkt">${ket}`+(S.length?`<div class="dks"><small><b>Kang Siap</b></small>${S.map((x,ix)=>`<div class="dkr"><span>${ix==0&&x.d!==null&&!x.lm?"⭐ ":""}${x.lm==1?'<span class="tag oren">GPS lama</span> ':""}${esc(x.k.nama)}${o.tawarK&&o.tawarK==x.k.nama?` <span class="tag oren">⏳ sedang ditawari</span>`:""}${x.k.food===false?" <small>(AntarFood mati)</small>":""}<br><small>${km(x)}${gp(x.k)}${tg(x.k)}</small></span><button data-a="tunjukL" data-i="${esc(o.id)}|${esc(x.k.id)}">Tunjuk</button></div>`).join("")}</div>`:`<small class="mu">Belum ada Kang yang Siap.</small>`)
- +(Lb.length?`<div class="dks"><small><b>Kang libur / lokasi belum terbaca</b> · bisa dipanggil</small>${Lb.map(x=>`<div class="dkr"><span>${esc(x.k.nama)} ${x.k.siap?`<span class="tag oren">Siap, lokasi belum terbaca</span>`:`<span class="tag gray">Libur</span>`}<br><small>${km(x)}${gp(x.k)}${tg(x.k)}</small></span><button class="pg" data-a="panggilK" data-i="${esc(x.k.id)}">📣 Panggil</button></div>`).join("")}</div>`:"")+`</div>`}
+ +(Lb.length?`<div class="dks"><small><b>Kang libur / lokasi belum terbaca</b> · bisa dipanggil</small>${Lb.map(x=>`<div class="dkr"><span>${esc(x.k.nama)} ${x.k.siap?`<span class="tag oren">Siap, lokasi belum terbaca</span>`:`<span class="tag gray">Libur</span>`}${x.k.food===false?` <span class="tag oren">AntarFood mati</span>`:""}<br><small>${km(x)}${gp(x.k)}${tg(x.k)}</small></span><button class="pg" data-a="panggilK" data-i="${esc(x.k.id)}">📣 Panggil</button></div>`).join("")}</div>`:"")+`</div>`}
 /* v225: tanda notifikasi Kang dan ringkasan tawaran 30 hari di Admin > Kurir, riwayat tawaran tiap pesanan di Admin > Pesanan */
 const tglJ=t=>new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" "+jamM(t);
 const ntfK=k=>!k.notif?`<b class="tlm">🔕 Notifikasi belum aktif${k.siap?", tawaran tidak sampai ke HP":", belum bisa Siap"}</b>`:k.pushN?`🔔 Notifikasi HP aktif${k.pushN>1?" ("+k.pushN+" HP/browser)":""}${k.pushT>1e12?", diperbarui "+tglJ(k.pushT):""}${k.tg?" + Telegram":""}`:"✈️ Notifikasi lewat Telegram saja";
