@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0a1a44">
-<meta name="ak-ver" content="230">
+<meta name="ak-ver" content="231">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -397,6 +397,7 @@ video.vd{width:100%;border-radius:10px;background:#000;display:block}
 body.nocar .m-car{display:none!important}body.nojek .m-jek{display:none!important}
 @media print{body *{visibility:hidden!important}#struk,#struk *{visibility:visible!important}#struk{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;font-size:11px}}
 .cover.ft{height:180px;position:relative}.cover.ft img{position:absolute;inset:0;width:100%;height:100%}.cover.ft .bg{object-fit:cover;filter:blur(16px) brightness(.8);transform:scale(1.15)}.cover.ft .fg{object-fit:contain}
+/* v231: batas waktu 30 detik kini juga berlaku saat membaca jawaban server, segar tidak bisa terkunci lebih dari 45 detik, dan izin notifikasi serta service worker saat Saya siap diberi batas waktu. Mencegah layar tertahan di "Memuat..." dan tombol Saya siap diam saat sinyal putus atau HP berpindah jaringan. */
 /* v230: Admin > Tarif: lama tawaran per Kang (TAWAR_MNT) dan jeda ulang putaran (PUTAR_MNT), bawaan 3 menit, dengan jumlah Kang Siap sekarang. */
 /* v230: pelanggan melihat pesan "Kang sedang penuh" bila pesanan sudah sekian menit (Admin > Tarif, bawaan 5) belum dapat Kang, dengan tombol WA Admin dan keterangan kapan bisa membatalkan. */
 /* v229: Admin > Pesanan: Kang libur dengan AntarFood mati tetap tampil di kotak Libur dengan tanda "AntarFood mati". */
@@ -467,8 +468,10 @@ function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeo
 async function api(aksi,isi){
  /* v218: permintaan yang menggantung saat sinyal lemah dihentikan, agar tombol tidak macet tanpa kabar */
  const body=JSON.stringify({aksi,...isi}),ac=window.AbortController?new AbortController():null,tt=ac?setTimeout(()=>ac.abort(),body.length>15e4?9e4:3e4):0;let r;
- try{r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,...(ac?{signal:ac.signal}:{})})}catch(e){throw new Error(e&&e.name=="AbortError"?"Sinyal lemah, AntarKang belum mendapat jawaban. Coba tekan lagi.":"Internet terputus. Periksa sinyal lalu coba lagi.")}finally{clearTimeout(tt)}
- const j=await r.json();if(!j.ok)throw new Error(j.pesan);return j.data}
+ const lemah=e=>new Error(e&&e.name=="AbortError"?"Sinyal lemah, AntarKang belum mendapat jawaban. Coba tekan lagi.":e&&e.name=="SyntaxError"?"Jawaban server AntarKang tidak terbaca. Coba lagi sebentar.":"Internet terputus. Periksa sinyal lalu coba lagi.");
+ /* v231: batas waktu mencakup membaca isi jawaban, bukan hanya menunggu jawaban mulai datang */
+ let j;try{r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,...(ac?{signal:ac.signal}:{})});j=await r.json()}catch(e){throw lemah(e)}finally{clearTimeout(tt)}
+ if(!j.ok)throw new Error(j.pesan);return j.data}
 const peran=()=>tab.toLowerCase();
 const akun=()=>sesi[peran()];
 
@@ -525,11 +528,12 @@ async function muat(aksi,tambahan){
  if(p=="kurir"){s.siap=hasil.siap;taruh("ak-sesi",sesi);hasil.siap?mulaiGPS():stopGPS()}
 }
 let segarLagi=false;
-async function segar(){if(sibuk){segarLagi=true;return}if(!kat&&!homeT()&&!(tab=="Kurir"&&sesi.kurir))return;sibuk=true;segarLagi=false;
+let sibukT=0;
+async function segar(){/* v231: bila satu pemuatan tertahan lebih dari 45 detik, jangan biarkan pemuatan berikutnya terkunci */if(sibuk&&Date.now()-sibukT<45000){segarLagi=true;return}if(!kat&&!homeT()&&!(tab=="Kurir"&&sesi.kurir))return;sibuk=true;sibukT=Date.now();const sT=sibukT;segarLagi=false;
  try{if(homeT()){if(!kat||Date.now()-katT>60000){await muatKat();if(layar=="warung"&&cur)await muatMenu(cur.id)}await muatProg()}else{if((tab=="Warung"||tab=="Kurir")&&!sesi[peran()]&&Date.now()-katT>60000)await muatKat();await muat()}
   if(tab!="Kurir"&&sesi.kurir&&sesi.kurir.siap&&pos)await api("lihat",{peran:"kurir",id:sesi.kurir.id,pin:sesi.kurir.pin,...kirimK()});
   if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw(true)}
- catch(e){say(e.message)}sibuk=false;if(segarLagi){segarLagi=false;setTimeout(segar,0)}}
+ catch(e){say(e.message)}if(sibukT==sT)sibuk=false;if(segarLagi){segarLagi=false;setTimeout(segar,0)}}
 
 /* ---------- Titip Beli ---------- */
 let pjGambar="",pjBukti="",pjBuktiId="",nl={},fotoAntar={},cats={};
@@ -1668,17 +1672,20 @@ async function pushNyala(){
   return await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)})}catch(e){say("Notifikasi gagal diaktifkan: "+e.message);return null}}
 let pushP=ambil("ak-pushp",false),pushR=ambil("ak-pushr",{});
 /* v225: notifikasi Kang didaftarkan ulang tiap aplikasi dibuka (paling sering 6 jam sekali), supaya alamat notifikasi yang lama diganti yang baru */
+/* v231: janji yang bisa menggantung (izin notifikasi, service worker) diberi batas waktu */
+const batasW=(p,ms,pesan)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(pesan||"waktu habis")),ms))]);
 async function pushKang(paksa){const sk=sesi.kurir;if(!sk||!izinPush()||!("serviceWorker" in navigator)||!("PushManager" in window))return null;const kn="ak-pushk-"+sk.id;if(!paksa&&Date.now()-(+ambil(kn,0)||0)<216e5)return null;
- try{const reg=await navigator.serviceWorker.register("sw.js?api="+encodeURIComponent(API_URL));await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+ try{const reg=await batasW(navigator.serviceWorker.register("sw.js?api="+encodeURIComponent(API_URL)),15000);await batasW(navigator.serviceWorker.ready,15000);const s=await batasW(reg.pushManager.getSubscription(),15000)||await batasW(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)}),20000);
   await api("pushDaftar",{peran:"kurir",id:sk.id,pin:sk.pin,endpoint:s.endpoint});taruh(kn,Date.now());pushR.kurir=true;taruh("ak-pushr",pushR);return s}catch(e){return null}}
 setTimeout(()=>pushKang(),4000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")pushKang()});
 function sayL(t){say(t);clearTimeout(tm);tm=setTimeout(()=>$("msg").style.display="none",15000)}
 /* v225: menekan Saya siap sekaligus menyalakan notifikasi. HP hanya bertanya izin sekali. Hasil false = Kang belum bisa Siap. */
 async function siapNtf(){const d=data.kurir||{};
  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){if(d.tg)return null;sayL("HP ini belum bisa menerima notifikasi AntarKang. Di iPhone, tambahkan AntarKang ke layar utama (Bagikan, Tambah ke Layar Utama) lalu buka dari sana, atau hubungkan Telegram di Status.");return false}
- let p=Notification.permission;if(p=="default"){try{p=await Notification.requestPermission()}catch(e){}}
+ let p=Notification.permission;if(p=="default"){try{p=await batasW(Notification.requestPermission(),60000)}catch(e){p=Notification.permission}}
  if(p!="granted"){if(d.tg)return null;sayL(p=="denied"?"Notifikasi AntarKang diblokir di HP ini. "+NTF_LANGKAH+" Lalu tekan Saya siap lagi.":"Tekan Izinkan saat HP menanyakan notifikasi, lalu tekan Saya siap lagi.");draw();return false}
- const s=await pushKang(1);if(!s&&!d.tg){sayL("Notifikasi belum berhasil dinyalakan. Periksa internet, lalu tekan Saya siap lagi.");return false}return s}
+ /* v231: bila service worker HP belum siap (misalnya sinyal putus saat memasang), Siap tetap dikirim. Server menerima bila HP ini atau Telegram pernah terdaftar untuk notifikasi, dan menolak dengan pesan jelas bila belum pernah. */
+ const s=await pushKang(1);if(!s&&!d.tg){sayL("Notifikasi HP ini belum bisa diperbarui. Siap tetap dicoba dengan notifikasi yang sudah terdaftar. Bila tawaran tidak berbunyi, tutup lalu buka lagi AntarKang.");return null}return s}
 async function pushSinkron(){if(!pushP||!izinPush()||!saya.length||!("serviceWorker" in navigator))return;try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s)await api("pushPelanggan",{endpoint:s.endpoint,daftar:saya})}catch(e){}}
 setTimeout(pushSinkron,3000);
 const pushKartu=()=>`<div class="c r"><small>🔔 Notifikasi di HP ini</small>${pushR[peran()]&&izinPush()?'<span class="tag">Aktif</span>':btn("pushR","","Aktifkan",1)}</div>`;
